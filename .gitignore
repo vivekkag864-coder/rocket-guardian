@@ -1,0 +1,19 @@
+node_modules/
+*.keystore
+*.jks
+keystore.properties
+local.properties
+google-services.json
+service-account*.json
+.env
+.env.*
+data/
+
+# signing key made by tools/make-keys.js (secret)
+keys/
+# release files
+admob.properties
+*.pem
+*.p12
+*.apk
+*.aab

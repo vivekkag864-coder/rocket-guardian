@@ -1,0 +1,1 @@
+vendor/nacl.min.js is TweetNaCl.js 0.14.5 (https://github.com/dchest/tweetnacl-js), public domain (see tweetnacl-LICENSE.txt). The game uses only nacl.sign.detached.verify (Ed25519) to check entitlements signed by the game server, and nacl.hash (SHA-512) for the purchase tag.

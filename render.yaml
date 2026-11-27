@@ -1,0 +1,83 @@
+# One-click deploy on Render (https://render.com): New > Blueprint, pick this repo.
+services:
+  - type: web
+    name: star-defender
+    runtime: node
+    # FREE plan. Render's free services lose their files on every restart and
+    # sleep after 15 minutes without players (about a minute to wake), so the
+    # player data lives in a free Turso database instead of a disk
+    # (STORE=turso, server-store-turso.js). For always-on hosting later: plan:
+    # starter, add a disk at /var/data and set STORE=sqlite (DEPLOY.md).
+    plan: free
+    buildCommand: echo "No build step"
+    startCommand: node server.js
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Render sits in front of the server: read the real player address.
+      - key: TRUST_PROXY
+        value: "1"
+      # Player data: a Turso database over HTTPS (TURSO_SETUP.md). DATA_DIR only
+      # holds the audit log, which a free host may wipe on restart.
+      - key: STORE
+        value: turso
+      - key: DATA_DIR
+        value: /tmp/rg-data
+      - key: TURSO_DATABASE_URL
+        sync: false
+      # secret: a database token from the Turso dashboard
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      # Secrets: set these in the Render dashboard (Environment), never here.
+      # See SECURITY.md.
+      - key: ENTITLEMENT_PRIVATE_KEY
+        sync: false
+      # Google Sign-In: your OAuth WEB client id (android/GOOGLE_SIGNIN_SETUP.md)
+      - key: GOOGLE_CLIENT_IDS
+        sync: false
+      # Facebook Login: App ID and App SECRET from developers.facebook.com
+      # (android/FACEBOOK_LOGIN_SETUP.md). The secret lives only here.
+      - key: FACEBOOK_APP_ID
+        sync: false
+      - key: FACEBOOK_APP_SECRET
+        sync: false
+      - key: OWNER_ACCOUNT_IDS
+        sync: false
+      - key: OWNER_PASSWORD_HASH
+        sync: false
+      # two-step login for the owner tools (node tools/owner-totp.js)
+      - key: OWNER_TOTP_SECRET
+        sync: false
+      - key: PLAY_PACKAGE_NAME
+        sync: false
+      - key: PLAY_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: RTDN_SECRET
+        sync: false
+      # Play Integrity: off, log or enforce (see SECURITY.md before enforcing)
+      - key: INTEGRITY_MODE
+        value: "off"
+      - key: INTEGRITY_CERT_SHA256
+        sync: false
+      # Shop packs (your Play Console product ids): "id:amount,id:amount"
+      - key: DIAMOND_PRODUCTS
+        sync: false
+      - key: COIN_PRODUCTS
+        sync: false
+      # Payment notifications: Pub/Sub push authentication (preferred over RTDN_SECRET)
+      - key: RTDN_OIDC_AUDIENCE
+        sync: false
+      - key: RTDN_OIDC_EMAIL
+        sync: false
+      # Keyed audit trail (a long random secret; keep it out of the repo)
+      - key: LEDGER_KEY
+        sync: false
+      # AdMob server-side verification of rewarded ads: off, log or enforce
+      - key: ADS_SSV
+        value: "off"
+      - key: ADMOB_REWARDED_UNITS
+        sync: false
+    # Accounts, wallets, Star Pass links and the leaderboard are kept in
+    # DATA_DIR on the disk above, with hourly backups in DATA_DIR/backups.
+    # Copy a backup off the server regularly (DEPLOY.md, "Backups").

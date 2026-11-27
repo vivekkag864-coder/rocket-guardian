@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#02050e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rocket Guardian">
+  <title>Rocket Guardian</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <!-- Font loads in the background, so a slow or missing network never delays the first screen. -->
+  <link rel="stylesheet" href="styles.css?v=oc-39">
+</head>
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><symbol id="ic-gem" viewBox="0 0 24 24"><path d="M7.2 3h9.6L21 8.4 12 21 3 8.4z"/><path fill="rgba(255,255,255,.45)" d="M7.2 3L9 8.4h6L16.8 3zM3 8.4h6L12 21z"/></symbol><symbol id="ic-key" viewBox="0 0 24 24"><path d="M8 3.5a5 5 0 014.7 6.7l7.8 7.8V21h-3.2v-2h-2v-2h-2l-2.3-2.3A5 5 0 118 3.5zm-1 3a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6z"/></symbol><symbol id="ic-ticket" viewBox="0 0 24 24"><path d="M3 6.5h18v3.2a2.3 2.3 0 000 4.6v3.2H3v-3.2a2.3 2.3 0 000-4.6zM9.5 8v8h1.5V8z"/></symbol><symbol id="ic-crown" viewBox="0 0 24 24"><path d="M2.5 7.5l5 4L12 4l4.5 7.5 5-4L19.5 19h-15z"/><path d="M4.5 20.5h15V22h-15z"/></symbol><symbol id="ic-cart" viewBox="0 0 24 24"><path d="M2 3.5h3l2.4 10.5h10.4L20.5 6H7.2L6.7 4H22l-3.5 11.5H6.2L3.8 5H2z"/><circle cx="9" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/></symbol><symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol><symbol id="ic-gift" viewBox="0 0 24 24"><path d="M3 8h18v4H3zM4.5 12h6.5v9H4.5zM13 12h6.5v9H13zM11 8h2v4h-2z"/><path d="M12 8C9 8 6.5 7.5 6.5 5.4 6.5 3.3 9.6 3 12 8zm0 0c2.4-5 5.5-4.7 5.5-2.6C17.5 7.5 15 8 12 8z"/></symbol><symbol id="ic-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3z"/><path d="M15 8.2a5 5 0 010 7.6l-1.2-1.4a3.2 3.2 0 000-4.8zM17.6 5.3a9 9 0 010 13.4l-1.3-1.4a7 7 0 000-10.6z"/></symbol><symbol id="ic-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3z"/><path d="M15 9.4l1.4-1.4 2.1 2.1 2.1-2.1L22 9.4l-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></symbol><symbol id="ic-globe" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 110 19 9.5 9.5 0 010-19zm-1.4 2.2A7.5 7.5 0 004.6 11h3.3c.2-2.4.9-4.6 2.7-6.3zm2.8 0c1.8 1.7 2.5 3.9 2.7 6.3h3.3a7.5 7.5 0 00-6-6.3zM9.9 11h4.2c-.2-2-.8-3.8-2.1-5.2-1.3 1.4-1.9 3.2-2.1 5.2zm-5.3 2a7.5 7.5 0 006 6.3c-1.8-1.7-2.5-3.9-2.7-6.3zm5.3 0c.2 2 .8 3.8 2.1 5.2 1.3-1.4 1.9-3.2 2.1-5.2zm6.2 0c-.2 2.4-.9 4.6-2.7 6.3a7.5 7.5 0 006-6.3z"/></symbol><symbol id="ic-music" viewBox="0 0 24 24"><path d="M9 4.5l11-2v13.2a3 3 0 11-2-2.8V6.7l-7 1.3v9.7a3 3 0 11-2-2.8z"/></symbol><symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M6.5 3h11v2.5H21V8a4 4 0 01-4 4h-.3a5.5 5.5 0 01-3.7 3.4V18h3v3H8v-3h3v-2.6A5.5 5.5 0 017.3 12H7a4 4 0 01-4-4V5.5h3.5zm-1.5 4.5V8a2 2 0 001.6 2V7.5zm12.5 0V10A2 2 0 0019 8v-.5z"/></symbol><symbol id="ic-lock" viewBox="0 0 24 24"><path d="M7 10V7.5a5 5 0 0110 0V10h1.5v11h-13V10zm2.5 0h5V7.5a2.5 2.5 0 00-5 0z"/></symbol><symbol id="ic-check" viewBox="0 0 24 24"><path d="M9.5 16.2L4.8 11.5 3 13.3l6.5 6.5L21 8.3l-1.8-1.8z"/></symbol><symbol id="ic-rocket" viewBox="0 0 24 24"><path d="M21.5 2.5s-5.6-.6-10 3.8L8.8 9H4.5L2 11.5l4.6 1.6 4.3 4.3 1.6 4.6 2.5-2.5v-4.3l2.7-2.7c4.4-4.4 3.8-10 3.8-10zM15.5 10.4a1.9 1.9 0 110-3.8 1.9 1.9 0 010 3.8z"/></symbol><symbol id="ic-gun" viewBox="0 0 24 24"><path d="M2 8h15l1-1.5h4V11h-3v1.5h-6l-1 2.5H9.5l-1.4 5H4l1.6-6H2z"/></symbol><symbol id="ic-ufo" viewBox="0 0 24 24"><path d="M12 5a5 5 0 015 4.6c3 .6 5 1.8 5 3.2 0 2-4.5 3.7-10 3.7S2 14.8 2 12.8c0-1.4 2-2.6 5-3.2A5 5 0 0112 5z"/><path d="M7 18h2l-1 2.5H6zm8 0h2l1 2.5h-2zm-4 .5h2v2.5h-2z"/></symbol><symbol id="ic-drone" viewBox="0 0 24 24"><path d="M8 10h8v6H8z"/><path d="M2 6.5h7v1.6H2zm13 0h7v1.6h-7zM5 8h1.5v3H5zm12.5 0H19v3h-1.5zM6 11h12v1.6H6zM10 16h4l-.8 3h-2.4z"/></symbol><symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z"/></symbol><symbol id="ic-pause" viewBox="0 0 24 24"><path d="M6 4.5h4.2v15H6zm7.8 0H18v15h-4.2z"/></symbol><symbol id="ic-flame" viewBox="0 0 24 24"><path d="M12 2s6.5 5.6 6.5 11.4a6.5 6.5 0 01-13 0C5.5 10.2 8 7.6 8 7.6s.4 3.4 2.7 3.4C10.7 7 12 2 12 2z"/></symbol><symbol id="ic-gear" viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6 2 .9 2.2-1.5 2.4 2.4-1.5 2.2.9 2 2.6.5v3.4l-2.6.5-.9 2 1.5 2.2-2.4 2.4-2.2-1.5-2 .9-.5 2.6h-3.4l-.5-2.6-2-.9-2.2 1.5-2.4-2.4 1.5-2.2-.9-2L2 13.7v-3.4l2.6-.5.9-2L4 5.6 6.4 3.2l2.2 1.5 2-.9zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></symbol><symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13.5 2L4.5 13.5H11L9.8 22l9.2-12h-6.6z"/></symbol><symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.8-8 10-4.6-1.2-8-5-8-10v-6z"/></symbol><symbol id="ic-palette" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 000 19c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2a1.7 1.7 0 011.2-2.9H17a4.5 4.5 0 004.5-4.5C21.5 6.2 17.2 2.5 12 2.5zM6.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/></symbol></svg>
+  <!-- Loading screen (boot.js): shows instantly while the game files load, then opens the game by itself. -->
+  <div id="bootScreen" class="boot" role="button" tabindex="0" aria-label="Rocket Guardian is loading">
+    <div class="boot-bg"></div>
+    <img class="boot-art" src="menu2/boot.webp" alt="" decoding="async">
+    <div class="boot-warp" aria-hidden="true">
+      <i style="--y:12%;--d:1.1s;--w:22vw;--a:0s"></i><i style="--y:24%;--d:0.8s;--w:30vw;--a:.3s"></i>
+      <i style="--y:33%;--d:1.4s;--w:16vw;--a:.7s"></i><i style="--y:47%;--d:0.9s;--w:26vw;--a:.15s"></i>
+      <i style="--y:58%;--d:1.2s;--w:20vw;--a:.55s"></i><i style="--y:66%;--d:0.7s;--w:34vw;--a:.9s"></i>
+      <i style="--y:74%;--d:1.3s;--w:18vw;--a:.4s"></i><i style="--y:18%;--d:1.0s;--w:24vw;--a:1.1s"></i>
+      <i style="--y:40%;--d:0.75s;--w:28vw;--a:1.3s"></i><i style="--y:52%;--d:1.15s;--w:14vw;--a:.85s"></i>
+    </div>
+    <div class="boot-rocket" aria-hidden="true">
+      <svg viewBox="0 0 120 48" width="120" height="48"><defs><linearGradient id="brg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dff4ff"/><stop offset=".5" stop-color="#3a9be0"/><stop offset="1" stop-color="#0d3c78"/></linearGradient></defs>
+        <path d="M2 24 L34 18 L34 30 Z" fill="#8ff0ff" opacity=".9"/><path d="M30 14 L92 16 Q116 24 92 32 L30 34 Z" fill="url(#brg)" stroke="#06183a" stroke-width="2"/>
+        <path d="M50 16 L36 2 L48 2 L70 16 Z M50 32 L36 46 L48 46 L70 32 Z" fill="#2f78b0" stroke="#06183a" stroke-width="2"/><ellipse cx="84" cy="21" rx="12" ry="5" fill="#9ff3ff"/></svg>
+    </div>
+    <div class="boot-turn"><div class="rotate-phone"></div><span>Turn your phone sideways</span></div>
+    <div class="boot-foot">
+      <p id="bootTip" class="boot-tip"></p>
+      <div class="boot-row"><span id="bootStatus" class="boot-status">Loading</span><span id="bootPct" class="boot-pct">0%</span></div>
+      <div class="boot-bar"><i id="bootFill"></i></div>
+    </div>
+  </div>
+  <script src="boot.js?v=oc-8"></script>
+  <main class="app">
+    <canvas id="game" width="960" height="540" aria-label="Rocket Guardian game canvas"></canvas>
+
+    <section id="menu" class="overlay active lobby-on" aria-labelledby="title">
+      <!-- LOBBY (main screen). Buttons press the game's original menu buttons, which stay in the page hidden. -->
+      <div class="lb-scene" aria-hidden="true"><i class="lb-scene-glow"></i><i class="fx-beam b1"></i><i class="fx-beam b2"></i><i class="fx-beam b3"></i><i class="fx-rail l"></i><i class="fx-rail r"></i><i class="fx-lamp k1"></i><i class="fx-lamp k2"></i><i class="fx-lamp k3"></i><i class="fx-steam s1"></i><i class="fx-steam s2"></i><i class="fx-steam s3"></i><i class="fx-steam s4"></i><span class="fx-dust"><b style="left:37.4%;top:52.7%;--t:12.3s;--d:-10.9s"></b><b style="left:56.0%;top:23.9%;--t:9.1s;--d:-15.1s"></b><b style="left:38.4%;top:34.1%;--t:18.0s;--d:-8.5s"></b><b style="left:66.2%;top:48.6%;--t:14.8s;--d:-2.7s"></b><b style="left:56.5%;top:72.1%;--t:13.7s;--d:-13.3s"></b><b style="left:58.2%;top:23.8%;--t:15.8s;--d:-10.6s"></b><b style="left:40.5%;top:21.9%;--t:16.8s;--d:-8.5s"></b><b style="left:60.5%;top:72.7%;--t:15.4s;--d:-16.6s"></b><b style="left:45.0%;top:68.1%;--t:13.0s;--d:-16.8s"></b><b style="left:68.2%;top:25.8%;--t:10.2s;--d:-3.9s"></b><b style="left:72.3%;top:46.2%;--t:14.6s;--d:-5.4s"></b><b style="left:50.3%;top:43.2%;--t:12.2s;--d:-10.5s"></b><b style="left:54.0%;top:74.3%;--t:15.1s;--d:-16.7s"></b><b style="left:67.1%;top:79.5%;--t:15.0s;--d:-2.9s"></b></span><i class="fx-dark"></i></div>
+      <div id="lobby" class="lobby art-on" aria-label="Main lobby">
+        <div class="art-lobby art3" id="artLobby">
+          <div class="art-fill" aria-hidden="true"></div>
+          <div class="art-stage">
+            <img class="art-bg" src="menu3/scene.webp" alt="" draggable="false">
+            <img class="sp sp-f1" src="menu2/f1.webp" alt="" draggable="false" style="left:62.500%;top:25.556%;width:6.562%;height:7.778%">
+            <img class="sp sp-f2" src="menu2/f2.webp" alt="" draggable="false" style="left:64.062%;top:37.222%;width:4.188%;height:4.444%">
+            <i class="sp-trail" aria-hidden="true" style="left:47.500%;top:66.667%;width:5.000%;height:33.333%"></i>
+            <img class="sp sp-rocket" src="menu2/rocket.webp" alt="" draggable="false" style="left:40.000%;top:12.222%;width:20.000%;height:61.111%">
+            <img class="sp sp-robot" src="menu2/robot.webp" alt="" draggable="false" style="left:12.500%;top:42.222%;width:15.938%;height:33.333%">
+            <i class="ax-sheen" aria-hidden="true" style="left:8.125%;top:12.000%;width:32.375%;height:24.667%"></i>
+            <span class="ax-smoke" aria-hidden="true"><i style="--x:-4;--y:0;--d:0s;--s:1"></i><i style="--x:-3;--y:-0.4;--d:0.05s;--s:1.2"></i><i style="--x:-2;--y:0.1;--d:0.1s;--s:1"></i><i style="--x:-1;--y:-0.5;--d:0.12s;--s:1.3"></i><i style="--x:0;--y:0;--d:0.02s;--s:1.4"></i><i style="--x:1;--y:-0.4;--d:0.08s;--s:1.2"></i><i style="--x:2;--y:0.1;--d:0.15s;--s:1.1"></i><i style="--x:3;--y:-0.3;--d:0.2s;--s:1.3"></i><i style="--x:4;--y:0;--d:0.25s;--s:1"></i><i style="--x:-0.6;--y:-2.6;--d:0.25s;--s:1.2"></i><i style="--x:0.6;--y:-3.2;--d:0.32s;--s:1.1"></i><i style="--x:0;--y:-4;--d:0.4s;--s:1"></i><i style="--x:-0.3;--y:-1.8;--d:0.18s;--s:1.3"></i></span>
+            <i class="ax-flash" aria-hidden="true"></i>
+            <button class="ax-hot ax-free" data-nova="robot" type="button" aria-label="Captain Nova" style="left:13.438%;top:42.778%;width:14.688%;height:32.222%"></button>
+            <button class="ax-hot ax-free" data-go="discoveriesBtn" type="button" aria-label="Star Atlas" style="left:61.250%;top:8.889%;width:6.875%;height:10.000%"></button>
+          </div>
+          <div class="m3-shade" aria-hidden="true"></div>
+          <div class="m3-ui">
+            <header class="m3-top">
+              <button class="m3-profile" data-go="settingsBtn" type="button" aria-label="Pilot profile"><img class="m3-avatar" src="menu3/avatar.webp" alt="" draggable="false"><span class="m3-who"><b class="ax-name" id="axName" data-no-i18n>Pilot</b><span class="m3-lvrow"><em class="ax-lv" id="axLv" data-no-i18n>Lv. 1</em><i class="m3-xp" aria-hidden="true"><i id="axXp"></i></i></span></span></button>
+              <button class="m3-icon m3-crown" data-go="passBtn" type="button" aria-label="Star Pass"><img src="menu3/crown.webp" alt="" draggable="false"></button>
+              <span class="m3-gap"></span>
+              <button class="m3-pill" data-go="storeChip" type="button" aria-label="Coins"><img src="menu3/coin.webp" alt="" draggable="false"><b class="ax-num" id="axCoins" data-no-i18n>0</b><i class="m3-plus" aria-hidden="true">+</i></button>
+              <span class="m3-diawrap"><button class="m3-pill" data-go="storeChip" type="button" aria-label="Diamonds"><img src="menu3/gem.webp" alt="" draggable="false"><b class="ax-num" id="axDia" data-no-i18n>0</b><i class="m3-plus" aria-hidden="true">+</i></button><button id="adDiaMenuBtn" class="m3-adgem" type="button" hidden aria-label="Watch an ad for 1 free diamond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"/></svg>FREE +1</button></span>
+              <button class="m3-icon" data-nova="mail" type="button" aria-label="Messages"><img src="menu3/mail.webp" alt="" draggable="false"><em class="ax-dot" id="axMailDot" hidden>!</em></button>
+              <button class="m3-icon" data-go="settingsBtn" type="button" aria-label="Settings"><img src="menu3/gear.webp" alt="" draggable="false"></button>
+            </header>
+            <nav class="m3-rail" aria-label="Rewards and tasks">
+              <button class="m3-side" data-go="loginChip" type="button"><img src="menu3/gift.webp" alt="" draggable="false"><span>Rewards</span><em class="ax-dot" id="axGiftDot" hidden>!</em></button>
+              <button class="m3-side" data-go="missionsBtn" type="button"><img src="menu3/daily.webp" alt="" draggable="false"><span>Daily Tasks</span><em class="ax-dot" id="axMisDot" hidden>!</em></button>
+              <button class="m3-side" data-go="royaleChip" type="button"><img src="menu3/events.webp" alt="" draggable="false"><span>Events</span></button>
+              <button class="m3-side m3-evo" data-go="evoBtn" type="button"><img src="evo/voidemperor.webp" alt="" draggable="false"><span>EVO Ships</span></button>
+            </nav>
+            <nav class="m3-modes" aria-label="Game modes">
+            <button class="m3-mode" data-go="campaignBtn" type="button"><img class="m3-thumb" src="menu3/t-campaign.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Campaign</b><small class="gold">Embark on a journey</small></span><i class="m3-chev" aria-hidden="true"></i></button>
+            <button class="m3-mode" data-go="qmMenuBtn" type="button"><img class="m3-thumb" src="menu3/t-quick.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Quick Match</b><small class="">Fight online</small></span><i class="m3-chev" aria-hidden="true"></i></button>
+            <button class="m3-mode" data-go="multiBtn" type="button"><img class="m3-thumb" src="menu3/t-multi.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Multiplayer</b><small class="gold">Play with friends</small></span><i class="m3-chev" aria-hidden="true"></i></button>
+            <button class="m3-mode" data-go="paradoxBtn" type="button"><img class="m3-thumb" src="menu3/t-paradox.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Paradox</b><small class="">Enter the unknown</small></span><i class="m3-chev" aria-hidden="true"></i></button>
+            <button class="m3-mode" data-go="howBtn" type="button"><img class="m3-thumb" src="menu3/t-how.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>How To Play</b><small class="">Learn &amp; master</small></span><i class="m3-chev" aria-hidden="true"></i></button>
+            </nav>
+            <button class="m3-challenges" data-go="challengesBtn" type="button"><img src="menu3/challenge.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Challenges</b><small class="gold">Test your skills</small></span><i class="m3-chev" aria-hidden="true"></i></button>
+            <nav class="m3-bar" aria-label="Hangar">
+            <button class="m3-tab" data-go="shopBtn" type="button"><img src="menu3/garage.webp" alt="" draggable="false"><span>Garage</span></button>
+            <button class="m3-tab" data-go="upgradesBtn" type="button"><img src="menu3/upgrades.webp" alt="" draggable="false"><span>Upgrades</span></button>
+            <button class="m3-tab" data-go="achievementsBtn" type="button"><img src="menu3/achievements.webp" alt="" draggable="false"><span>Achievements</span></button>
+            <button class="m3-tab" data-go="scoreBoardBtn" type="button"><img src="menu3/leaderboard.webp" alt="" draggable="false"><span>Leaderboard</span></button>
+            </nav>
+            <button class="m3-play" data-launch-go="startBtn" type="button" aria-label="Play"><span>Play</span><i aria-hidden="true">»</i></button>
+            <b class="m3-online ax-online" id="axOnline" data-no-i18n>Online</b>
+            <b class="ax-timer" id="axTimer" data-no-i18n hidden>--</b>
+          </div>
+        </div>
+
+        <section id="rgMore" class="rg-more" hidden aria-labelledby="rgMoreTitle">
+          <header class="rp-head"><button class="rp-back" type="button" data-more-close><i aria-hidden="true"></i><span>Back</span></button><h2 id="rgMoreTitle" data-no-i18n>MORE</h2></header>
+          <div class="rm-grid">
+            <button class="rm-tile" data-go="upgradesBtn" type="button" style="--i:0"><span class="ic" data-ic="upgrade"></span><span class="tx">Upgrades</span></button>
+            <button class="rm-tile" data-go="royaleChip" type="button" style="--i:1"><span class="ic" data-ic="wheel"></span><span class="tx">Spin</span></button>
+            <button class="rm-tile" data-go="discoveriesBtn" type="button" style="--i:2"><span class="ic" data-ic="planet"></span><span class="tx">Discoveries</span></button>
+            <button class="rm-tile" data-go="qmMenuBtn" type="button" style="--i:3"><span class="ic" data-ic="duel"></span><span class="tx">Quick Match</span></button>
+            <button class="rm-tile" data-go="multiBtn" type="button" style="--i:4"><span class="ic" data-ic="squad"></span><span class="tx">Multiplayer</span></button>
+            <button class="rm-tile" data-go="paradoxBtn" type="button" style="--i:5"><span class="ic" data-ic="paradox"></span><span class="tx">Paradox</span></button>
+            <button class="rm-tile" data-go="challengesBtn" type="button" style="--i:6"><span class="ic" data-ic="trials"></span><span class="tx">Challenges</span></button>
+            <button class="rm-tile" data-go="howBtn" type="button" style="--i:7"><span class="ic" data-ic="training"></span><span class="tx">How To Play</span></button>
+            <button class="rm-tile" data-go="passBtn" type="button" style="--i:8"><span class="ic" data-ic="pass"></span><span class="tx">Star Pass</span></button>
+            <button class="rm-tile" data-go="storeChip" type="button" style="--i:9"><span class="ic" data-ic="store"></span><span class="tx">Shop</span></button>
+          </div>
+        </section>
+        <div class="lb-shade" aria-hidden="true"></div>
+
+        <header class="lb-head lb-in" style="--d:0">
+          <div class="lb-brand-space" aria-hidden="true"><span class="lb-word"><i data-no-i18n>ROCKET</i><b data-no-i18n>GUARDIAN</b></span></div>
+          <button class="lb-pilot" data-go="settingsBtn" type="button" aria-label="Pilot">
+            <span class="lb-insignia" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 28 8v9c0 6.6-5 10.6-12 12-7-1.4-12-5.4-12-12V8z" class="sh"/><path d="M10 13l6 3.4 6-3.4M10 18l6 3.4 6-3.4" class="ch"/></svg></span>
+            <span class="lb-pilot-txt"><b id="lbName">Pilot</b><span class="lb-pilot-sub"><em id="lbRank">Rookie</em><i>Lv</i><b id="lbLvl" class="num">1</b></span><span class="lb-xp"><i id="lbXp"></i></span></span>
+          </button>
+          <div class="lb-wallet">
+            <button class="lb-res" data-go="storeChip" type="button" aria-label="Diamonds"><span class="lb-res-ic" data-ic="gem"></span><b id="lbDia" class="num">0</b><i class="lb-add" aria-hidden="true"></i></button>
+            <button class="lb-res" data-go="storeChip" type="button" aria-label="Coins"><span class="lb-res-ic" data-ic="coin"></span><b id="lbCoins" class="num">0</b><i class="lb-add" aria-hidden="true"></i></button>
+            <button class="lb-res" data-go="keyChip" type="button" aria-label="Keys"><span class="lb-res-ic" data-ic="key"></span><b id="lbKeys" class="num">0</b><i class="lb-add" aria-hidden="true"></i></button>
+          </div>
+          <button class="lb-iconbtn" data-go="settingsBtn" type="button" aria-label="Settings"><span data-ic="gear"></span></button>
+        </header>
+
+        <nav class="lb-nav lb-in" style="--d:1" aria-label="Main menu">
+          <button data-go="missionsBtn" type="button"><span class="ic" data-ic="missions"></span><span class="tx">Missions</span><em id="lbMissionTag" class="lb-dot" hidden></em></button>
+          <button data-go="shopBtn" type="button"><span class="ic" data-ic="hangar"></span><span class="tx">Hangar</span></button>
+          <button data-go="upgradesBtn" type="button"><span class="ic" data-ic="upgrade"></span><span class="tx">Upgrades</span></button>
+          <button data-go="challengesBtn" type="button"><span class="ic" data-ic="trials"></span><span class="tx">Challenges</span></button>
+          <button data-go="scoreBoardBtn" type="button"><span class="ic" data-ic="ranks"></span><span class="tx">Score Board</span></button>
+          <button data-go="achievementsBtn" type="button"><span class="ic" data-ic="medal"></span><span class="tx">Achievements</span></button>
+          <button data-go="discoveriesBtn" type="button" class="lb-nav-x"><span class="ic" data-ic="planet"></span><span class="tx">Discoveries</span></button>
+          <button data-go="howBtn" type="button" class="lb-nav-x"><span class="ic" data-ic="training"></span><span class="tx">How To Play</span></button>
+        </nav>
+
+        <div class="lb-pad" aria-hidden="true"><i class="lb-beam"></i><i class="lb-pulse"></i><i class="lb-pulse p2"></i>
+          <div class="lb-light"></div>
+          <div class="lb-ring lb-ring-ticks"></div>
+          <div class="lb-ring lb-ring-inner"></div>
+          <div class="lb-floor"></div>
+        </div>
+
+        <div class="lb-craft lb-in" style="--d:3">
+          <p class="lb-craft-kicker"><span id="lbClass">Balanced</span><span class="sep"></span><span data-no-i18n id="lbSector">Azure Nebula</span></p>
+          <h2 class="lb-craft-name" id="lbShip">Nova Wing</h2>
+          <dl class="lb-stats" data-no-i18n>
+            <div><dt>SPD</dt><dd><i id="lbStSpd"></i></dd></div>
+            <div><dt>HULL</dt><dd><i id="lbStHull"></i></dd></div>
+            <div><dt>DMG</dt><dd><i id="lbStDmg"></i></dd></div>
+            <div><dt>RATE</dt><dd><i id="lbStRate"></i></dd></div>
+          </dl>
+          <button class="lb-textbtn" data-go="upgradesBtn" type="button"><span>Upgrades</span><i aria-hidden="true"></i></button>
+        </div>
+
+        <aside class="lb-ops lb-in" style="--d:2">
+          <div class="lb-season">
+            <p class="lb-label"><span data-no-i18n>SEASON 01</span><span class="lb-timer num" id="lbEvent" data-no-i18n>6d 10h</span></p>
+            <div class="lb-season-bar"><i id="lbSeason"></i></div>
+          </div>
+          <button class="lb-pass" data-go="passBtn" type="button">
+            <span class="lb-pass-mark" data-ic="pass" aria-hidden="true"></span>
+            <span class="lb-pass-txt"><b>Star Pass</b><small id="lbPassSub" data-no-i18n>Every skin, gun and ship</small></span>
+            <i class="lb-chev" aria-hidden="true"></i>
+          </button>
+          <div class="lb-daily">
+            <button data-go="royaleChip" type="button"><span class="ic" data-ic="wheel"></span><span class="tx">Spin</span><em id="lbSpinTag" class="lb-dot" hidden></em></button>
+            <button data-go="loginChip" type="button"><span class="ic" data-ic="crate"></span><span class="tx" data-no-i18n>Daily</span><em id="lbGiftTag" class="lb-dot" hidden></em></button>
+            <button data-go="storeChip" type="button"><span class="ic" data-ic="store"></span><span class="tx">Shop</span></button>
+          </div>
+          <button class="lb-duel" data-go="qmMenuBtn" type="button">
+            <span class="ic" data-ic="duel"></span>
+            <span class="lb-duel-txt"><b>Quick Match</b><small>1v1 online duel</small></span>
+            <i class="lb-chev" aria-hidden="true"></i>
+          </button>
+        </aside>
+
+
+        <section id="rgPlay" class="rg-play" hidden aria-labelledby="rgPlayTitle">
+          <div class="art-play" id="artPlay">
+            <div class="art-fill ap-fill" aria-hidden="true"></div>
+            <div class="art-stage ap-stage">
+              <img class="art-bg" src="menu/play.webp" alt="" draggable="false">
+              <button class="ap-card" data-go="campaignBtn" type="button" aria-label="Campaign" style="left:2.062%;top:23.333%;width:33.938%;height:34.667%;background-size:294.659% 288.462%;background-position:3.122% 35.714%;--i:0"><i class="ap-shine" aria-hidden="true"></i></button>
+              <i class="ap-arrow" aria-hidden="true" style="left:30.000%;top:50.333%;width:2.625%;height:4.667%;--i:0"></i>
+              <button class="ap-card" data-go="qmMenuBtn" type="button" aria-label="Quick Match" style="left:35.438%;top:23.667%;width:32.062%;height:34.333%;background-size:311.891% 291.262%;background-position:52.162% 36.041%;--i:1"><i class="ap-shine" aria-hidden="true"></i></button>
+              <i class="ap-arrow" aria-hidden="true" style="left:61.562%;top:50.333%;width:2.625%;height:4.667%;--i:1"></i>
+              <button class="ap-card" data-go="multiBtn" type="button" aria-label="Multiplayer" style="left:67.500%;top:23.667%;width:30.688%;height:34.333%;background-size:325.866% 291.262%;background-position:97.385% 36.041%;--i:2"><i class="ap-shine" aria-hidden="true"></i></button>
+              <i class="ap-arrow" aria-hidden="true" style="left:93.625%;top:50.333%;width:2.625%;height:4.667%;--i:2"></i>
+              <button class="ap-card" data-go="challengesBtn" type="button" aria-label="Challenges" style="left:2.062%;top:59.556%;width:32.500%;height:29.556%;background-size:307.692% 338.346%;background-position:3.056% 84.543%;--i:3"><i class="ap-shine" aria-hidden="true"></i></button>
+              <i class="ap-arrow" aria-hidden="true" style="left:29.875%;top:82.778%;width:2.500%;height:4.667%;--i:3"></i>
+              <button class="ap-card" data-go="paradoxBtn" type="button" aria-label="Paradox" style="left:35.438%;top:59.556%;width:32.250%;height:29.556%;background-size:310.078% 338.346%;background-position:52.306% 84.543%;--i:4"><i class="ap-shine" aria-hidden="true"></i></button>
+              <i class="ap-arrow" aria-hidden="true" style="left:62.562%;top:82.778%;width:2.500%;height:4.667%;--i:4"></i>
+              <button class="ap-card" data-go="howBtn" type="button" aria-label="How To Play" style="left:68.312%;top:59.556%;width:30.438%;height:29.556%;background-size:328.542% 338.346%;background-position:98.203% 84.543%;--i:5"><i class="ap-shine" aria-hidden="true"></i></button>
+              <i class="ap-arrow" aria-hidden="true" style="left:94.062%;top:82.778%;width:2.625%;height:4.667%;--i:5"></i>
+              <b class="ax-name ap-name" id="apName" data-no-i18n style="left:48.125%;top:3.333%;width:12.188%;height:3.333%">Pilot</b>
+              <b class="ax-lv ap-lv" id="apLv" data-no-i18n style="left:48.125%;top:6.667%;width:3.875%;height:2.556%">Lv. 1</b>
+              <i class="ax-xp ap-xp" aria-hidden="true" style="left:51.812%;top:7.111%;width:8.000%;height:1.444%"><i id="apXp"></i></i>
+              <b class="ax-num" id="apCoins" data-no-i18n style="left:68.875%;top:4.222%;width:6.125%;height:3.556%">0</b>
+              <b class="ax-num" id="apDia" data-no-i18n style="left:83.438%;top:4.222%;width:5.625%;height:3.556%">0</b>
+              <button class="ax-hot ax-plate" data-go="settingsBtn" type="button" aria-label="Pilot profile" style="left:41.875%;top:1.556%;width:19.688%;height:8.444%"></button>
+              <button class="ax-hot ax-plate" data-go="storeChip" type="button" aria-label="Coins" style="left:65.000%;top:2.889%;width:13.250%;height:6.444%"></button>
+              <button class="ax-hot ax-plate" data-go="storeChip" type="button" aria-label="Diamonds" style="left:79.062%;top:2.889%;width:12.812%;height:6.444%"></button>
+              <button class="ax-hot ax-round" data-go="settingsBtn" type="button" aria-label="Settings" style="left:94.062%;top:1.556%;width:4.938%;height:8.889%"></button>
+              <button class="ax-hot ax-plate ap-back" data-play-close type="button" aria-label="Back" style="left:0.875%;top:91.778%;width:13.000%;height:7.111%"></button>
+            </div>
+          </div>
+          <header class="rp-head">
+            <button class="rp-back" type="button" data-play-close><i aria-hidden="true"></i><span>Back</span></button>
+            <h2 id="rgPlayTitle" data-no-i18n>PLAY</h2>
+          </header>
+          <div class="rp-grid">
+            <button class="rp-card rp-campaign" data-go="startBtn" data-sfx="launch" type="button" style="--c:#ff7a2f;--i:0"><img src="modes/campaign.webp" alt="" draggable="false" decoding="async"><span class="rp-tag" data-no-i18n>SOLO</span><span class="rp-txt"><b data-no-i18n>Campaign</b><small id="rpBest">Wave 1</small></span></button>
+            <button class="rp-card rp-duel" data-go="qmMenuBtn" type="button" style="--c:#69d0ff;--i:1"><img src="modes/duel.webp" alt="" draggable="false" decoding="async"><span class="rp-tag">Online</span><span class="rp-txt"><b>Quick Match</b><small>1v1 online duel</small></span></button>
+            <button class="rp-card rp-squad" data-go="multiBtn" type="button" style="--c:#3fe0b8;--i:2"><img src="modes/squad.webp" alt="" draggable="false" decoding="async"><span class="rp-tag">Online</span><span class="rp-txt"><b>Multiplayer</b><small>Play with friends</small></span></button>
+            <button class="rp-card rp-challenges" data-go="challengesBtn" type="button" style="--c:#e6b450;--i:3"><img src="modes/challenges.webp" alt="" draggable="false" decoding="async"><span class="rp-txt"><b>Challenges</b><small data-no-i18n>Goals, medals and rewards</small></span></button>
+            <button class="rp-card rp-paradox" data-go="paradoxBtn" type="button" style="--c:#ff5cf0;--i:4"><img src="modes/paradox.webp" alt="" draggable="false" decoding="async"><span class="rp-txt"><b>Paradox</b><small data-no-i18n>Bend time, fight your echo</small></span></button>
+            <button class="rp-card rp-training" data-go="howBtn" type="button" style="--c:#9fe8ff;--i:5"><img src="modes/training.webp" alt="" draggable="false" decoding="async"><span class="rp-txt"><b>How To Play</b><small data-no-i18n>Learn the controls</small></span></button>
+          </div>
+        </section>
+        <footer class="lb-foot lb-in" style="--d:4">
+          <button class="lb-nova rg-pilot" id="lbNova" type="button" aria-label="Captain Nova"><img src="pilot.svg" alt="" draggable="false"></button>
+          <p class="lb-comms" aria-live="polite"><span class="lb-comms-tag" data-no-i18n>FLIGHT CONTROL</span><span id="lbTalk" data-no-i18n>Systems green. Awaiting launch.</span></p>
+          <div class="lb-modes">
+            <button data-go="multiBtn" type="button"><span class="ic" data-ic="squad"></span><span class="tx">Multiplayer</span></button>
+            <button data-go="paradoxBtn" type="button"><span class="ic" data-ic="paradox"></span><span class="tx">Paradox</span></button>
+          </div>
+          <button class="lb-launch" data-play type="button">
+            <span class="lb-launch-ic" data-ic="launch" aria-hidden="true"></span>
+            <span class="lb-launch-txt"><b data-no-i18n>LAUNCH</b><small id="lbBest">Wave 1</small></span>
+          </button>
+        </footer>
+      </div>
+      <div class="menu-brand">
+        <p class="eyebrow brand-eyebrow">Arcade survival &middot; Chrono Surge edition</p>
+        <h1 id="title" class="logo" aria-label="Rocket Guardian"><span class="logo-line logo-top" aria-hidden="true">Rocket</span><span class="logo-line logo-main" aria-hidden="true">Guardian</span></h1>
+        <p class="brand-tagline">Skim past enemy fire to charge your <strong class="hl">Chrono Surge</strong>, then bend time to tear through four hostile sectors, black holes, solar flares and capital-class bosses.</p>
+        <div id="heroSlot" class="hero-slot" aria-hidden="true"></div>
+      </div>
+      <div class="menu-deck">
+        <div class="launch-row"><button id="startBtn" class="primary launch-btn" type="button" style="--i:0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.2 2.4 4.8 5.9 4.6 10.4L14.2 16H9.8l-2.4-3.1C7.2 8.4 8.8 4.9 12 2.5z"/><circle cx="12" cy="9.2" r="1.7"/><path d="M9.8 16l-1.6 4.2L12 18.6l3.8 1.6-1.6-4.2"/></svg><span>Start Game</span></button><button id="campaignBtn" type="button" hidden>Campaign</button><button id="evoBtn" type="button" hidden>EVO Ships</button><button id="paradoxBtn" class="paradox-btn" type="button" style="--i:0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18"/><path d="M12 3a9 9 0 0 1 0 18" stroke-dasharray="2.5 2.5"/><circle cx="12" cy="12" r="3"/></svg><span>Paradox</span></button></div>
+        <button id="qmMenuBtn" class="qm-launch" type="button" style="--i:1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></svg><span class="qm-launch-text"><b>Quick Match</b><small id="qmMenuInfo">1v1 online duel</small></span><span class="qm-launch-go" aria-hidden="true">GO</span></button>
+        <div class="menu-main">
+          <button id="multiBtn" type="button" style="--i:1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19.5c.4-3.2 2.6-5.3 5.5-5.3s5.1 2.1 5.5 5.3"/><circle cx="17" cy="9" r="2.4"/><path d="M15.9 14.4c2.3.3 3.9 2.1 4.3 4.8"/></svg><span>Multiplayer</span></button>
+          <button id="shopBtn" type="button" style="--i:2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1.1 11h-10.8z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span>Shop</span></button>
+          <button id="upgradesBtn" type="button" style="--i:3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/><path d="M5 3.8h14"/></svg><span>Upgrades</span></button>
+          <button id="challengesBtn" type="button" style="--i:4"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4.5h11.5l-2.3 4 2.3 4H6"/></svg><span>Challenges</span><em id="challengeBadge" class="menu-badge" hidden>New</em></button>
+        </div>
+        <div class="menu-tiles">
+          <button id="missionsBtn" class="tile" type="button" style="--i:5"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>Missions</span></button>
+          <button id="scoreBoardBtn" class="tile" type="button" style="--i:6"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.2a3 3 0 0 0 3.1 4.2M16 6h2.8a3 3 0 0 1-3.1 4.2"/><path d="M12 12.6v3.6M9 20h6M10.2 16.2h3.6"/></svg><span>Score Board</span></button>
+          <button id="achievementsBtn" class="tile" type="button" style="--i:7"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg><span>Achievements</span></button>
+          <button id="discoveriesBtn" class="tile" type="button" style="--i:8"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.2"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-22 12 12)"/></svg><span>Discoveries</span></button>
+          <button id="howBtn" class="tile" type="button" style="--i:9"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.7v.4"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg><span>How To Play</span></button>
+          <button id="settingsBtn" class="tile" type="button" style="--i:10"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17.5 7H20M4 17h3.5M12 17h8"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="9.8" cy="17" r="2.2"/></svg><span>Settings</span></button>
+          <button id="fullscreenBtn" class="tile" type="button" style="--i:11" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fullscreenLabel">Full Screen</span></button>
+        <button id="passBtn" class="tile pass-tile" type="button" style="--i:12"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Star Pass</span><em id="passBadge" class="menu-badge pass-badge" hidden>New</em></button>
+        </div>
+        <p id="bestScore" class="menu-stats" style="--i:13"></p>
+        <div class="deck-chips"><button id="spinChip" class="spin-chip" type="button" style="--i:15"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg><span id="spinChipText">Daily spin</span></button><button id="keyChip" class="key-chip" type="button" style="--i:15"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5"/><circle cx="7.5" cy="12" r="1.5"/><path d="M12 12h10M18.5 12v3.5M21.5 12v2.5"/></svg><span id="keyChipText">0 keys</span></button></div><button id="adCoinsMenuBtn" class="ad-coins-chip" type="button" style="--i:15" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span id="adCoinsMenuText">Free 1k coins</span></button><button id="storeChip" class="store-chip" type="button" style="--i:15"><svg class="ui-ic ic-cart" aria-hidden="true"><use href="#ic-cart"></use></svg><span>Store</span></button><button id="royaleChip" class="royale-chip" type="button" style="--i:15"><svg class="ui-ic ic-crown" aria-hidden="true"><use href="#ic-crown"></use></svg><span>Royale Wheel</span><em id="royaleFreeBadge" class="menu-badge royale-free-badge" hidden>FREE</em></button><button id="loginChip" class="login-chip" type="button" style="--i:15" aria-label="Daily rewards" title="Daily rewards"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-2-4-7-4-6-1s6 1 6 1zM12 9c2-4 7-4 6-1s-6 1-6 1z"/></svg><i id="loginDot" class="login-dot" hidden></i></button>
+        <button id="netChip" class="net-chip" type="button" style="--i:14" data-state="connecting"><i aria-hidden="true"></i><span id="netChipText">Connecting...</span></button>
+      </div>
+      <button id="skipIntroBtn" class="skip-intro" type="button">Skip intro</button>
+    </section>
+
+    <section id="pass" class="overlay panel wide-screen pass-screen" aria-labelledby="passTitle">
+      <header class="screen-head">
+        <button id="passBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="passTitle">Star Pass</h2>
+        <p id="passCoins" class="coin-pill" aria-label="Coins">0</p>
+      </header>
+      <div class="pass-hero">
+        <div class="pass-stage">
+          <canvas id="passPreview" class="preview-canvas" aria-hidden="true"></canvas>
+          <span id="passShipName" class="pass-ship-name"></span>
+        </div>
+        <div class="pass-offer">
+          <span id="passState" class="pass-state">Premium subscription</span>
+          <h3 class="pass-logo">Star Pass</h3>
+          <p class="pass-tagline">Unlock every skin, gun and ship in the game (except Royale Wheel exclusives), plus 25 Celestial ships, exclusive guns, the Star Armory (100 more guns with 10 new kinds of ammo) and 15 premium abilities.</p>
+          <p id="passPrice" class="pass-price"></p>
+          <div class="pass-actions">
+            <button id="passBuyBtn" class="primary pass-buy" type="button">Subscribe</button>
+            <button id="passChestBtn" class="pass-chest" type="button" hidden>Open daily chest</button>
+          </div>
+          <p id="passFine" class="pass-fine"></p>
+        </div>
+      </div>
+      <div id="passCounts" class="pass-counts"></div>
+      <h3 class="pass-section">Premium abilities <small>Active while your subscription is paid</small></h3>
+      <div id="passPerks" class="pass-perks"></div>
+      <h3 class="pass-section">Premium collection <small>Only with Star Pass. Tap one to preview it in the Hangar</small></h3>
+      <div id="passItems" class="pass-items"></div>
+    </section>
+
+    <section id="multiplayer" class="overlay panel wide-screen mp-screen" data-mode="coop" aria-labelledby="multiplayerTitle">
+      <div class="mp-arena" aria-hidden="true"><i class="mp-arena-floor"></i><i class="mp-arena-seam"></i></div>
+      <header class="screen-head">
+        <button id="multiplayerBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="multiplayerTitle">Multiplayer</h2>
+        <p id="mpNet" class="net-pill" data-state="connecting"><i aria-hidden="true"></i><span id="mpStatus">Connecting...</span></p>
+      </header>
+      <div id="mpHome" class="mp-home">
+        <article class="mp-hero">
+          <div class="mp-pilot">
+            <canvas id="mpPilotShip" class="mp-pilot-ship" width="240" height="120" aria-hidden="true"></canvas>
+            <label class="mp-name"><span>Pilot name</span><input id="mpName" class="arcade-input" maxlength="16" placeholder="Your name" autocomplete="nickname" spellcheck="false"></label>
+          </div>
+          <div class="mp-modes" role="radiogroup" aria-label="Game mode">
+            <label class="mp-mode-opt"><input name="mpMode" value="coop" type="radio" checked><span><i class="mp-emblem" aria-hidden="true"><svg viewBox="0 0 64 32"><path d="M60 16L44 10.5v11zM42 6L26 0.5v11zM42 26L26 20.5v11z"/><path d="M40 16H30M22 6H10M22 26H10"/></svg></i><i class="mp-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><b>Co-op</b><small>Team up against the swarm. Beat the wave 10 boss to win.</small></span></label>
+            <label class="mp-mode-opt pvp"><input name="mpMode" value="pvp" type="radio"><span><i class="mp-emblem" aria-hidden="true"><svg viewBox="0 0 64 32"><path class="me" d="M24 16L4 8.5v15z"/><path class="rival" d="M40 16l20-7.5v15z"/><path class="spark" d="M32 8v5M32 19v5M27 16h-4M41 16h-4M28.5 12.5l-2-2M35.5 19.5l2 2M35.5 12.5l2-2M28.5 19.5l-2 2"/></svg></i><i class="mp-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><b>PvP</b><small>Every pilot for themselves. First to 8 kills, or top score after 2:30.</small></span></label>
+          </div>
+          <button id="quickMatchBtn" class="primary quick-btn" type="button"><span class="qb-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></svg></span><span class="qb-txt"><b>Quick Match</b><small>Joins an open game, or opens one for others to join</small></span><span class="qb-chev" aria-hidden="true"><i></i><i></i><i></i></span></button>
+        </article>
+        <div class="mp-side">
+          <article class="mp-card">
+            <h3>Play with friends</h3>
+            <p>Open a private room and share its code.</p>
+            <button id="createRoomBtn" class="mp-create" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Create private room</span></button>
+            <div class="mp-join">
+              <input id="roomCodeInput" class="arcade-input" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code">
+              <button id="joinRoomBtn" class="mp-joinbtn" type="button"><span>Join</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </article>
+          <article class="mp-card mp-open">
+            <h3>Open games <small id="mpOnlineCount"></small></h3>
+            <div id="mpRoomList" class="mp-room-list"></div>
+          </article>
+        </div>
+        <p id="mpNotice" class="mp-notice" hidden></p>
+      </div>
+      <div id="roomPanel" class="room-panel" hidden>
+        <div class="room-top">
+          <div class="room-code"><small>Room code</small><strong id="roomCodeText">-----</strong><button id="copyCodeBtn" type="button">Copy</button></div>
+          <div class="room-meta"><span id="roomModeText" class="room-chip"></span><span id="roomStateText" class="room-state"></span></div>
+        </div>
+        <div id="playersList" class="players-list"></div>
+        <div id="roomResults" class="room-results" hidden></div>
+        <div class="room-actions">
+          <button id="mpGunBtn" class="gun-pick" type="button">Gun: Laser</button>
+          <button id="readyBtn" type="button">Ready</button>
+          <button id="startRoomBtn" class="primary" type="button">Start match</button>
+          <button id="leaveRoomBtn" class="danger" type="button">Leave room</button>
+        </div>
+        <div id="lobbyEmotes" class="emote-row" aria-label="Quick chat"></div>
+      </div>
+    </section>
+
+    <section id="shop" class="overlay panel wide-screen shop-screen" aria-labelledby="shopTitle">
+      <header class="screen-head">
+        <button id="shopBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="shopTitle">Hangar</h2>
+        <div class="shop-tabs" role="tablist" aria-label="Shop sections">
+          <button class="shop-tab" type="button" role="tab" data-tab="skins">Skins <small id="tabSkinsCount"></small></button>
+          <button class="shop-tab" type="button" role="tab" data-tab="weapons">Guns <small id="tabWeaponsCount"></small></button>
+          <button class="shop-tab" type="button" role="tab" data-tab="ships">Ships <small id="tabShipsCount"></small></button>
+        </div>
+        <button id="shopEvoBtn" class="shop-evo-btn" type="button" aria-label="EVO Ship Store"><b>EVO</b><span>Ships</span></button>
+        <button id="styleBtn" class="style-btn" type="button" aria-label="Style: trail and kill effect"><svg class="ui-ic ic-palette" aria-hidden="true"><use href="#ic-palette"></use></svg><span>Style</span></button>
+        <p id="coinBalance" class="coin-pill" aria-label="Coins">0</p>
+        <button id="shopStoreBtn" class="store-plus" type="button" aria-label="Get more coins in the Store"><b>+</b><span class="sp-label"> Coins</span></button>
+      </header>
+      <div class="shop-body">
+        <article id="shopFeature" class="shop-feature" aria-live="polite">
+          <div class="feature-stage">
+            <canvas id="shopPreview" class="preview-canvas" aria-hidden="true"></canvas>
+            <span id="featureBadge" class="feature-badge" hidden></span>
+          </div>
+          <div class="feature-info">
+            <div class="feature-tags"><span id="featureRarity" class="rarity-tag"></span><span id="featureKind" class="kind-tag"></span></div>
+            <h3 id="featureName" class="feature-name"></h3>
+            <p id="featureDesc" class="feature-desc"></p>
+            <div id="featureStats" class="feature-stats"></div>
+            <div class="feature-actions">
+              <button id="featureBuy" class="primary" type="button"></button>
+              <button id="featureUpgrade" type="button" hidden></button>
+              <button id="featureEvolve" class="evolve-btn" type="button" hidden></button>
+              <button id="featurePass" class="pass-upsell" type="button" hidden>Or unlock it with Star Pass</button>
+            </div>
+            <p id="featureNote" class="feature-note" aria-live="polite" hidden></p>
+          </div>
+        </article>
+        <div class="shop-list">
+          <div id="gunGroups" class="gun-groups" role="tablist" aria-label="Gun groups" hidden></div>
+          <div id="shopGrid" class="shop-grid" role="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scoreBoard" class="overlay panel wide-screen sb-screen" aria-labelledby="scoreBoardTitle">
+      <header class="screen-head">
+        <button id="scoreBoardBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="scoreBoardTitle">Score Board</h2>
+        <p id="sbNet" class="net-pill" data-state="offline"><i aria-hidden="true"></i><span id="sbSource">Offline</span></p>
+      </header>
+      <div id="sbTabs" class="shop-tabs sb-tabs" role="tablist" aria-label="Leaderboards">
+        <button class="shop-tab" type="button" role="tab" data-board="live">Live now <small id="sbLiveCount"></small></button>
+        <button class="shop-tab" type="button" role="tab" data-board="today">Today</button>
+        <button class="shop-tab" type="button" role="tab" data-board="weekly">This week</button>
+        <button class="shop-tab" type="button" role="tab" data-board="all">All time</button>
+        <button class="shop-tab" type="button" role="tab" data-board="mine">My runs</button>
+      </div>
+      <div class="sb-body">
+        <aside id="sbMe" class="sb-me"></aside>
+        <div class="sb-main">
+          <div id="sbPodium" class="sb-podium"></div>
+          <div id="sbList" class="sb-list" role="list"></div>
+          <p id="sbNote" class="sb-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="missions" class="overlay panel wide-screen ms-screen" aria-labelledby="missionsTitle">
+      <div class="scr-sky" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b></div>
+      <header class="screen-head">
+        <button id="missionsBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="missionsTitle">Missions</h2>
+        <p id="missionCoins" class="coin-pill" aria-label="Coins">0</p>
+      </header>
+      <div id="msTabs" class="shop-tabs ms-tabs" role="tablist" aria-label="Mission lists">
+        <button class="shop-tab" type="button" role="tab" data-mtab="board">Mission Board <small id="msBoardCount"></small></button>
+        <button class="shop-tab" type="button" role="tab" data-mtab="daily">Daily &amp; Weekly <small id="msDailyCount"></small></button>
+      </div>
+      <div class="ms-top">
+        <div id="msStreak" class="ms-streak"></div>
+        <div class="ms-side">
+          <p id="missionStatus" class="ms-timers"></p>
+          <button id="claimAllBtn" class="primary claim-all" type="button" hidden>Claim all</button>
+        </div>
+      </div>
+      <div id="missionList" class="ms-list"></div>
+    </section>
+
+    <section id="upgrades" class="overlay panel wide-screen" aria-labelledby="upgradesTitle">
+      <div class="scr-sky" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b></div>
+      <header class="screen-head">
+        <button id="upgradesBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="upgradesTitle">Upgrades</h2>
+        <p id="upgradeCoins" class="coin-pill" aria-label="Coins">0</p>
+      </header>
+      <p id="upgradeStatus" class="score-status">Upgrade your rocket, launch farther, earn more.</p>
+      <div id="upgradeList" class="upgrade-list"></div>
+    </section>
+
+    <section id="discoveries" class="overlay panel wide-screen atlas-screen" aria-labelledby="discoveriesTitle">
+      <header class="screen-head">
+        <button id="discoveriesBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="discoveriesTitle">Star Atlas</h2>
+        <p id="atlasCount" class="coin-pill atlas-pill">0 / 0</p>
+      </header>
+      <div id="atlasTabs" class="shop-tabs atlas-tabs" role="tablist" aria-label="Atlas views">
+        <button class="shop-tab" type="button" role="tab" data-atab="catalog">Star Catalog <small id="atlasCatalogCount"></small></button>
+        <button class="shop-tab" type="button" role="tab" data-atab="landmarks">Landmarks <small id="atlasLandmarkCount"></small></button>
+      </div>
+      <div id="discoveryStatus" class="atlas-top"></div>
+      <div id="discoveryList" class="atlas-sectors"></div>
+      <div id="atlasDetail" class="atlas-detail" hidden>
+        <div class="atlas-card" role="dialog" aria-modal="true" aria-labelledby="atlasName">
+          <canvas id="atlasCanvas" class="atlas-canvas" width="520" height="360" aria-hidden="true"></canvas>
+          <div class="atlas-info">
+            <div class="atlas-tags"><span id="atlasRarity" class="rarity-tag"></span><span id="atlasType" class="kind-tag"></span></div>
+            <h3 id="atlasName"></h3>
+            <p id="atlasLore"></p>
+            <p id="atlasMeta" class="atlas-meta"></p>
+            <button id="atlasClose" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="achievements" class="overlay panel wide-screen std-screen" aria-labelledby="achievementsTitle">
+      <header class="screen-head">
+        <button id="achievementsBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="achievementsTitle">Achievements</h2>
+      </header>
+      <p id="achievementStatus" class="score-status">Complete milestones for XP and coins.</p>
+      <div id="achievementList" class="mission-list"></div>
+    </section>
+
+    <section id="challenges" class="overlay panel wide-screen" aria-labelledby="challengesTitle">
+      <header class="screen-head">
+        <button id="challengesBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="challengesTitle">Challenges</h2>
+        <p id="challengeCoins" class="coin-pill" aria-label="Coins">0</p>
+      </header>
+      <p id="challengeStatus" class="score-status">Special rules, one goal each. First clears pay big.</p>
+      <div id="challengeList" class="challenge-list"></div>
+    </section>
+
+    <section id="evo" class="overlay panel evo-screen" aria-labelledby="esTitle">
+      <div class="es-bg" aria-hidden="true"></div>
+      <header class="es-top">
+        <button id="esBack" class="es-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="es-logo"><small>Rocket Guardian</small><h2 id="esTitle">EVO Ship Store</h2><span>Unlock the Legendary Evolution</span></div>
+        <div class="es-wallet"><span id="esBalance" class="es-bal" aria-label="Your diamonds"></span><button id="esPlus" class="es-plus" type="button" aria-label="Get diamonds">+</button></div>
+        <button id="esSettings" class="es-gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.5 2.6 2 .9 2.2-1.5 2.4 2.4-1.5 2.2.9 2 2.6.5v3.4l-2.6.5-.9 2 1.5 2.2-2.4 2.4-2.2-1.5-2 .9-.5 2.6h-3.4l-.5-2.6-2-.9-2.2 1.5-2.4-2.4 1.5-2.2-.9-2L2 13.7v-3.4l2.6-.5.9-2L4 5.6 6.4 3.2l2.2 1.5 2-.9zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button>
+      </header>
+      <nav id="esCats" class="es-cats" aria-label="Store categories"></nav>
+      <div class="es-stage-area">
+        <canvas id="esCanvas" class="es-canvas" aria-label="Spacecraft preview"></canvas>
+        <div id="esBadge" class="es-badge"></div>
+        <div id="esStages" class="es-stages" aria-label="Evolution stage"></div>
+      </div>
+      <aside id="esInfo" class="es-info"></aside>
+      <div class="es-bottom">
+        <button class="es-arrow" type="button" data-es-scroll="-1" aria-label="Previous ships"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div id="esStrip" class="es-strip"></div>
+        <button class="es-arrow" type="button" data-es-scroll="1" aria-label="More ships"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div id="esConfirm" class="es-confirm" hidden></div>
+      <div id="esUnlock" class="es-unlock" hidden>
+        <canvas id="esuCanvas" class="esu-canvas"></canvas>
+        <div class="esu-text"><p class="esu-name"></p><div class="esu-btns"><button id="esuClose" type="button" class="esu-close">Close</button><button id="esuEquip" type="button" class="esu-equip">Equip now</button></div></div>
+      </div>
+    </section>
+    <section id="campaign" class="overlay panel cp-screen" aria-labelledby="campaignTitle">
+      <header class="screen-head">
+        <button id="campaignBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="campaignTitle">Campaign</h2>
+        <p id="campaignProgress" class="cp-progress" data-no-i18n></p>
+      </header>
+      <div id="campaignBody" class="cp-body"></div>
+    </section>
+
+    <section id="how" class="overlay panel wide-screen std-screen" aria-labelledby="howTitle">
+      <header class="screen-head">
+        <button id="howBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="howTitle">How To Play</h2>
+      </header>
+      <div class="how-shots" aria-label="Real gameplay">
+        <figure><img class="skel" src="howto/fly.webp" alt="A run in progress: the ship fires at the swarm" loading="lazy"><figcaption>Fly and fire: left thumb steers, right side fires</figcaption></figure>
+        <figure><img class="skel" src="howto/surge.webp" alt="Chrono Surge slowing time" loading="lazy"><figcaption>Chrono Surge: time slows, every point counts double</figcaption></figure>
+        <figure><img class="skel" src="howto/evo.webp" alt="An EVO ship's ultimate attack" loading="lazy"><figcaption>EVO ships: each one has its own ultimate</figcaption></figure>
+      </div>
+      <div class="how-grid">
+        <div class="how-touch"><strong>Phone controls</strong><span>Put your left thumb anywhere on the left side: the joystick appears under it and follows your thumb. Hold anywhere on the right side to fire, or turn on Auto so you fire all the time. Dash, Surge and Weapon have their own buttons.</span></div>
+        <div class="how-paradox"><strong>Paradox Mode</strong><span>Tap Paradox on the menu. Phase between two realities (PHASE or X), fight beside your ghost echo, catch planets that orbit you and mix into new shots, and draw gestures with your flight path: a loop for a shield, an up-down shake for lightning, a left-right wiggle for a vortex. Chain three powers to evolve your rocket. Bosses adapt to your habits and hide in one reality at a time (phase to follow them), and every crossroads choice changes your galaxy for later runs. Ally ships in Paradox are AI.</span></div>
+        <div><strong>Fly &amp; fire</strong><span>Keyboard: WASD or arrows to move, Space to shoot, C to switch weapon.</span></div>
+        <div><strong>Dash</strong><span>Shift or the Dash button. Blink forward with a short shield.</span></div>
+        <div><strong>Graze</strong><span>Skim close past enemy bullets without getting hit. Each graze scores and charges the Surge meter.</span></div>
+        <div><strong>Chrono Surge</strong><span>When the meter is full, press E (or Surge). Time slows for 5 seconds, you fire faster and every point is doubled.</span></div>
+        <div><strong>Sectors</strong><span>Every 3 waves you warp to a new sector: Crimson has solar flares (watch the warning lanes), Emerald doubles drops, Void opens gravity wells and pays 1.5x score.</span></div>
+        <div><strong>Enemies</strong><span>Chargers lock on and ram you, so sidestep the red line. Shielders block shots from the front until their shield breaks. Big asteroids split.</span></div>
+        <div><strong>Black holes</strong><span>They pull in everything, including you, enemies and bullets. Enemies that fall in are destroyed for you.</span></div>
+        <div><strong>Bosses</strong><span>Every 5 waves, and each one is a size class bigger than the last: Scout, Warship, Big, Giant, Colossal, Titan and finally the Behemoth, with a bigger hull, more guns and a bigger explosion. They become enraged at half health, and the Colossal and Titan call in mini-boss escorts. They are living aliens, and their attacks hit your health in different ways: the Hive Mother's acid and the Brood Queen's venom keep burning your hull for a few seconds (your hull bar turns green), the Brood Queen's webs slow you until you wiggle free, the Shard Hydra's head lunges to bite, the Abyss Worm lunges along a red line and its armoured body hurts to touch (shoot its head), and the Void Leviathan slams a tentacle down your lane and drains life with its laser to heal itself.</span></div>
+        <div><strong>Mini-bosses</strong><span>From wave 3 most waves bring a mini-boss: a Scorpion (spread shots), a Jelly Warden (rings of orbs) or a Hornet (fast twin shots). Every boss and mini-boss has its own health bar and shows the damage you deal. Each mini-boss drops a ship part and a power-up, and from wave 12 two can come at once.</span></div>
+        <div><strong>Draw with your trail</strong><span>In normal runs your rocket leaves a glowing energy trail, so your flight path becomes a weapon. Close it into a <b>circle</b> for a 4-second shield that also wipes out shots that touch it. Close it into a <b>triangle</b> (three straight sides) to fire a three-way piercing strike. Shake it into a <b>zigzag</b> (three or more quick up-and-down strokes) for an electric wall in front of you that stops enemy shots and burns enemies for 4 seconds. The three icons at the top left show when each one is ready again: circle after 9 seconds, triangle 5, zigzag 10. With the joystick, roll your thumb round for a circle and push three straight strokes for a triangle.</span></div>
+        <div><strong>Boss armor and weak points</strong><span>In normal runs every boss wears armor plates (2 on the smallest, up to 5 on the Behemoth), each with its own health ring. While any plate is left, the boss itself only takes 40% damage, so shoot the plates off first. With the armor gone, a glowing weak point on its front opens and closes: hits on it while it glows count 2.5 times. Its counter attacks change all fight (a lane sweep with a warning stripe, aimed lances, a close-range burst or homing missiles), never the same one twice in a row, and come faster in its last stand below 35%. Bosses also remember how you fought earlier bosses in the same run: where you stayed, how close you came and which attacks hurt you. The next one opens with an attack aimed at that.</span></div>
+        <div><strong>Monsters hit hard</strong><span>Bosses and mini-bosses hit 60% harder than other enemies: their shots, bites, slams, lasers, lightning and ramming into them. They hit 3% harder again for every threat level, up to about 2.3 times as hard at MAX threat. Dodge, break their armor fast and keep a circle shield ready. Challenges and online games keep the old damage.</span></div>
+        <div><strong>Every monster is different</strong><span>Each boss and mini-boss arrives with its own alien name, its own colours and a mix of mutations, never the same mix twice in a row. The further you travel in a run, the higher the Threat level (it goes up every 30,000 km, up to MAX at 15, and shows next to the wave, or in the THREAT badge at the top left on phones): more mutations, a tougher hull, faster fire and faster shots. Mutations: Armored (takes less damage), Swift (moves and fires faster), Venomous (shots poison you), Regenerating (heals when you stop hitting it), Shielded (a blue shield soaks damage first), Berserk (enrages at 75%), Swarming (calls in minions), Blinking (flickers, then teleports), Frozen (shots chill and slow you), Volatile (bursts into a ring of bullets when it dies), Vampiric (heals when its shots hit you), Giant (bigger with more hull) and Stormcaller (lightning strikes inside the yellow circles, so fly out). Challenges and online games keep the classic monsters, so everyone faces the same fight.</span></div>
+        <div><strong>Guns</strong><span>14 guns to buy (121 with the Star Pass), each with its own trick: Helix Wave weaves, Flak bursts into shrapnel, Ricochet Discs bounce, Seekers home in, Arc Coil chains, the Flamer burns through shields and the Railgun pierces a whole lane.</span></div>
+        <div><strong>Star Armory</strong><span>Star Pass members get 100 more guns with 10 new kinds of ammo: Cluster Bomblets burst near enemies, Acid keeps burning and makes enemies take 25% more damage, Mines park and wait, Ricochet Rounds bounce to the next enemy, Shock Pulses pass through everything, Sticky Charges blow up a moment later, Fork Bolts split, every 5th Mark Needle bursts, Trap Bubbles freeze small enemies in place, and EMP Rounds wipe enemy bullets and jam guns. Each ammo comes in 10 patterns, from Pistol and Twin to Sniper and Gatling. Pick them in the Hangar under Guns; the Weapon button switches between the main guns and the Armory gun you picked.</span></div>
+        <div><strong>Cosmic prizes</strong><span>Above Mythic: the rarest things in the game, about 1 spin in 5,000 each, wheel only. Big Bang (a seed that bursts into a galaxy whose shockwave sweeps the screen), Chrono Shatter (a clock face stops time over a group of enemies, then everything inside shatters), Starfire Phoenix (a homing firebird through three enemies that bursts into burning feathers) and the Infinity Throne ship (a turning galaxy and three orbiting planets).</span></div>
+        <div><strong>Mythic prizes</strong><span>The rarest things on the Royale wheel, about 1 spin in 1,800 each, and they can't be traded for tokens: Heaven's Verdict (a pillar of light falls on your target), Star Serpent (a rainbow star dragon that bites through six enemies), Thousand Blades (eight swords open around you and each hunts its own enemy), and two ships with their own flight animation, the Celestial Ark (golden halos and wings of light) and the Void Emperor (a swirling black hole). Mythic ships level up with diamonds like the other Royale ships.</span></div>
+        <div><strong>Daily Rewards</strong><span>Tap the gift on the menu (it opens by itself once a day when a reward is waiting). Each day you play you collect the next day of a 7-day calendar: coins, keys and Royale Tokens, with the biggest reward on day 7. Missing a day doesn't reset it.</span></div>
+        <div><strong>Drone Pets</strong><span>Royale exclusives: a drone that flies beside your rocket in solo runs. Falcon fires lasers, Aegis shoots down enemy bullets, Medic repairs your hull, Magnet pulls power-ups to you and Nova launches homing missiles. Win them on the Royale wheel or trade Royale Tokens, equip one in the Royale, and level it up to 10 with diamonds.</span></div>
+        <div><strong>New bosses</strong><span>The Solar Phoenix fans out burning feathers and is reborn in flames once when it's nearly beaten. The Mecha Titan fires homing missiles and lights up red laser lines across the arena: get off a line before it fires. Beat each one for an exclusive trophy (shown under Achievements).</span></div>
+        <div><strong>Challenges</strong><span>Eight special modes with their own rules and one goal. Clear them for big coin rewards, free guns and the three Mythic skins.</span></div>
+        <div><strong>Star Pass</strong><span>The monthly subscription unlocks every skin, gun and ship (not the Royale Wheel exclusives), plus 13 Celestial skins, 7 exclusive guns and the 100-gun Star Armory only subscribers get. Perks: a revive every run, +50% coins, a 500-coin daily chest, a launch boost, a pickup magnet and a VIP crown.</span></div>
+        <div><strong>Quick Match 1v1</strong><span>Tap QUICK MATCH on the main menu. Tap Memes in the chat bar for 9 meme sounds that both players hear (one every 8 seconds; you can turn meme sounds off in the same panel). Online, every gun is open to every pilot, even ones you haven't bought: pick yours with the Gun button on the search screen (or in the room), and switch during a match with the Weapon button (C on a keyboard). You're matched with the closest-rated pilot who's searching, and the duel starts by itself. A duel is best of 5 rounds: you each have one life per round, and the first to win 3 rounds wins the match. If a round runs out of time (45 seconds), whoever has more hull left wins it. You and your rival start on opposite sides, facing each other. Each of you keeps to your own half (the dashed lines mark the middle lane), and monsters fly down the middle for both of you to shoot. Wins raise your duel rating, losses lower it. If nobody is around, you can practise against a bot (always marked BOT, no coins or rating) while the search keeps going. If your connection drops mid-duel, you have 10 seconds to come back to the same match. After a duel, tap the small Rematch button to play the same rival again: a new best of 5 starts as soon as you both tap it (tap again to take it back). If your rival leaves, the button says so and you can find a new one.</span></div>
+        <div><strong>Online play</strong><span>The game connects by itself; the dot on the menu shows when you're online. Quick Match drops you into an open game. Co-op: up to 4 pilots share lives and try to beat the wave 10 boss. PvP: first to 8 kills, or the best score after 2:30. Private rooms use a 5-letter code. If your rival's connection drops, you win the duel within a few seconds. If yours drops, you get a message and can rejoin with the room code.</span></div>
+        <div><strong>Score Board</strong><span>Live boards for today, this week and all time, plus everyone flying right now. While you fly, the chip under your hull bar shows your place today and who you're about to pass.</span></div>
+        <div><strong>Missions</strong><span>The Mission Board has 1,000 missions in 50 chapters: claim 16 in a chapter to open the next, and clear all 20 for the chapter chest. There are also three new daily missions every day (one free swap), a weekly expedition and contracts, plus a streak bonus for clearing your dailies every day.</span></div>
+        <div><strong>Star Atlas</strong><span>10,000 objects to discover. Your scanner picks some up as you fly, and every wave, warp, treasure ship and boss turns up more. Fill a region of 100 for a bonus, and look out for the 24 hand-picked landmarks.</span></div>
+        <div><strong>Revive keys</strong><span>When your rocket is going down, time slows for 4 seconds: double-tap the screen (or press Space) to use a revive key and fly on with full health. Keys are rare: 5,000 coins each, or 3 for 14,000, from the key button on the menu. Each extra revive in the same run costs one more key.</span></div>
+        <div><strong>Fever mode</strong><span>Reach a x15 combo to go into Fever for 8 seconds: double score, faster rainbow shots that pierce, and hyperspeed stars. Avoid hits to keep your combo alive.</span></div>
+        <div><strong>Ship parts and secret builds</strong><span>Destroyed enemies sometimes drop parts: W wings, C cannons, S shields, D drones and E engines. Fly into one and the part flies onto your rocket and is welded in place, up to level 3 each. Wings add speed and damage, cannons fire with you, shields cut damage, docked drone turrets aim and shoot, engines boost speed and dash. Combine the right parts to discover 8 secret builds with special powers.</span></div>
+        <div><strong>Upgrades in a run</strong><span>Every few waves, and after each boss, you get a free upgrade without stopping the game: more damage, extra barrels, chain lightning, exploding enemies, wingman drones, a Phoenix revive and more. Every run plays differently.</span></div>
+        <div><strong>Multi-kills and level ups</strong><span>Destroy enemies in quick succession for Double Kill, Rampage and Godlike bonuses. Everything you do earns XP for your pilot level, and each level pays coins, free spins and supply crates.</span></div>
+        <div><strong>Daily spin</strong><span>A free spin of the prize wheel every day: coins, XP, a Head Start, an extra life or a supply crate with something new.</span></div>
+        <div><strong>Landscape</strong><span>Rocket Guardian plays sideways. Held upright, a phone asks you to turn it.</span></div>
+        <div><strong>Upgrades</strong><span>Rocket systems boost speed, fuel and rewards. Combat tech adds critical hits, armor, hull repair, faster Surge and Dash, a pickup magnet and fuel-cell salvage.</span></div>
+      </div>
+    </section>
+
+    <section id="settings" class="overlay panel wide-screen std-screen" aria-labelledby="settingsTitle">
+      <header class="screen-head">
+        <button id="settingsBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="settingsTitle">Settings</h2>
+      </header>
+      <div class="settings-list">
+        <div class="gift-row"><label for="giftInput">Gift code</label><div class="gift-line"><input id="giftInput" class="arcade-input" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code"><button id="giftRedeem" type="button" class="primary">Redeem</button></div><p id="giftMsg" class="gift-msg" aria-live="polite"></p></div>
+        <label class="toggle"><input id="soundToggle" type="checkbox"> Sound effects</label>
+        <label class="toggle"><input id="musicToggle" type="checkbox"> Music</label>
+        <label class="toggle"><input id="shakeToggle" type="checkbox"> Screen shake</label>
+        <label class="toggle"><input id="introToggle" type="checkbox"> Opening animation</label>
+        <label class="toggle"><input id="autoFireToggle" type="checkbox"> Auto fire</label>
+        <label class="toggle"><input id="vibrateToggle" type="checkbox"> Vibration</label>
+        <label class="toggle"><input id="memeTalkToggle" type="checkbox"> Boss meme dialogue</label>
+        <label class="toggle"><input id="touchUiToggle" type="checkbox"> On-screen joystick &amp; buttons</label>
+        <label class="toggle"><input id="leftyToggle" type="checkbox"> Left-handed controls</label>
+        <label class="toggle" id="fsToggleRow"><input id="fsToggle" type="checkbox"> Full screen when a run starts</label>
+        <label class="toggle select-row" for="musicStyleSelect">Music style
+          <select id="musicStyleSelect" class="arcade-input">
+            <option value="fun">Fun</option>
+            <option value="classic">Classic</option>
+          </select>
+        </label>
+        <label class="toggle select-row" for="qualitySelect">Graphics
+          <select id="qualitySelect" class="arcade-input">
+            <option value="auto">Auto</option>
+            <option value="high">High</option>
+            <option value="low">Battery saver</option>
+          </select>
+        </label>
+        <label class="toggle select-row" for="langSelect"><svg class="ui-ic ic-globe" aria-hidden="true"><use href="#ic-globe"></use></svg> Language
+          <select id="langSelect" class="arcade-input"></select>
+        </label>
+      </div>
+      <button id="settingsAccountBtn" class="settings-account" type="button"><span class="sa-ic"><svg class="ui-ic" aria-hidden="true"><use href="#ic-shield"></use></svg></span><span class="sa-text"><b>Account &amp; sign-in</b><small id="settingsAccountState">Guest</small></span><svg class="ico sa-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button id="playlistOpenBtn" type="button"><svg class="ui-ic ic-music" aria-hidden="true"><use href="#ic-music"></use></svg> Upload your playlist</button>
+      <button id="musicOpenBtn" type="button"><svg class="ui-ic ic-music" aria-hidden="true"><use href="#ic-music"></use></svg> Music &amp; Beat</button>
+      <button id="resetSaveBtn" class="danger" type="button">Reset Save</button>
+      <p class="legal-links"><button type="button" class="ls-link" data-doc="privacy.html">Privacy Policy</button><span aria-hidden="true">·</span><button type="button" class="ls-link" data-doc="terms.html">Terms of Service</button></p>
+    </section>
+
+    <section id="pause" class="overlay panel" aria-labelledby="pauseTitle">
+      <h2 id="pauseTitle">Paused</h2>
+      <p id="pauseInfo" class="pause-info" hidden></p>
+      <button id="resumeBtn" class="primary" type="button">Resume</button>
+      <button id="pauseFullscreenBtn" type="button" hidden>Full Screen</button>
+      <button id="pauseMusicBtn" type="button" aria-pressed="true"><svg class="ui-ic ic-music" aria-hidden="true"><use href="#ic-music"></use></svg> Music: On</button>
+      <button id="pauseMenuBtn" type="button">Main Menu</button>
+    </section>
+
+    <section id="account" class="overlay panel wide-screen std-screen account-screen" aria-labelledby="accountTitle">
+      <header class="screen-head">
+        <button id="accountBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="accountTitle">Account</h2>
+      </header>
+      <div class="acc-grid">
+        <div class="acc-col">
+      <div id="acctCard" class="acct-card" hidden>
+        <canvas id="acctShip" class="acct-ship" width="160" height="80" aria-hidden="true"></canvas>
+        <div class="acct-who">
+          <b id="acctName">Pilot</b>
+          <span id="acctState" class="acct-state">Guest</span>
+          <span class="acct-id">Player ID <code id="acctId">-</code> <button id="acctCopy" class="acct-mini" type="button">Copy</button></span>
+          <small id="acctSince"></small>
+        </div>
+        <div class="acct-actions">
+          <button id="acctRestore" type="button">Restore purchases</button>
+          <button id="acctLogout" type="button" hidden>Log out</button>
+        </div>
+        <p id="acctMsg" class="recovery-msg" aria-live="polite"></p>
+      </div>
+      <div id="accountRow" class="account-row" hidden>
+        <span>Online account <b id="accountId"></b></span>
+        <button id="ownerToolsBtn" type="button" hidden>Owner tools</button>
+      </div>
+      <div id="recoveryBox" class="recovery-box" hidden>
+        <p>Your recovery code brings back your coins, items and Star Pass on a new phone or after a reinstall. Keep it private.</p>
+        <div class="op-row">
+          <button id="recoveryShow" type="button">Show recovery code</button>
+          <button id="recoveryNew" type="button">New code</button>
+        </div>
+        <code id="recoveryCode" class="recovery-code" hidden></code>
+        <div class="op-row">
+          <input id="recoveryInput" class="arcade-input" maxlength="140" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a recovery code (SD1...)">
+          <button id="recoveryUse" type="button">Use code</button>
+        </div>
+        <p id="recoveryMsg" class="recovery-msg" aria-live="polite"></p>
+        <div class="op-row delete-row">
+          <button id="deleteAccountBtn" class="danger-btn" type="button">Delete my account</button>
+        </div>
+        <div id="deleteBox" class="delete-box" hidden>
+          <p><b>This can't be undone.</b> Your account, coins, diamonds, keys, skins, guns, ships and leaderboard place are deleted from the server. It does not cancel a Star Pass subscription (do that in Google Play).</p>
+          <div class="op-row">
+            <input id="deleteInput" class="arcade-input" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type DELETE">
+            <button id="deleteConfirm" class="danger-btn" type="button">Delete forever</button>
+            <button id="deleteCancel" type="button">Cancel</button>
+          </div>
+          <p id="deleteMsg" class="recovery-msg bad" aria-live="polite"></p>
+        </div>
+      </div>
+      <div id="adPrivacyRow" class="account-row" hidden>
+        <button id="adPrivacyBtn" type="button">Ad privacy choices</button>
+      </div>
+          <div id="acctGuestBox" class="acc-block" hidden>
+            <p class="acc-h">Not signed in</p>
+            <p class="acc-note" id="acctGuestText">You're playing offline as a guest. Sign in to save your pilot to your account.</p>
+            <button id="acctSignIn" class="acc-primary" type="button">Sign in</button>
+          </div>
+        </div>
+        <div class="acc-col">
+          <div class="acc-block">
+            <p class="acc-h">Sign-in methods</p>
+            <div class="acc-method" id="acctGoogleRow"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="am-text"><b>Google</b><small id="acctGoogleState">Not connected</small></span><button id="acctGoogleLink" class="am-btn" type="button">Connect</button><button id="acctGoogleUnlink" class="am-btn quiet" type="button" hidden>Remove</button></div>
+            <div class="acc-method" id="acctFacebookRow"><span class="am-fb"><svg class="f-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></span><span class="am-text"><b>Facebook</b><small id="acctFacebookState">Not connected</small></span><button id="acctFacebookLink" class="am-btn" type="button">Connect</button><button id="acctFacebookUnlink" class="am-btn quiet" type="button" hidden>Remove</button></div>
+            <p class="acc-note">Connect both to sign in to the same pilot either way. A pilot always keeps at least one sign-in method.</p>
+            <button id="acctSwitch" class="am-wide" type="button">Switch account</button>
+          </div>
+          <div class="acc-block">
+            <p class="acc-h">Cloud save</p>
+            <div class="acc-sync"><i id="acctSyncDot" class="sync-dot" aria-hidden="true"></i><span id="acctSyncText">Not signed in</span><button id="acctSyncNow" class="am-btn" type="button">Sync now</button></div>
+          </div>
+          <div class="acc-block">
+            <p class="acc-h">Data and privacy</p>
+            <label class="toggle"><input id="statsToggle" type="checkbox"> Share anonymous usage stats</label>
+            <label class="toggle"><input id="crashToggle" type="checkbox"> Send crash reports</label>
+            <p class="acc-links"><button type="button" class="ls-link" data-doc="privacy.html">Privacy Policy</button><span aria-hidden="true">·</span><button type="button" class="ls-link" data-doc="terms.html">Terms of Service</button></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="music" class="overlay panel wide-screen std-screen music-screen" aria-labelledby="musicTitle">
+      <header class="screen-head">
+        <button id="musicBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+        <h2 id="musicTitle">Music &amp; Beat</h2>
+      </header>
+      <div class="now-playing">
+        <span class="np-label">Now playing</span>
+        <b id="npName">Rocket Party</b>
+        <small id="npStyle">Arcade pop · 124 BPM</small>
+        <button id="musicPlayBtn" type="button" aria-pressed="false">▶ Play</button>
+        <button id="plNextBtn" type="button" hidden>⏭ Next song</button>
+      </div>
+      <div id="trackList" class="track-list" role="radiogroup" aria-label="Music in a run"></div>
+      <div id="playlistBox" class="playlist-box">
+        <div class="pl-head">
+          <span><b>Your playlist</b> <small id="plCount">0/15 songs</small></span>
+          <label class="pl-add" for="plFile">＋ Add songs</label>
+          <input id="plFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" multiple>
+        </div>
+        <div id="plList" class="pl-list"></div>
+        <label class="toggle"><input id="plShuffle" type="checkbox"> Shuffle</label>
+        <label class="toggle"><input id="plTick" type="checkbox"> Tick on every beat it found (to check, here only)</label>
+        <p class="pl-note">Beat feels wrong on a song? Turn on Tick, then try Beat ×2, ÷2 or Shift ½ on that song. The game finds each song's beat and plays your songs one after another; Beat Battle, the lights and the boss drops follow your music. Songs stay on this phone. Online matches use the match music so both pilots hear the same beat.</p>
+      </div>
+      <div class="music-settings">
+        <label class="slider-row" for="musicVolRange">Music volume <input id="musicVolRange" type="range" min="0" max="100" step="5"><output id="musicVolOut">100%</output></label>
+        <label class="slider-row" for="sfxVolRange">Effects volume <input id="sfxVolRange" type="range" min="0" max="100" step="5"><output id="sfxVolOut">100%</output></label>
+        <label class="slider-row" for="beatOffsetRange">Beat timing <input id="beatOffsetRange" type="range" min="-200" max="200" step="10"><output id="beatOffsetOut">0 ms</output></label>
+        <label class="toggle"><input id="musicOnToggle" type="checkbox"> Music on</label>
+        <label class="toggle"><input id="beatBattleToggle" type="checkbox"> Beat Battle (charge, Overdrive, rhythm)</label>
+        <label class="toggle"><input id="beatSyncToggle" type="checkbox"> Game moves to the beat</label>
+        <label class="toggle"><input id="beatLaneToggle" type="checkbox"> Beat notes (and the ring on Fire)</label>
+        <label class="toggle"><input id="reduceFlashToggle" type="checkbox"> Reduced flashing</label>
+      </div>
+      <p class="music-help">Tap Fire or Dash on the beat for PERFECT and GREAT: when the notes meet in the middle of the Beat meter (or the ring lands on Fire). 4 in a row = GROOVE, kills score ×1.5 while you keep it up. Hits and kills fill Beat Charge; when it is full, press V or tap OD for Overdrive. Hear the beat late (Bluetooth)? Move Beat timing to the right.</p>
+    </section>
+
+    <section id="gameOver" class="overlay panel" aria-labelledby="overTitle">
+      <h2 id="overTitle">Mission Ended</h2>
+      <p id="finalStats"></p>
+      <div id="overSummary" class="run-summary" hidden></div>
+      <div id="overRewards" class="over-rewards"></div>
+      <button id="adDoubleBtn" class="ad-reward-btn" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>Watch an ad: +<b id="adDoubleAmt">0</b> coins</span></button>
+      <div id="rematchRow" class="rematch-row" hidden>
+        <button id="rematchBtn" class="rematch-btn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.6"/><path d="M20 3.5v5.1h-5.1"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 15.4"/><path d="M4 20.5v-5.1h5.1"/></svg><span id="rematchLabel">Rematch</span></button>
+        <span id="rematchNote" class="rematch-note" aria-live="polite"></span>
+      </div>
+      <button id="restartBtn" class="primary" type="button">Restart</button>
+      <button id="shareBtn" class="share-btn" type="button">Share my score</button>
+      <button id="overChallengesBtn" type="button" hidden>Challenges</button>
+      <button id="overMenuBtn" type="button">Main Menu</button>
+    </section>
+
+    <div id="hud" class="hud" aria-live="polite">
+      <span id="scoreHud">Score 0</span>
+      <span id="waveHud">Wave 1</span>
+      <span id="shieldHud">Shield 100</span>
+      <span id="powerHud">Power 1</span>
+      <span id="coinHud">Coins 0</span>
+      <span id="comboHud">Combo x1</span>
+      <span id="fuelHud">Fuel 100%</span>
+      <span id="weaponHud">Laser</span>
+      <span id="sectorHud">Azure Nebula</span>
+    </div>
+
+    <div id="bhud" class="bhud" aria-hidden="true">
+      <div class="bh-chip bh-score"><i class="bh-ic star "><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg></i><span><small>Score</small><b id="bhScore">0</b></span></div>
+      <div class="bh-chip bh-coins"><i class="bh-ic coin "><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.2" class="k"/><path class="k2" d="M12 7.6l1.3 2.8 3 .4-2.2 2 .6 3L12 14.3l-2.7 1.5.6-3-2.2-2 3-.4z"/></svg></i><span><small>Coins</small><b id="bhCoins">0</b></span></div>
+      <div class="bh-chip bh-wave"><span><small>Wave</small><b id="bhWave">1</b></span></div>
+      <div class="bh-chip bh-combo"><span><small>Combo</small><b id="bhCombo">X1</b></span></div>
+      <div class="bh-chip bh-kill"><i class="bh-ic skull "><svg viewBox="0 0 24 24"><path d="M12 2.5c-5 0-8.5 3.4-8.5 8 0 2.7 1.3 4.6 3 5.7V19c0 .8.7 1.5 1.5 1.5h1v-2h1.5v2h3v-2H15v2h1c.8 0 1.5-.7 1.5-1.5v-2.8c1.7-1.1 3-3 3-5.7 0-4.6-3.5-8-8.5-8zM8.5 14a2.2 2.2 0 110-4.4 2.2 2.2 0 010 4.4zm7 0a2.2 2.2 0 110-4.4 2.2 2.2 0 010 4.4z"/></svg></i><span><small>Kill</small><b id="bhKill">0/12</b><em><i id="bhKillBar"></i></em></span></div>
+      <div class="bh-chip bh-life"><i class="bh-ic heart "><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.4C1 8.2 3.1 4.5 6.8 4.5c2.2 0 3.7 1.2 5.2 3 1.5-1.8 3-3 5.2-3 3.7 0 5.8 3.7 4.4 7.1C19.5 16.4 12 21 12 21z"/></svg></i><span><small>Life</small><b id="bhLife">100%</b><em><i id="bhLifeBar"></i></em></span></div>
+      <div class="bh-rank"><i class="bh-wing l"></i><span><small>Rank</small><b id="bhRank">S</b></span><i class="bh-wing r"></i></div>
+    </div>
+    <div id="bthreat" class="bthreat" aria-hidden="true">
+      <div class="bt-head"><i class="bt-bang">!</i><b id="btLabel">THREAT 1</b></div>
+      <div class="bt-row"><span title="Gun power"><i class="bh-ic shield c1"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.8-8 10-4.6-1.2-8-5-8-10v-6z"/></svg></i><b id="btA">0</b></span><span title="Dangers on screen"><i class="bh-ic warn c2"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path class="k" d="M11 9h2v6h-2zM11 16.6h2v2h-2z"/></svg></i><b id="btB">0</b></span><span title="Wing guns"><i class="bh-ic bolt c3"><svg viewBox="0 0 24 24"><path d="M13.5 2L4.5 13.5H11L9.8 22l9.2-12h-6.6z"/></svg></i><b id="btC">0</b></span></div>
+    </div>
+    <div id="bmission" class="bmission" aria-hidden="true"><b id="bmTitle">MISSION 1 - STAGE 1</b></div>
+    <div id="bdist" class="bdist" aria-hidden="true"><b id="bdVal">0</b> m</div>
+    <div id="surgeMeter" class="surge-meter" aria-live="polite">
+      <span id="surgeText">CHRONO SURGE 0%</span>
+      <div class="surge-track"><div id="surgeFill" class="surge-fill"></div></div>
+    </div>
+
+    <div id="eventBanner" class="event-banner"></div>
+    <div id="missionHud" class="mission-hud"></div>
+    <div id="liveRank" class="live-rank" hidden></div>
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+    <div id="killcam" class="killcam-ui" aria-hidden="true"><i class="kc-bar t"></i><i class="kc-bar b"></i><div id="killcamTitle" class="kc-title"><b>BOSS DEFEATED</b><small></small></div></div>
+    <div id="ghostTag" class="ghost-tag" hidden></div>
+    <div id="mpHud" class="mp-hud" hidden></div>
+    <div id="mpBanner" class="mp-banner" hidden></div>
+    <div id="emoteBar" class="emote-bar" hidden aria-label="Quick chat"></div>
+    <div id="memePanel" class="meme-panel" hidden aria-label="Meme sounds"></div>
+
+    <div id="rocketHealth" class="rocket-health" aria-live="polite">
+      <span id="rocketHealthText">Rocket Health 100%</span>
+      <div class="rocket-health-track">
+        <div id="rocketHealthFill" class="rocket-health-fill"></div>
+      </div>
+    </div>
+
+    <button id="pauseBtn" class="pause-btn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg><span class="pb-t">Pause</span></button>
+
+    <div id="touchControls" class="touch-controls" aria-label="Touch controls">
+      <div id="stickZone" class="stick-zone" aria-label="Move: touch and drag"></div>
+      <div id="fireZone" class="fire-zone" aria-label="Hold to fire"></div>
+      <div id="joystick" class="joystick" aria-hidden="true">
+        <div class="joystick-ring"></div><i class="js-arrow u"></i><i class="js-arrow r"></i><i class="js-arrow d"></i><i class="js-arrow l"></i>
+        <div id="joystickKnob" class="joystick-knob"></div>
+      </div>
+      <div class="action-pad">
+        <button id="autoTouch" class="pad-btn" type="button" aria-pressed="false" aria-label="Auto fire"><small>Auto</small><b>Off</b></button>
+        <button id="weaponTouch" class="pad-btn" type="button" aria-label="Switch weapon"><b id="weaponTouchName">Laser</b><small id="weaponTouchPower">PWR 1</small></button>
+        <button id="surgeTouch" class="pad-btn" type="button" aria-label="Chrono Surge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" class="o"/><path d="M13 5.5L7.8 13H11.6l-1 5.5 5.6-8H12.4z"/></svg><span>Surge</span></button>
+        <button id="dashTouch" class="pad-btn" type="button" aria-label="Shield dash"><svg viewBox="0 0 24 24"><path d="M4 5l7 7-7 7V5zm8 0l7 7-7 7V5z"/></svg><span>Dash</span></button>
+        <button id="fireTouch" class="pad-btn" type="button" aria-label="Fire blaster"><svg viewBox="0 0 24 24"><path d="M21.5 2.5s-5.6-.6-10 3.8L8.8 9H4.5L2 11.5l4.6 1.6 4.3 4.3 1.6 4.6 2.5-2.5v-4.3l2.7-2.7c4.4-4.4 3.8-10 3.8-10zM15.5 10.4a1.9 1.9 0 110-3.8 1.9 1.9 0 010 3.8zM5.8 16.2c-1.6.6-2.6 2.6-2.8 5.3 2.7-.2 4.7-1.2 5.3-2.8z"/></svg><span>Fire</span></button>
+        <button id="odTouch" class="pad-btn off" type="button" aria-label="Overdrive"><b>OD</b><small id="odTouchPct">0%</small></button>
+        <button id="phaseTouch" class="pad-btn" type="button" aria-label="Phase to the other reality">Phase</button>
+        <button id="evoTouch" class="pad-btn" type="button" aria-label="EVO ultimate"><b>EVO</b><small id="evoTouchPct">0%</small></button>
+      </div>
+    </div>
+    <canvas id="fx" class="fx-layer" aria-hidden="true"></canvas>
+    <div id="perkBar" class="perk-bar" hidden aria-label="Upgrades this run"></div>
+    <div id="partBar" class="part-bar" hidden aria-label="Ship parts"></div>
+    <div id="paradoxHud" class="paradox-hud" hidden aria-label="Paradox">
+      <span id="pxRealm" class="px-realm" data-realm="0">Prime</span>
+      <span class="px-energy" title="Paradox energy"><i id="pxEnergy"></i></span>
+      <span id="pxForm" class="px-form" hidden></span>
+      <span id="pxPlanets" class="px-planets"></span>
+    </div>
+    <div id="perkPick" class="perk-pick" hidden role="dialog" aria-modal="true" aria-labelledby="perkTitle">
+      <h2 id="perkTitle">Choose an upgrade</h2>
+      <p id="perkWave" class="perk-wave"></p>
+      <div id="perkCards" class="perk-cards"></div>
+      <button id="perkReroll" class="perk-reroll" type="button" hidden>Reroll</button>
+    </div>
+    <div id="paradoxModal" class="paradox-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pxTitle">
+      <div class="px-card">
+        <p class="px-eyebrow">New mode</p>
+        <h2 id="pxTitle">Paradox Mode</h2>
+        <p class="px-lead">Fight across two realities beside an echo of your past self. Every choice changes the galaxy.</p>
+        <ul class="px-list">
+          <li><b>Dual Realities</b><span>Tap PHASE (or press X) to jump between Prime and Inverse. Only enemies and shots in your reality can touch you. Inverse enemies are tougher, but your shots bend toward them and score 20% more.</span></li>
+          <li><b>Ghost Self</b><span>Your echo replays your moves and shots from a couple of seconds ago, in the reality you were in back then.</span></li>
+          <li><b>Gesture Powers</b><span>Fly a loop for a shield, shake up and down for lightning, wiggle left and right for a vortex. Each uses Paradox energy, which fills as you fly and fight.</span></li>
+          <li><b>Living Planets</b><span>Catch little worlds; up to three orbit you and mix their elements into your shots.</span></li>
+          <li><b>Evolution</b><span>Use three different powers close together and your rocket transforms.</span></li>
+          <li><b>Adaptive bosses, changing galaxy</b><span>Bosses shift between realities, counter how you fly and remember you. Every 4 waves a crossroads opens: your choice brings AI ally ships, new worlds, missions and future bosses.</span></li>
+        </ul>
+        <div id="pxGalaxy" class="px-galaxy"></div>
+        <div class="px-actions">
+          <button id="pxLaunch" class="primary" type="button">Launch Paradox</button>
+          <button id="pxClose" type="button">Back</button>
+        </div>
+      </div>
+    </div>
+    <div id="keyModal" class="key-modal" hidden role="dialog" aria-modal="true" aria-labelledby="keyTitle">
+      <div class="key-card">
+        <div class="key-art" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="4.5"/><circle cx="7.5" cy="12" r="1.5"/><path d="M12 12h10M18.5 12v3.5M21.5 12v2.5"/></svg></div>
+        <h2 id="keyTitle">Revive Keys</h2>
+        <p class="key-have">You have <b id="keyCount">0</b></p>
+        <p class="key-info">When your rocket is going down, double-tap the screen (or press Space) to use a key and fly on with full health. Each extra revive in the same run costs one more key: 1, then 2, then 3.</p>
+        <div class="key-offers">
+          <button id="keyBuy1" class="primary" type="button"><b>1 key</b><span>5,000 coins</span></button>
+          <button id="keyBuy3" type="button"><b>3 keys</b><span>14,000 coins</span></button>
+        </div>
+        <button id="adKeyBtn" class="ad-reward-btn" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span><span id="adKeyLabel">Out of keys? Watch an ad: +1 key</span> <small id="adKeyLeft"></small></span></button>
+        <p id="adKeyNote" class="spin-ad-note" hidden>Out of keys? In the app you can watch a short ad for a free key, up to 3 a day.</p>
+        <p id="keyMsg" class="key-msg"></p>
+        <button id="keyClose" class="key-close" type="button">Close</button>
+      </div>
+    </div>
+    <div id="styleModal" class="key-modal style-modal" hidden role="dialog" aria-modal="true" aria-labelledby="styleTitle">
+      <div class="key-card style-card">
+        <h2 id="styleTitle">Your Style</h2>
+        <p class="key-info">Pick a trail and a kill effect. They work with any skin.</p>
+        <h3 class="style-h">Trail</h3>
+        <div id="styleTrails" class="style-grid"></div>
+        <h3 class="style-h">Kill effect</h3>
+        <div id="styleKills" class="style-grid"></div>
+        <p id="styleNote" class="key-msg"></p>
+        <button id="styleClose" class="key-close" type="button">Close</button>
+      </div>
+    </div>
+    <div id="evoFx" class="evo-fx" hidden aria-live="polite">
+      <div class="evo-rays" aria-hidden="true"></div>
+      <div class="evo-ring" aria-hidden="true"></div>
+      <div class="evo-ring r2" aria-hidden="true"></div>
+      <div class="evo-box">
+        <p id="evoFxLv" class="evo-lv">EVO LV 2</p>
+        <canvas id="evoFxGun" class="evo-gun" width="300" height="200" aria-hidden="true"></canvas>
+        <p id="evoFxName" class="evo-name"></p>
+        <p id="evoFxStep" class="evo-step"></p>
+      </div>
+    </div>
+    <div id="royaleReveal" class="royale-reveal" hidden aria-live="polite">
+      <div class="rv-burst" aria-hidden="true"></div>
+      <div class="rv-box">
+        <p id="revealTier" class="rv-tier">ROYAL SKIN</p>
+        <div id="revealArt" class="rv-art"></div>
+        <p id="revealName" class="rv-name"></p>
+        <p id="revealRarity" class="rv-rarity"></p>
+        <div id="revealActions" class="rv-actions" hidden>
+          <button id="revealEquip" class="primary" type="button">Equip</button>
+          <button id="revealView" type="button">View in Hangar</button>
+        </div>
+        <p id="revealMore" class="rv-more">Tap to continue</p>
+      </div>
+    </div>
+    <div id="storeModal" class="key-modal store-modal" hidden role="dialog" aria-modal="true" aria-labelledby="storeTitle">
+      <div class="key-card store-card">
+        <h2 id="storeTitle"><svg class="ui-ic ic-cart" aria-hidden="true"><use href="#ic-cart"></use></svg> Store</h2>
+        <p class="store-bal"><span><i class="coin-dot" aria-hidden="true"></i> <b id="storeCoins">0</b></span><span><b id="storeDia"><svg class="ui-ic ic-gem" aria-hidden="true"><use href="#ic-gem"></use></svg> 0</b></span><span><b id="storeKeys"><svg class="ui-ic ic-key" aria-hidden="true"><use href="#ic-key"></use></svg> 0</b></span></p>
+        <p id="storeNote" class="royale-note" hidden></p>
+        <h3 class="style-h">Coins</h3>
+        <button id="adCoinsBtn" class="ad-reward-btn" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span><span id="adCoinsLabel">Watch an ad: +1,000 coins</span> <small id="adCoinsLeft"></small></span></button>
+        <div id="storeCoinPacks" class="store-packs"></div>
+        <h3 class="style-h">Diamonds</h3>
+        <button id="adDiaBtn" class="ad-dia-card" type="button" hidden>
+          <span class="ad-dia-gem" aria-hidden="true"><img src="menu3/gem.webp" alt="" draggable="false"><b>+1</b></span>
+          <span class="ad-dia-text"><strong>Free diamonds</strong><span id="adDiaLabel">Watch an ad: +1 diamond</span><small id="adDiaLeft"></small></span>
+          <span class="ad-dia-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></span>
+        </button>
+        <p id="adDiaNote" class="royale-note" hidden>Ads play in the Android app version of Rocket Guardian.</p>
+        <div id="storeDiaPacks" class="store-packs"></div>
+        <p id="storeMsg" class="key-msg"></p>
+        <h3 class="style-h">More</h3>
+        <div class="store-more">
+          <button id="storeRoyale" type="button" class="store-link royale"><svg class="ui-ic ic-crown" aria-hidden="true"><use href="#ic-crown"></use></svg><b>Royale Wheel</b><small>Spin with diamonds for royal skins, guns and a ship</small></button>
+          <button id="storeKeysBtn" type="button" class="store-link keys"><svg class="ui-ic ic-key" aria-hidden="true"><use href="#ic-key"></use></svg><b>Revive keys</b><small>1 key 5,000 coins · 3 keys 14,000 coins</small></button>
+          <button id="storePassBtn" type="button" class="store-link pass"><svg class="ui-ic ic-star" aria-hidden="true"><use href="#ic-star"></use></svg><b>Star Pass</b><small id="storePassState">Every skin, gun and ship</small></button>
+        </div>
+        <p class="store-fine">Purchases are made with Google Play and added to your game account. Prices are shown by Google Play in your currency.</p>
+        <button id="storeClose" class="key-close" type="button">Close</button>
+      </div>
+    </div>
+    <div id="royaleModal" class="key-modal royale-modal" hidden role="dialog" aria-modal="true" aria-labelledby="royaleTitle">
+      <div class="key-card royale-card">
+        <h2 id="royaleTitle"><svg class="ui-ic ic-crown" aria-hidden="true"><use href="#ic-crown"></use></svg> Royale</h2>
+        <p class="key-info">Spin the wheel with diamonds to win royal skins, guns and ships. You can't get them anywhere else.</p>
+        <p id="royaleDia" class="royale-dia"><svg class="ui-ic ic-gem" aria-hidden="true"><use href="#ic-gem"></use></svg> 0</p>
+        <p id="royalePity" class="royale-pity"></p>
+        <canvas id="royaleWheel" class="royale-wheel" width="440" height="440" aria-hidden="true"></canvas>
+        <div id="royaleLegend" class="royale-legend" aria-label="Chance of each rarity on your next spin"></div>
+        <div class="royale-actions">
+          <button id="royaleSpinFree" class="primary royale-free" type="button" hidden>FREE SPIN <small>today</small></button>
+          <button id="royaleSpin1" class="primary" type="button">Spin 1 <small><svg class="ui-ic ic-gem" aria-hidden="true"><use href="#ic-gem"></use></svg> 60</small></button>
+          <button id="royaleSpin10" class="primary" type="button">Spin 10+1 <small><svg class="ui-ic ic-gem" aria-hidden="true"><use href="#ic-gem"></use></svg> 600</small></button>
+        </div>
+        <div id="royaleResults" class="royale-results" hidden></div>
+        <p id="royaleMsg" class="key-msg"></p>
+        <h3 class="style-h">Legendary Rocket Collection</h3>
+        <p class="royale-note">Ten Legendary rockets, each with its own body, engine, idle animation, firing effect and trail. Win them on the wheel or trade tokens for them.</p>
+        <div id="royaleCollection" class="royale-collection"></div>
+        <h3 class="style-h">Your recent spins</h3>
+        <div id="royaleHistory" class="royale-history"></div>
+        <h3 class="style-h">Drone Pets</h3>
+        <p class="royale-note">A drone flies beside your rocket in solo runs. Win drones on the wheel or trade tokens for them, then level them up to 10 with diamonds.</p>
+        <div id="royaleDrones" class="royale-drones"></div>
+        <h3 class="style-h">Token Exchange</h3>
+        <p class="royale-note">Most spins give Royale Tokens. Save them up and trade them here for the exact item you want.</p>
+        <div id="royaleExchange" class="royale-grid royale-exchange"></div>
+        <h3 class="style-h">Royal Fortune</h3>
+        <div id="royaleFortune" class="royale-fortune"></div>
+        <h3 class="style-h">Get diamonds</h3>
+        <div id="royalePacks" class="royale-packs"></div>
+        <h3 class="style-h">Prizes and odds</h3>
+        <div id="royaleOdds" class="royale-grid"></div>
+        <button id="royaleClose" class="key-close" type="button">Close</button>
+      </div>
+    </div>
+    <div id="loginModal" class="key-modal login-modal" hidden role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <div class="key-card login-card">
+        <h2 id="loginTitle"><svg class="ui-ic ic-gift" aria-hidden="true"><use href="#ic-gift"></use></svg> Daily Rewards</h2>
+        <p class="key-info">Play every day to collect the next reward. Day 7 is the big one, then the calendar starts again.</p>
+        <div id="loginDays" class="login-days"></div>
+        <p id="loginMsg" class="key-msg"></p>
+        <button id="loginClaim" class="primary login-claim" type="button">Claim</button>
+        <button id="loginClose" class="key-close" type="button">Close</button>
+      </div>
+    </div>
+    <div id="rgBrief" class="rg-brief" hidden role="dialog" aria-modal="true" aria-labelledby="rgbWho">
+      <div class="rgb-floor" aria-hidden="true"></div>
+      <div class="rgb-art rg-pilot" aria-hidden="true"><img src="pilot.svg" alt="" draggable="false"></div>
+      <div class="rgb-card">
+        <p class="rgb-who" id="rgbWho" data-no-i18n><b>CAPTAIN NOVA</b><span>FLIGHT CONTROL</span></p>
+        <div class="rgb-bubble"><p id="rgbText" data-no-i18n></p></div>
+        <div id="rgbRewards" class="rgb-rewards" hidden></div>
+        <div class="rgb-actions">
+          <button id="rgbGo" class="rgb-go" type="button" data-no-i18n>Collect</button>
+          <button id="rgbLater" class="rgb-later" type="button" data-no-i18n>Later</button>
+        </div>
+      </div>
+    </div>
+    <div id="loginScreen" class="login-screen ls2" hidden role="dialog" aria-modal="true" aria-labelledby="loginBrand">
+      <div class="ls2-bg" aria-hidden="true"></div>
+      <div class="ls2-stars" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="ls2-hero" aria-hidden="true"><img src="evo/starvortex.webp" alt="" draggable="false"><i class="ls2-burn"></i></div>
+      <div class="ls2-brand">
+        <h2 id="loginBrand" class="ls2-logo"><img src="menu2/title.webp" alt="Rocket Guardian" draggable="false"></h2>
+      </div>
+      <div class="ls2-panel">
+        <div class="ls-card" id="lsMain">
+          <p id="lsWho" class="ls2-who" hidden></p>
+          <h3 id="lsTitle">Sign in</h3>
+          <p id="lsSub" class="ls2-sub">Your pilot, ships and Star Pass follow you to any phone.</p>
+          <div class="ls2-buttons">
+            <button id="lsGoogle" class="ls2-btn ls2-google" type="button"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><i class="ls-spin" aria-hidden="true"></i><span>Continue with Google</span></button>
+            <button id="lsFacebook" class="ls2-btn ls2-facebook" type="button"><svg class="f-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg><i class="ls-spin" aria-hidden="true"></i><span>Continue with Facebook</span></button>
+            <p class="ls2-or" id="lsOr"><span>or</span></p>
+            <button id="lsGuest" class="ls2-btn ls2-guest" type="button"><svg class="ui-ic" aria-hidden="true"><use href="#ic-rocket"></use></svg><span>Play as guest</span></button>
+            <button id="lsClose" class="ls2-btn ls2-guest" type="button" hidden><span>Not now</span></button>
+          </div>
+          <p id="lsBusy" class="ls-busy" hidden><i aria-hidden="true"></i><span id="lsBusyText">Signing in...</span></p>
+          <p id="lsMsg" class="ls-msg" role="status" aria-live="polite"></p>
+          <p class="ls-legal">By continuing you agree to the <button type="button" class="ls-link" data-doc="terms.html">Terms of Service</button> and the <button type="button" class="ls-link" data-doc="privacy.html">Privacy Policy</button>.</p>
+        </div>
+        <div class="ls-card ls-conflict" id="lsConflict" hidden>
+          <h3 id="lsConflictTitle">This account already has a pilot</h3>
+          <p>Choose which pilot to play. Nothing is deleted or merged: the guest pilot stays saved on this phone and under its recovery code.</p>
+          <div class="ls-choices">
+            <button id="lsUseGoogle" class="ls-choice" type="button"><b id="lsUseLabel">Load that pilot</b><span id="lsGoogleSum"></span></button>
+            <button id="lsKeepGuest" class="ls-choice" type="button"><b>Keep playing as guest</b><span id="lsGuestSum"></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="shareView" class="key-modal share-view" hidden role="dialog" aria-modal="true" aria-label="Share card">
+      <div class="key-card share-card"><img alt="Your score card"><p>Long-press the picture to save or share it.</p><button id="shareClose" class="key-close" type="button">Close</button></div>
+    </div>
+    <div id="docModal" class="key-modal doc-modal" hidden role="dialog" aria-modal="true" aria-labelledby="docTitle">
+      <div class="key-card doc-card">
+        <h2 id="docTitle">Privacy Policy</h2>
+        <iframe id="docFrame" title="Document" src="about:blank"></iframe>
+        <button id="docClose" class="key-close" type="button">Close</button>
+      </div>
+    </div>
+    <div id="dyingOverlay" class="dying-overlay" hidden>
+      <div class="dy-box">
+        <div class="dy-ring"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5"/><circle cx="7.5" cy="12" r="1.5"/><path d="M12 12h10M18.5 12v3.5M21.5 12v2.5"/></svg><b id="dyCount">4</b></div>
+        <h2>Your rocket is going down!</h2>
+        <p id="dyText">Double-tap to revive</p>
+        <small id="dySub"></small>
+      </div>
+      <button id="adReviveBtn" class="ad-reward-btn dy-ad" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span><span id="adReviveLabel">Watch an ad: one more chance</span> <small>Full health, once per run</small></span></button>
+    </div>
+    <div id="spinModal" class="spin-modal" hidden role="dialog" aria-modal="true" aria-labelledby="spinTitle">
+      <div class="spin-card">
+        <h2 id="spinTitle">Daily Spin</h2>
+        <canvas id="spinCanvas" class="spin-canvas" width="440" height="440" aria-hidden="true"></canvas>
+        <p id="spinInfo" class="spin-info"></p>
+        <p id="adSpinNote" class="spin-ad-note" hidden>Want more spins? In the app you can watch a short ad for an extra spin, up to 5 a day.</p>
+        <div class="spin-actions">
+          <button id="spinGo" class="primary" type="button">Spin</button>
+          <button id="adSpinBtn" class="ad-reward-btn" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span><span id="adSpinLabel">Watch an ad: +1 spin</span> <small id="adSpinLeft"></small></span></button>
+          <button id="spinClose" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+    <div id="rotateHint" class="rotate-hint" role="dialog" aria-modal="true" aria-labelledby="rotateTitle">
+      <div class="rotate-phone" aria-hidden="true"><i></i></div>
+      <h2 id="rotateTitle">Turn your phone sideways</h2>
+      <p>Rocket Guardian plays in landscape.</p>
+      <button id="rotateBtn" class="primary" type="button">Full screen &amp; rotate</button>
+    </div>
+    <div id="qmOverlay" class="qm" hidden>
+      <div class="qm-card" role="dialog" aria-modal="true" aria-labelledby="qmStatus">
+        <div class="qm-top">
+          <span class="qm-tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></svg>Quick Match · 1v1</span>
+          <span id="qmNet" class="qm-net" data-q="off" title="Connection"><i></i><i></i><i></i><b id="qmPing">--</b></span>
+        </div>
+        <div class="qm-stage">
+          <div id="qmMe" class="qm-pilot me"></div>
+          <div class="qm-center">
+            <div class="qm-radar" aria-hidden="true"><span></span><span></span><span></span><em>VS</em></div>
+          </div>
+          <div id="qmRival" class="qm-pilot rival"></div>
+        </div>
+        <button id="qmGun" class="gun-pick" type="button">Gun: Laser</button>
+      <h2 id="qmStatus" class="qm-status" aria-live="polite">Searching for players<span class="qm-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
+        <p id="qmSub" class="qm-sub"></p>
+        <div class="qm-actions">
+          <button id="qmPractice" class="qm-practice" type="button" hidden>Practice vs Bot while you wait</button>
+          <button id="qmRetry" class="primary" type="button" hidden>Try again</button>
+          <button id="qmCancel" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div id="qmPill" class="qm-pill" hidden><i></i><span id="qmPillText">Still searching for a real rival</span><button id="qmPillCancel" type="button">Stop</button></div>
+    <div id="ownerPanel" class="gun-picker owner-panel" hidden>
+      <div class="gp-card" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">
+        <header class="gp-head">
+          <div><h3 id="ownerTitle">Owner tools</h3><p>The game server checks every action here. They do nothing for other accounts.</p></div>
+          <button id="ownerClose" class="gp-close" type="button" aria-label="Close">&times;</button>
+        </header>
+        <div class="gp-body op-body">
+          <div id="ownerLoginRow" class="op-row" hidden>
+            <input id="ownerPassword" class="arcade-input" type="password" autocomplete="current-password" maxlength="200" placeholder="Owner password">
+            <input id="ownerCode" class="arcade-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code" hidden>
+            <button data-op="login" type="button">Log in</button>
+          </div>
+          <div class="op-row"><button data-op="status" type="button">Server status</button></div>
+          <div class="op-row">
+            <input id="ownerFind" class="arcade-input" maxlength="40" placeholder="Find a player (name or account id)">
+            <button data-op="find" type="button">Find</button>
+          </div>
+          <div class="op-row">
+            <input id="ownerAccount" class="arcade-input" maxlength="24" placeholder="Account id (a_...)">
+            <input id="ownerItem" class="arcade-input" maxlength="40" placeholder="Item, e.g. skin:architect">
+          </div>
+          <div class="op-row">
+            <button data-op="grant" type="button">Give item</button>
+            <button data-op="revoke" type="button">Take item back</button>
+          </div>
+          <div class="op-row">
+            <select id="ownerClass" class="arcade-input" aria-label="Who can use the item">
+              <option value="owner">Owner only</option>
+              <option value="pass">Star Pass</option>
+              <option value="purchasable">Buyable with coins</option>
+              <option value="earnable">Earned in play</option>
+              <option value="free">Free for everyone</option>
+              <option value="default">Game default</option>
+            </select>
+            <button data-op="policy" type="button">Set who can use the item</button>
+          </div>
+          <div class="op-row">
+            <input id="ownerCoins" class="arcade-input" type="number" step="1" placeholder="Coins to add (minus to take)">
+            <button data-op="wallet" type="button">View wallet</button>
+            <button data-op="wallet-coins" type="button">Change coins</button>
+          </div>
+          <div class="op-row">
+            <button data-op="wallet-give" type="button">Put item in wallet</button>
+            <button data-op="wallet-take" type="button">Take item from wallet</button>
+          </div>
+          <div class="op-row">
+            <button data-op="ban" type="button">Ban account</button>
+            <button data-op="unban" type="button">Unban</button>
+            <button data-op="board-remove" type="button">Remove from board</button>
+          </div>
+          <pre id="ownerOut" class="op-out" aria-live="polite"></pre>
+        </div>
+      </div>
+    </div>
+    <div id="gunPicker" class="gun-picker" hidden>
+      <div class="gp-card" role="dialog" aria-modal="true" aria-labelledby="gunPickerTitle">
+        <header class="gp-head">
+          <div><h3 id="gunPickerTitle">Pick your online gun</h3><p>Every gun is open to everyone online, Star Pass or not.</p></div>
+          <button id="gunPickerClose" class="gp-close" type="button" aria-label="Close">&times;</button>
+        </header>
+        <div id="gunPickerBody" class="gp-body"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="i18n-data.js?v=rc-1"></script>
+  <script src="lang-pick.js?v=sec-1"></script>
+  <script src="i18n.js?v=rc-2"></script>
+  <script src="scoreboard-core.js?v=rc-1"></script>
+  <script src="mission-core.js?v=rc-1"></script>
+  <script src="progression-core.js?v=rc-1"></script>
+  <script src="armory-core.js?v=rc-1"></script>
+  <script src="beat-core.js?v=rc-1"></script>
+  <script src="arena-core.js?v=rc-1"></script>
+  <script src="security-core.js?v=oc-29"></script>
+  <script src="economy-core.js?v=oc-31"></script>
+  <script src="cloud-core.js?v=rc-1"></script>
+  <script src="vendor/nacl.min.js?v=rc-1"></script>
+  <script src="paradox-core.js?v=rc-1"></script>
+  <script src="online-config.js?v=oc-33"></script>
+  <script src="multiplayer-client.js?v=oc-35"></script>
+  <script src="game.js?v=oc-43"></script>
+  <script src="lobby-icons.js?v=oc-8"></script>
+  <script src="lobby.js?v=oc-25"></script>
+  <script src="late-load.js?v=sec-1"></script>
+</body>
+</html>

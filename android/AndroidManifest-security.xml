@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NOT a whole manifest: the security-relevant parts to merge into your
+  app/src/main/AndroidManifest.xml. Keep everything else you have (permissions, etc.).
+  If your manifest already has an AdMob APPLICATION_ID meta-data line, keep
+  only one of them (this one, which takes the id from admob.gradle.kts).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only what the game needs. Billing and AdMob add their own. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:appCategory="game"
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        tools:targetApi="31"
+        xmlns:tools="http://schemas.android.com/tools">
+        <!-- Never set android:debuggable here; Gradle sets it for debug builds only. -->
+
+        <!-- AdMob app id: filled in by admob.gradle.kts (Google's test app id in
+             debug builds, yours from admob.properties in release). It is not a secret. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+
+        <!-- The launcher activity has to be exported; nothing else should be.
+             LANDSCAPE: the game opens sideways straight away (like Free Fire) and
+             turns with the phone (sensorLandscape = either way round). The
+             configChanges line keeps the game running (no reload) when the phone
+             turns, a foldable opens, or the window is resized.
+             appCategory="game" (on <application> above) keeps the landscape lock
+             on Android 16 tablets and foldables; other apps lose it there. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+            android:resizeableActivity="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Any other activity, service, receiver or provider of yours:
+             android:exported="false" unless another app must start it. -->
+    </application>
+</manifest>

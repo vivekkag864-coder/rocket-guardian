@@ -1,0 +1,18 @@
+{
+  "name": "star-defender-arcade",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Star Defender: arcade space shooter with online co-op and PvP, a live global leaderboard, missions and the Star Atlas.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node scoreboard-core.test.js && node mission-core.test.js && node progression-core.test.js && node armory-core.test.js && node arena-core.test.js && node server.test.js && node security.test.js && node economy-core.test.js && node wallet.test.js && node hardening.test.js && node paywall.test.js && node auth.test.js && node facebook.test.js && node turso.test.js && node cloud.test.js && node paradox-core.test.js && node beat-core.test.js && node persistence.test.js && TEST_STORE=sqlite node persistence.test.js && node store.test.js",
+    "secrets": "node tools/secret-scan.js && node tools/secret-scan.js --history",
+    "verify-ledger": "node tools/verify-ledger.js",
+    "check-data": "node tools/check-data.js",
+    "store-export": "node tools/store-export.js"
+  }
+}

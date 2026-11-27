@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560">
+  <!-- Captain Nova: Rocket Guardian flight controller (original character, stand-in until painted art is supplied as pilot.png) -->
+  <defs>
+    <linearGradient id="suit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a3448"/>
+      <stop offset="0.55" stop-color="#151c2a"/>
+      <stop offset="1" stop-color="#0a0e16"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#46536b"/>
+      <stop offset="1" stop-color="#1b2232"/>
+    </linearGradient>
+    <radialGradient id="shell" cx="0.36" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.42" stop-color="#dfe5ee"/>
+      <stop offset="0.8" stop-color="#8d99ad"/>
+      <stop offset="1" stop-color="#4a5468"/>
+    </radialGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#06101d"/>
+      <stop offset="0.5" stop-color="#0e2238"/>
+      <stop offset="0.72" stop-color="#1b3c5e"/>
+      <stop offset="1" stop-color="#07111e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffb070" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#ff7a2f" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ion" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e6f8ff"/>
+      <stop offset="0.4" stop-color="#69d0ff"/>
+      <stop offset="1" stop-color="#69d0ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5b667b"/>
+      <stop offset="0.35" stop-color="#d9dfe8"/>
+      <stop offset="0.6" stop-color="#7a869b"/>
+      <stop offset="1" stop-color="#2c3444"/>
+    </linearGradient>
+    <clipPath id="visorClip">
+      <path d="M86 168C88 110 138 80 196 80C252 80 290 112 292 166C294 222 258 258 192 260C128 262 84 226 86 168Z"/>
+    </clipPath>
+    <clipPath id="shellClip">
+      <ellipse cx="200" cy="182" rx="124" ry="136"/>
+    </clipPath>
+  </defs>
+
+  <!-- torso -->
+  <path d="M18 560L30 410C36 352 86 322 150 312H250C316 322 364 352 372 410L384 560Z" fill="url(#suit)"/>
+  <path d="M30 410C36 352 86 322 150 312" fill="none" stroke="#69d0ff" stroke-opacity="0.55" stroke-width="2.5"/>
+  <path d="M250 312C316 322 364 352 372 410L384 560" fill="none" stroke="#ff9550" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- shoulder plates -->
+  <path d="M34 416C42 364 84 336 138 326L154 378C112 386 80 402 58 432Z" fill="url(#plate)"/>
+  <path d="M34 416C42 364 84 336 138 326" fill="none" stroke="#a9c6e6" stroke-opacity="0.6" stroke-width="2"/>
+  <path d="M366 416C358 364 316 336 262 326L246 378C288 386 320 402 342 432Z" fill="url(#plate)"/>
+  <path d="M262 326C316 336 358 364 366 416" fill="none" stroke="#ffb27a" stroke-opacity="0.4" stroke-width="2"/>
+  <!-- harness -->
+  <path d="M118 382L186 560H158L96 398Z" fill="#0b0f18" opacity="0.85"/>
+  <path d="M282 382L214 560H242L304 398Z" fill="#0b0f18" opacity="0.85"/>
+  <rect x="176" y="468" width="48" height="30" rx="3" fill="url(#metal)"/>
+  <rect x="186" y="476" width="28" height="14" rx="2" fill="#141a26"/>
+  <circle cx="200" cy="483" r="4" fill="#ff7a2f"/>
+  <!-- zip piping -->
+  <path d="M200 340V468M200 498V560" stroke="#ff7a2f" stroke-width="3"/>
+  <!-- chest patch -->
+  <path d="M246 404H312V438L302 448H246Z" fill="#0d121c" stroke="#e6b450" stroke-opacity="0.75" stroke-width="1.5"/>
+  <path d="M262 418L279 427L296 418M262 429L279 438L296 429" fill="none" stroke="#e6b450" stroke-width="3" stroke-linejoin="round"/>
+  <!-- left arm patch: ion -->
+  <path d="M70 446L104 430L112 452L78 468Z" fill="#69d0ff" opacity="0.55"/>
+
+  <!-- neck seal + collar ring -->
+  <path d="M150 280H250V322H150Z" fill="#0d121c"/>
+  <ellipse cx="200" cy="320" rx="84" ry="22" fill="#1a2130"/>
+  <ellipse cx="200" cy="314" rx="84" ry="20" fill="none" stroke="url(#metal)" stroke-width="9"/>
+  <ellipse cx="200" cy="314" rx="84" ry="20" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1"/>
+
+  <!-- helmet shell -->
+  <ellipse cx="200" cy="182" rx="124" ry="136" fill="url(#shell)"/>
+  <g clip-path="url(#shellClip)">
+    <path d="M232 40C272 52 306 84 322 130L336 170L320 176C306 128 276 92 236 76Z" fill="#ff7a2f"/>
+    <path d="M222 44C262 56 294 88 310 134" fill="none" stroke="#1c0c03" stroke-opacity="0.35" stroke-width="2"/>
+    <ellipse cx="176" cy="88" rx="58" ry="26" fill="#ffffff" opacity="0.5"/>
+    <path d="M76 250C100 300 160 322 222 318C280 314 318 282 330 240" fill="none" stroke="#2c3444" stroke-opacity="0.5" stroke-width="14"/>
+  </g>
+  <path d="M77 170C78 104 132 48 200 46" fill="none" stroke="#69d0ff" stroke-opacity="0.75" stroke-width="2.5"/>
+
+  <!-- visor frame + glass -->
+  <path d="M80 168C82 104 136 72 196 72C258 72 298 108 300 166C302 228 262 268 192 270C122 272 78 232 80 168Z" fill="#202838"/>
+  <path d="M86 168C88 110 138 80 196 80C252 80 290 112 292 166C294 222 258 258 192 260C128 262 84 226 86 168Z" fill="url(#visor)"/>
+  <g clip-path="url(#visorClip)">
+    <!-- reflected horizon: ignition planet and the launch pad lights -->
+    <ellipse cx="208" cy="214" rx="150" ry="28" fill="url(#glow)" opacity="0.75"/>
+    <path d="M70 222C140 204 230 202 320 214" fill="none" stroke="#ffd2a8" stroke-opacity="0.6" stroke-width="1.5"/>
+    <ellipse cx="250" cy="196" rx="34" ry="18" fill="url(#glow)"/>
+    <!-- glass highlight -->
+    <path d="M104 150C110 112 146 92 186 90C150 104 126 128 118 164Z" fill="#ffffff" opacity="0.35"/>
+    <path d="M128 112C140 100 156 94 170 92" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+    <!-- stars in the glass -->
+    <circle cx="160" cy="132" r="1.6" fill="#fff"/><circle cx="232" cy="118" r="1.2" fill="#fff"/>
+    <circle cx="262" cy="146" r="1.8" fill="#cfefff"/><circle cx="198" cy="150" r="1" fill="#fff"/>
+    <circle cx="130" cy="186" r="1.2" fill="#cfefff"/>
+    <!-- HUD glyph projected on the visor -->
+    <path d="M150 176h22M150 176v-6M236 176h-22M236 176v-6" stroke="#69d0ff" stroke-opacity="0.7" stroke-width="1.5"/>
+    <circle cx="193" cy="174" r="5" fill="none" stroke="#69d0ff" stroke-opacity="0.7" stroke-width="1.5"/>
+  </g>
+  <path d="M86 168C88 110 138 80 196 80C252 80 290 112 292 166" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+
+  <!-- ear module with ion light -->
+  <circle cx="318" cy="196" r="34" fill="url(#plate)"/>
+  <circle cx="318" cy="196" r="34" fill="none" stroke="#c9d3e2" stroke-opacity="0.55" stroke-width="2"/>
+  <circle cx="318" cy="196" r="20" fill="#0d121c"/>
+  <circle cx="318" cy="196" r="18" fill="url(#ion)" opacity="0.85"/>
+  <circle cx="318" cy="196" r="6" fill="#e6f8ff"/>
+  <!-- antenna -->
+  <path d="M330 162L352 98" stroke="#7a869b" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="352" cy="96" r="5" fill="#ff7a2f"/>
+  <!-- mic boom -->
+  <path d="M300 222C292 252 270 272 236 280" fill="none" stroke="#2c3444" stroke-width="6" stroke-linecap="round"/>
+  <rect x="222" y="272" width="20" height="13" rx="4" fill="#3a4559"/>
+</svg>

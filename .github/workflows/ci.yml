@@ -1,0 +1,28 @@
+# Runs on every push and pull request: the full test suite and a secret scan
+# of the files and of the whole history. It has no deploy step and no access to
+# production secrets (none are set for it); deploying stays a manual step.
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Secret scan (files and history)
+        run: node tools/secret-scan.js && node tools/secret-scan.js --history
+      - name: Tests
+        run: npm test
+      - name: No third-party packages crept in
+        run: |
+          node -e "const p=require('./package.json'); const d={...p.dependencies,...p.devDependencies}; if (Object.keys(d).length) { console.error('New packages need a review:', Object.keys(d)); process.exit(1) }"

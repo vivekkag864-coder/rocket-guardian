@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy to app/src/main/res/xml/network_security_config.xml and point the
+     manifest at it (android:networkSecurityConfig="@xml/network_security_config").
+     HTTPS only, and only the phone's built-in certificate authorities: a
+     certificate the user installed (the usual way to read or fake an app's
+     traffic) is not trusted. Debug builds may also trust user certificates. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
