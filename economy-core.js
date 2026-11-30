@@ -69,6 +69,8 @@
     phoenixblaze: [1100000, 18600]
   };
   const EARNABLE_SKINS = ["storm", "revenant", "dragon"];
+  // Cyber Infiltration skins: the server adds them after replaying a cleared mission
+  const CYBER_SKINS = ["cipherwraith", "quantumphantom", "nightmarevector", "omegabreaker"];
   const WEAPONS = {
     plasma: [15000, 180], rockets: [64500, 260], shotgun: [89500, 300], lightning: [139500, 380], freeze: [170500, 430],
     beam: [251500, 560], helix: [201500, 480], flak: [251500, 560], disc: [288500, 620], seeker: [326000, 680],
@@ -439,7 +441,7 @@
 
   // Can this be in a wallet at all (bought, or earned in play)?
   function walletItem(kind, id) {
-    if (kind === "skin") return Boolean(SKINS[id]) || EARNABLE_SKINS.includes(id) || ROYALE_SKINS.includes(id) || evoShipPrice(id) != null;
+    if (kind === "skin") return Boolean(SKINS[id]) || EARNABLE_SKINS.includes(id) || ROYALE_SKINS.includes(id) || CYBER_SKINS.includes(id) || evoShipPrice(id) != null;
     if (kind === "weapon") return Boolean(WEAPONS[id]) || ROYALE_WEAPONS.includes(id);
     if (kind === "ship") return Object.prototype.hasOwnProperty.call(SHIPS, id) || ROYALE_SHIPS.includes(id);
     if (kind === "drone") return ROYALE_DRONES.includes(id);
@@ -617,7 +619,7 @@
       const list = cleanList(kind, src[kind === "skin" ? "skins" : kind === "weapon" ? "weapons" : "ships"]);
       for (const id of list) {
         // Royale prizes only ever come from a server-run Royale spin.
-        if (ROYALE_SKINS.includes(id) || ROYALE_WEAPONS.includes(id) || ROYALE_SHIPS.includes(id)) continue;
+        if (ROYALE_SKINS.includes(id) || CYBER_SKINS.includes(id) || ROYALE_WEAPONS.includes(id) || ROYALE_SHIPS.includes(id)) continue;
         items.push({ kind, id, value: price(kind, id) == null ? EARNABLE_VALUE : price(kind, id) });
       }
     }
@@ -696,6 +698,7 @@
     EVO_STAGE_COST,
     evoStageCost,
     EARNABLE_SKINS,
+    CYBER_SKINS,
     ROYALE,
     ROYALE_SKINS,
     ROYALE_WEAPONS,

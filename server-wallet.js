@@ -13,6 +13,7 @@
 
 const crypto = require("crypto");
 const Econ = require("./economy-core.js");
+const Cy = require("./cyber-core.js");
 const Sec = require("./security-core.js");
 
 const DAY = 86400000;
@@ -713,7 +714,113 @@ function createWallets({ env = {}, sign, verify = () => null, accountExists = ()
     return { ok: true, wallet: summary(account) };
   }
 
-  return { limits: L, walletOf, token, owns, owned, sync, buy, upgrade, buyKeys, buyEvoShip, evoStage, creditOnline, creditDiamonds, creditCoins, refund, adCredit, royale, royaleState, royaleClaim, royaleExchange, shipUp, droneUp, loginState, loginClaim, evolve, summary, adjust };
+  // ---------------------------------------------------------------------------
+  // Cyber Infiltration. The server hands out a mission (a random seed for one
+  // tier), keeps it, and later replays the player's recorded moves with
+  // cyber-core. Only a replay that clears every stage pays, each mission
+  // ticket pays once, the first clear of a tier pays its cosmetics, and later
+  // clears pay a few coins a limited number of times a day.
+  // ---------------------------------------------------------------------------
+  const CYBER_TICKET_LIFE = 3 * 3600 * 1000;
+  const cyberTimeScale = Math.max(0, Number(env.CYBER_MIN_TIME_SCALE ?? 1));
+  function cyberOf(w) {
+    if (!w.cyber || typeof w.cyber !== "object") w.cyber = {};
+    const c = w.cyber;
+    for (const k of ["clr", "fx", "titles", "badges", "runs"]) if (!Array.isArray(c[k])) c[k] = [];
+    if (!c.best || typeof c.best !== "object") c.best = {};
+    return c;
+  }
+  function cyberState(account, now = Date.now()) {
+    const c = cyberOf(walletOf(account, now));
+    const day = dayKey(now);
+    return {
+      cleared: c.clr.slice(),
+      best: { ...c.best },
+      fx: c.fx.slice(),
+      titles: c.titles.slice(),
+      badges: c.badges.slice(),
+      title: c.title || "",
+      repeatsLeft: c.day === day ? Math.max(0, Cy.REPEATS_PER_DAY - (c.reps || 0)) : Cy.REPEATS_PER_DAY,
+      open: Math.min(Cy.TIERS.length, (c.clr.length ? Math.max(...c.clr) : 0) + 1)
+    };
+  }
+  function cyberStart(account, tier, newId, now = Date.now()) {
+    const w = walletOf(account, now);
+    const c = cyberOf(w);
+    const t = Cy.tierOf(tier);
+    if (!t) return fail("Unknown protocol.");
+    const open = (c.clr.length ? Math.max(...c.clr) : 0) + 1;
+    if (t.id > open) return fail("Clear the protocol before this one first.");
+    c.runs = c.runs.filter((r) => now - r.at < CYBER_TICKET_LIFE).slice(-2); // at most 3 open missions
+    const run = { id: newId(), seed: newId(), tier: t.id, at: now };
+    c.runs.push(run);
+    changed(w);
+    return { ok: true, ticket: run.id, seed: run.seed, tier: t.id, timer: t.timer };
+  }
+  function cyberFinish(account, ticket, moves, now = Date.now()) {
+    const w = walletOf(account, now);
+    const c = cyberOf(w);
+    const id = typeof ticket === "string" ? ticket.slice(0, 64) : "";
+    const i = c.runs.findIndex((r) => r.id === id);
+    if (i < 0) return fail("This mission isn't open (already claimed, expired or from another account).");
+    const run = c.runs[i];
+    c.runs.splice(i, 1); // one claim per ticket, whatever happens next
+    changed(w);
+    if (now - run.at > CYBER_TICKET_LIFE) return fail("This mission expired.");
+    const v = Cy.verify(run.seed, run.tier, moves);
+    if (!v.ok) {
+      audit("cyber-refused", account.id, { tier: run.tier, why: v.why });
+      return fail(`Mission not accepted (${v.why}).`);
+    }
+    const seconds = (now - run.at) / 1000;
+    if (seconds < Cy.minSeconds(run.tier, v.moves) * cyberTimeScale) {
+      audit("cyber-refused", account.id, { tier: run.tier, why: "too fast", seconds });
+      return fail("Mission not accepted (finished faster than a human can).");
+    }
+    const first = !c.clr.includes(run.tier);
+    const reward = Cy.REWARDS[run.tier];
+    const got = { first, coins: 0, skin: "", fx: "", title: "", badge: "" };
+    if (first) {
+      c.clr.push(run.tier);
+      c.clr.sort((a, b) => a - b);
+      w.coins += reward.coins;
+      got.coins = reward.coins;
+      if (reward.skin && !w.skins.includes(reward.skin)) {
+        w.skins.push(reward.skin);
+        got.skin = reward.skin;
+      }
+      if (reward.fx && !c.fx.includes(reward.fx)) c.fx.push((got.fx = reward.fx));
+      if (reward.title && !c.titles.includes(reward.title)) c.titles.push((got.title = reward.title));
+      if (reward.badge && !c.badges.includes(reward.badge)) c.badges.push((got.badge = reward.badge));
+    } else {
+      const day = dayKey(now);
+      if (c.day !== day) {
+        c.day = day;
+        c.reps = 0;
+      }
+      if (c.reps < Cy.REPEATS_PER_DAY) {
+        c.reps += 1;
+        got.coins = Cy.REPEAT_COINS(run.tier);
+        w.coins += got.coins;
+      }
+    }
+    c.best[run.tier] = Math.max(c.best[run.tier] || 0, v.score);
+    changed(w);
+    log(`[cyber] ${account.id}: cleared protocol ${run.tier}${first ? " (first)" : ""}, score ${v.score}, +${got.coins} coins${got.skin ? `, skin ${got.skin}` : ""}`);
+    audit("cyber-clear", account.id, { tier: run.tier, first, score: v.score, coins: got.coins, skin: got.skin || undefined, moves: v.moves, seconds: Math.round(seconds) });
+    return { ok: true, score: v.score, reward: got };
+  }
+  function cyberTitle(account, title) {
+    const w = walletOf(account);
+    const c = cyberOf(w);
+    const t = String(title || "");
+    if (t && !c.titles.includes(t)) return fail("You haven't earned that title.");
+    c.title = t;
+    changed(w);
+    return { ok: true };
+  }
+
+  return { limits: L, walletOf, token, cyberState, cyberStart, cyberFinish, cyberTitle, owns, owned, sync, buy, upgrade, buyKeys, buyEvoShip, evoStage, creditOnline, creditDiamonds, creditCoins, refund, adCredit, royale, royaleState, royaleClaim, royaleExchange, shipUp, droneUp, loginState, loginClaim, evolve, summary, adjust };
 }
 
 module.exports = { createWallets, envLimits, dayKey };

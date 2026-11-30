@@ -230,6 +230,12 @@
     { id: "scorpionstrike", name: "Scorpion Strike", price: 660000, basePrice: 11200, rarity: "Legendary", model: "wraith", sprite: "ships/scorpionstrike.webp", engines: [[-42, 0, 0.9]], body: "#2a1a1a", body2: "#140a0a", accent: "#ff7a2a", trail: "#ff8a3a", highlight: "#ffd8b0", dark: "#0a0404", trailFx: "magma", killFx: "fire", desc: "An armoured scorpion with a molten stinger." },
     { id: "phoenixblaze", name: "Phoenix Blaze", price: 1100000, basePrice: 18600, rarity: "Mythic", model: "phoenix", sprite: "ships/phoenixblaze.webp", engines: [[-40, 0, 1]], body: "#e8e0f8", body2: "#9a8ac8", accent: "#ff5cd0", trail: "#ff7ad8", highlight: "#ffe0f6", dark: "#2a1040", trailFx: "feather", killFx: "supernova", desc: "A reborn phoenix of crystal plumes and pink fire." },
     { id: "storm", name: "Storm Caller", price: null, unlock: "ghostrun", rarity: "Mythic", model: "falcon", body: "#3a5cff", body2: "#2236a8", accent: "#ffe94a", trail: "#9ff4ff", highlight: "#cfe0ff", dark: "#0c1440", fx: "electric", trailFx: "electric", desc: "Crackling with lightning. Earned in the Ghost Run challenge." },
+    // Cyber Infiltration rewards: painted ships re-tinted in hacker colours; only the
+    // server can add them (after replaying a cleared mission), never the Star Pass
+    { id: "cipherwraith", name: "Cipher Wraith", price: null, cyber: 3, rarity: "Mythic", model: "wraith", sprite: "ships/thunderwraith.webp", tint: "hue-rotate(-92deg) saturate(1.35) brightness(1.05)", engines: [[-40, 0, 1]], body: "#0e2a24", body2: "#071612", accent: "#36ffb4", trail: "#36ffb4", highlight: "#b8ffe6", dark: "#02100c", fx: "circuit", trailFx: "binary", killFx: "pixels", desc: "Earned by clearing Advanced Infiltrator in Cyber Infiltration." },
+    { id: "quantumphantom", name: "Quantum Phantom", price: null, cyber: 5, rarity: "Mythic", model: "wraith", sprite: "ships/vortexphantom.webp", tint: "hue-rotate(44deg) saturate(1.25)", engines: [[-40, 0, 1]], body: "#1a1440", body2: "#0c0a24", accent: "#9f7bff", trail: "#7fd8ff", highlight: "#d8ccff", dark: "#06041a", fx: "holo", trailFx: "stars", killFx: "pixels", desc: "Earned by clearing Quantum Breaker in Cyber Infiltration." },
+    { id: "nightmarevector", name: "Nightmare Vector", price: null, cyber: 6, rarity: "Mythic", model: "talon", sprite: "ships/shadowtriangle.webp", tint: "hue-rotate(-107deg) saturate(1.45) contrast(1.08)", engines: [[-40, 0, 1]], body: "#2a0610", body2: "#140208", accent: "#ff2e5a", trail: "#ff2e5a", highlight: "#ff9ab0", dark: "#0a0004", fx: "void", trailFx: "ember", killFx: "pixels", desc: "Earned by clearing Nightmare Protocol in Cyber Infiltration." },
+    { id: "omegabreaker", name: "Omega Breaker", price: null, cyber: 8, rarity: "Mythic", model: "wing", sprite: "ships/zerocore.webp", tint: "hue-rotate(157deg) saturate(1.3) brightness(1.1)", engines: [[-40, 0, 1]], body: "#2a2410", body2: "#140f04", accent: "#ffd56a", trail: "#fff1c4", highlight: "#ffffff", dark: "#0a0802", fx: "holo", trailFx: "binary", killFx: "pixels", desc: "Defeat OMEGA SECURITY CORE (Impossible Protocol) in Cyber Infiltration." },
     { id: "revenant", name: "Crimson Revenant", price: null, unlock: "glasscannon", rarity: "Mythic", model: "wraith", body: "#4a0010", body2: "#2a0008", accent: "#ff2e4d", trail: "#ff2e4d", highlight: "#8a1a2a", dark: "#12000a", fx: "blood", trailFx: "ember", desc: "Glows with red fury. Earned in the Glass Cannon challenge." },
     { id: "dragon", name: "Cosmic Dragon", price: null, unlock: "bossrush", rarity: "Mythic", model: "phoenix", body: "#1fc77a", body2: "#0f7a48", accent: "#ffd56a", trail: "#3dff9a", highlight: "#c8ffe0", dark: "#073a22", fx: "scales", trailFx: "dragonfire", desc: "Scaled wings and green dragonfire. Earned in the Boss Rush challenge." },
     { id: "seraph", name: "Celestial Seraph", price: null, pass: true, rarity: "Celestial", model: "seraph", body: "#fff6e0", body2: "#f6e7b8", accent: "#ffd56a", trail: "#ffe9a8", highlight: "#ffffff", dark: "#8a6a2a", fx: "halo", trailFx: "feather", desc: "Layered angel wings under a turning golden halo, shedding light feathers." },
@@ -1131,6 +1137,11 @@
     vibrateToggle: $("vibrateToggle"),
     touchUiToggle: $("touchUiToggle"),
     leftyToggle: $("leftyToggle"),
+    controlsSelect: $("controlsSelect"),
+    sensRange: $("sensRange"),
+    sensOut: $("sensOut"),
+    rocketSizeRange: $("rocketSizeRange"),
+    rocketSizeOut: $("rocketSizeOut"),
     fsToggle: $("fsToggle"),
     fsToggleRow: $("fsToggleRow"),
     qualitySelect: $("qualitySelect"),
@@ -1480,6 +1491,13 @@
         vibrate: true,
         touchUi: true,
         lefty: false,
+        controls: "finger",
+        sens: 1.3,
+        cyber: null,
+        cyberFx: "",
+        cyberScan: false,
+        cyberPending: [],
+        rocketSize: TOUCH ? 1.4 : 1.2,
         autoFullscreen: TOUCH,
         quality: "auto",
         intro: true,
@@ -1493,6 +1511,14 @@
         return TokenBox.inbound(raw);
       })());
       loaded.topRuns = Array.isArray(loaded.topRuns) ? loaded.topRuns : [];
+      loaded.controls = loaded.controls === "stick" ? "stick" : "finger";
+      // Cyber Infiltration: a copy of what the server says (display only; the server decides)
+      loaded.cyber = loaded.cyber && typeof loaded.cyber === "object" ? loaded.cyber : null;
+      loaded.cyberFx = ["datastream", "glitchfire"].includes(loaded.cyberFx) ? loaded.cyberFx : "";
+      loaded.cyberScan = Boolean(loaded.cyberScan);
+      loaded.cyberPending = Array.isArray(loaded.cyberPending) ? loaded.cyberPending.filter((x) => x && typeof x.ticket === "string" && Array.isArray(x.log)).slice(-3) : [];
+      loaded.sens = clamp(Number(loaded.sens) || 1.3, 0.5, 2.5);
+      loaded.rocketSize = clamp(Number(loaded.rocketSize) || (TOUCH ? 1.4 : 1.2), 1, 1.8);
       loaded.challenges = loaded.challenges && typeof loaded.challenges === "object" && !Array.isArray(loaded.challenges) ? loaded.challenges : {};
       loaded.pass = cleanPass(loaded.pass);
       loaded.paradox = Paradox.ensureParadox(loaded.paradox);
@@ -1542,7 +1568,7 @@
       return loaded;
     } catch {
       const player = Board.createPlayer(`pilot-${Math.random().toString(36).slice(2, 10)}`, "You", "Y");
-      return { best: 0, bestWave: 1, coins: 0, xp: 0, equippedSkin: "nova", ownedSkins: ["nova"], shipClass: "balanced", ownedShips: ["balanced"], currentWeapon: "laser", ownedWeapons: ["laser"], weaponLevels: {}, player, worldLeaderboard: null, boardEntry: null, runHistory: [], missionSystem: Mission.ensureState(), progression: Prog.ensureProgression(), lastRun: null, topRuns: [], sound: true, shake: true, autoFire: TOUCH, vibrate: true, touchUi: true, lefty: false, autoFullscreen: TOUCH, quality: "auto", intro: true, missions: {}, challenges: {}, pass: cleanPass(null), paradox: Paradox.ensureParadox(null) };
+      return { best: 0, bestWave: 1, coins: 0, xp: 0, equippedSkin: "nova", ownedSkins: ["nova"], shipClass: "balanced", ownedShips: ["balanced"], currentWeapon: "laser", ownedWeapons: ["laser"], weaponLevels: {}, player, worldLeaderboard: null, boardEntry: null, runHistory: [], missionSystem: Mission.ensureState(), progression: Prog.ensureProgression(), lastRun: null, topRuns: [], sound: true, shake: true, autoFire: TOUCH, vibrate: true, touchUi: true, lefty: false, controls: "finger", sens: 1.3, rocketSize: TOUCH ? 1.4 : 1.2, autoFullscreen: TOUCH, quality: "auto", intro: true, missions: {}, challenges: {}, pass: cleanPass(null), paradox: Paradox.ensureParadox(null) };
     }
   }
 
@@ -1712,6 +1738,7 @@
     game.challenge = def ? { def, done: false, failed: "", endTimer: 0, best: 0, breakTimer: 1.6, bossesSpawned: 0, tick: 0, flareLanes: 1 } : null;
     game.kills = 0;
     game.killGuns = 0;
+    game.bossGuns = 0;
     evoRunReset();
     game.gunJoin = null;
     game.nextGunHint = null;
@@ -1845,7 +1872,7 @@
     game.talkBubble = null;
     game.hitTimes = [];
     game.boss = null;
-    game.player = { x: 120, y: H / 2, r: 18, cooldown: 0, inv: 1.5, tilt: 0, vy: 0 };
+    game.player = { x: Math.max(120, playerEdge().x + 70), y: H / 2, r: 18, cooldown: 0, inv: 1.5, tilt: 0, vy: 0 };
     game.player2 = { x: 78, y: H / 2 + 66, r: 18, cooldown: 0, inv: 1.5, alive: multiplayer };
     game.bullets = [];
     game.enemies = [];
@@ -1891,6 +1918,7 @@
     renderPerkBar();
     renderPartBar();
     requestRunTicket();
+    fingerHint();
   }
 
   // Leaderboard ticket: the server notes when this run started, so the score
@@ -2216,21 +2244,28 @@
     const avg = perfMon.acc / perfMon.frames;
     perfMon.acc = 0;
     perfMon.frames = 0;
-    if (avg <= 1 / 50) return;
-    // Step down one rung at a time until frames are smooth:
-    // sharpness 2x -> 1.5x -> 1.25x -> 1x, fewer particles, Lite mode, then 0.85x -> 0.75x.
-    if (view.dprCap > 1.01) {
-      view.dprCap = view.dprCap > 1.6 ? 1.5 : view.dprCap > 1.3 ? 1.25 : 1;
-      layoutView();
-    } else if (PERF.maxParticles > 220) {
+    // one slow patch (a new world being painted, a big explosion) is not a slow
+    // phone: only two slow checks in a row (~5 s) step the quality down
+    if (avg <= 1 / 50) { perfMon.slow = 0; return; }
+    perfMon.slow = (perfMon.slow || 0) + 1;
+    if (perfMon.slow < 2) return;
+    perfMon.slow = 0;
+    // CLARITY FIRST: effects are trimmed before sharpness is touched, and Auto never
+    // drops below 1.5x on a normal phone (1x only on genuinely low-end ones):
+    // fewer particles -> 1.75x -> Lite effects -> 1.5x (-> 1.25x -> 1x low-end only).
+    const floor = LOW_END ? 1 : 1.5;
+    if (PERF.maxParticles > 220) {
       PERF.maxParticles = 220;
       PERF.glow = false;
+    } else if (view.dprCap > 1.8) {
+      view.dprCap = 1.75;
+      layoutView();
     } else if (!PERF.lite) {
       PERF.lite = true;
       PERF.maxParticles = 160;
       document.body.classList.add("lite");
-    } else if (view.dprCap > 0.76) {
-      view.dprCap = view.dprCap > 0.9 ? 0.85 : 0.75;
+    } else if (view.dprCap > floor + 0.01) {
+      view.dprCap = Math.max(floor, view.dprCap > 1.6 ? 1.5 : view.dprCap > 1.3 ? 1.25 : 1);
       layoutView();
     }
   }
@@ -2239,13 +2274,16 @@
     const quality = save.quality || "auto";
     // Auto on phones starts at 1.5x (sharp, but ~45% fewer pixels than 2x); High keeps 2x.
     const lite = quality === "low" || (quality === "auto" && LOW_END);
-    view.dprCap = quality === "low" ? 0.85 : quality === "high" ? 2 : LOW_END ? 1 : TOUCH ? 1.5 : 2;
+    // ULTRA CLEAR: Auto draws phones at 2x (High: the screen's full density, up to 3x);
+    // low-end phones start at 1.25x. Low stays 1x for players who want the most speed.
+    view.dprCap = quality === "low" ? 1 : quality === "high" ? 3 : LOW_END ? 1.25 : 2;
     PERF.maxParticles = lite ? (quality === "low" ? 160 : 200) : TOUCH ? 380 : 560;
     PERF.glow = !lite;
     PERF.lite = lite;
     art.sector = -1;
     perfMon.acc = 0;
     perfMon.frames = 0;
+    perfMon.slow = 0;
   }
 
   function update(dt) {
@@ -2316,7 +2354,7 @@
     updateLaunch(dt);
     emitThrusters();
     shoot(dt);
-    updateParts(dt, keys.has(" ") || game.fireHeld || Boolean(save.autoFire));
+    updateParts(dt, keys.has(" ") || game.fireHeld || autoFireOn());
     updateOrbiters(dt);
     spawnEnemies(wdt);
     updateBullets(dt, wdt);
@@ -2430,6 +2468,15 @@
   // Movement input in world directions. Keys and the joystick are read in screen
   // terms (up means up on screen), then turned to match the portrait rotation.
   function readMoveInput(skipDrag = false) {
+    if (fingerMode() && finger.active && game.player) {
+      // finger flight: point the way to where the finger is steering the rocket
+      let dx = clamp((finger.tx - game.player.x) / 60, -1, 1);
+      let dy = clamp((finger.ty - game.player.y) / 60, -1, 1);
+      const m = Math.hypot(dx, dy);
+      if (m > 1) { dx /= m; dy /= m; }
+      if (m < 0.04) { dx = 0; dy = 0; }
+      return { dx, dy };
+    }
     let sx = 0;
     let sy = 0;
     if (keys.has("arrowleft") || keys.has("a")) sx -= 1;
@@ -2775,13 +2822,28 @@
     const pl = game.player;
     const speed = 265 * currentShip().speed * evoSpeedMul() * (1 + perk("thrusters") * 0.1) * (game.parts ? partSpeedMul() : 1) * (pl.webT > 0 ? 0.48 : 1) * (pl.chillT > 0 ? 0.7 : 1);
     // Smooth starts and stops, but snappy when you reverse to dodge.
-    const ex = Math.min(1, dt * (input.dx * (pl.mvx || 0) < 0 ? 32 : 18));
-    const ey = Math.min(1, dt * (input.dy * (pl.mvy || 0) < 0 ? 32 : 18));
-    pl.mvx = (pl.mvx || 0) + (input.dx * speed - (pl.mvx || 0)) * ex;
-    pl.mvy = (pl.mvy || 0) + (input.dy * speed - (pl.mvy || 0)) * ey;
-    pl.x = clamp(pl.x + pl.mvx * dt, 28, W - 28);
-    pl.y = clamp(pl.y + pl.mvy * dt, 28, H - 28);
-    pl.tilt += ((pl.mvy / speed) * 0.32 - pl.tilt) * Math.min(1, dt * 10);
+    if (fingerMode() && finger.active && dt > 0) {
+      // FINGER FLIGHT: the rocket glides to the point the finger steers it to.
+      // Exponential easing keeps it silky at any frame rate; a speed cap (3.2x the
+      // ship's speed) keeps ship speed upgrades meaningful.
+      const ease = 1 - Math.exp(-dt * 24);
+      let vx = ((finger.tx - pl.x) * ease) / dt;
+      let vy = ((finger.ty - pl.y) * ease) / dt;
+      const cap = speed * 3.2;
+      const m = Math.hypot(vx, vy);
+      if (m > cap) { vx *= cap / m; vy *= cap / m; }
+      pl.mvx = vx;
+      pl.mvy = vy;
+    } else {
+      const ex = Math.min(1, dt * (input.dx * (pl.mvx || 0) < 0 ? 32 : 18));
+      const ey = Math.min(1, dt * (input.dy * (pl.mvy || 0) < 0 ? 32 : 18));
+      pl.mvx = (pl.mvx || 0) + (input.dx * speed - (pl.mvx || 0)) * ex;
+      pl.mvy = (pl.mvy || 0) + (input.dy * speed - (pl.mvy || 0)) * ey;
+    }
+    const edge = playerEdge();
+    pl.x = clamp(pl.x + pl.mvx * dt, edge.x, W - edge.x);
+    pl.y = clamp(pl.y + pl.mvy * dt, edge.y, H - edge.y);
+    pl.tilt += (clamp(pl.mvy / speed, -1.3, 1.3) * 0.32 - pl.tilt) * Math.min(1, dt * 10);
     if (keys.has("shift")) dashShield();
     game.trail ||= [];
     game.trailTick = (game.trailTick || 0) - dt;
@@ -2818,7 +2880,7 @@
     roundGlitter(dt);
     game.player.cooldown -= dt;
     game.player2.cooldown -= dt;
-    const firing = keys.has(" ") || game.fireHeld || Boolean(save.autoFire);
+    const firing = keys.has(" ") || game.fireHeld || autoFireOn();
     if (firing && game.player.cooldown <= 0) fireWeapon(game.player, 1);
     if (game.multiplayer && game.player2.alive && game.player2.cooldown <= 0 && keys.has("enter")) fireWeapon(game.player2, 0.9);
   }
@@ -2945,21 +3007,42 @@
 
   // Kill-streak guns: every milestone of kills in a run bolts another gun onto the
   // wings (endless and campaign; classic challenges and online stay unchanged).
-  const KILL_GUN_AT = [12, 30, 55, 90, 135, 190, 260, 340, 430, 530];
+  // much quicker than before: the first gun after 5 kills, then steadily more
+  const KILL_GUN_AT = [5, 12, 22, 35, 50, 70, 95, 125, 160, 200, 250, 310, 380, 460, 550];
   function killGunsAllowed() {
     return !online.enabled && !game.multiplayer && (!game.challenge || Boolean(game.challenge.def.campaign));
   }
   // How big the player's rocket is drawn (phones / computers). Only the picture
   // grows: the hit area stays the same, so a bigger rocket is not easier to hit.
   function shipScale() {
-    return TOUCH ? 1.8 : 1.4;
+    // bigger, clearer rockets (drawing only: the hit area is unchanged).
+    // Settings > Rocket size: 100%-180%; phones default to 140% (2.5x design size).
+    const size = clamp(Number(save.rocketSize) || (TOUCH ? 1.4 : 1.2), 1, 1.8);
+    return (TOUCH ? 1.8 : 1.4) * size;
+  }
+
+  // how close to the screen edge the rocket's centre may go (bigger rocket = more room)
+  function playerEdge() {
+    const ps = shipScale();
+    return { x: Math.max(28, Math.min(84, 30 * ps)), y: Math.max(28, Math.min(64, 22 * ps)) };
   }
 
   function wingGuns() {
     if (online.enabled || game.multiplayer) return 0;
     if (game.challenge && !game.challenge.def.campaign) return 0;
     const fromPower = game.challenge ? 0 : Math.max(0, Math.floor(((game.power || 1) - 1) / 3));
-    return fromPower + (game.killGuns || 0);
+    return fromPower + (game.killGuns || 0) + (game.bossGuns || 0);
+  }
+
+  // every boss you destroy hands you one more wing gun on top of the kill guns
+  function grantBossGun() {
+    if (!killGunsAllowed() || game.mode !== "play") return;
+    game.bossGuns = (game.bossGuns || 0) + 1;
+    const n = wingGuns();
+    game.gunJoin = { slot: Math.min(n, WING_DRAWN) - 1, t: 0, start: game.time };
+    cinePush("gun", { label: `BOSS GUN JOINED!  ${n} WING GUNS`, color: "#ffd56a" });
+    playSound("power");
+    buzz(30);
   }
   function checkKillGuns() {
     if (!killGunsAllowed() || game.mode !== "play") return;
@@ -2977,31 +3060,108 @@
     if (next) game.nextGunHint = { at: next, t: 3 };
   }
 
-  // Wing guns fire their own bolts beside the main weapon, about 6 times a
+  // Wing guns fire their own bolts beside the main weapon, about 8 times a
   // second. On screen at most 8 fire at once (4 pairs); every gun past that
   // makes the bolts hit harder instead, so there is still no limit.
-  const WING_DRAWN = 8;
-  function wingSlots(n) {
-    const out = [];
-    for (let i = 0; i < Math.min(n, WING_DRAWN); i += 1) {
-      const pair = Math.floor(i / 2) + 1;
-      // stacked outside the hull and its side cannons, so every new gun is visible
-      out.push({ dy: (i % 2 ? 1 : -1) * (22 + pair * 9), dx: -2 - pair * 7 });
+  //
+  // MOUNTED GUNS: the cannons are bolted onto the rocket's own body. For painted
+  // rockets the hull is measured once from the picture, and each pair of guns sits
+  // on the wing at its own height (mid-wing first, then outer, inner, wingtip),
+  // drawn in the hull's own tilt, so they bank and move with the ship.
+  const WING_DRAWN = 6;
+  const hullMountCache = new WeakMap();
+  function hullMounts(img) {
+    if (hullMountCache.has(img)) return hullMountCache.get(img);
+    let out = null;
+    try {
+      const nw = img.naturalWidth, nh = img.naturalHeight;
+      const k = 160 / Math.max(nw, nh);
+      const cw = Math.max(8, Math.round(nw * k)), ch = Math.max(8, Math.round(nh * k));
+      const c = makeCanvas(cw, ch);
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(img, 0, 0, cw, ch);
+      const px = g.getImageData(0, 0, cw, ch).data;
+      const span = (row) => {
+        let a = -1, b = -1;
+        for (let x = 0; x < cw; x += 1) if (px[(row * cw + x) * 4 + 3] > 110) { if (a < 0) a = x; b = x; }
+        return a < 0 ? null : [a, b];
+      };
+      let top = -1, bot = -1, sum = 0, cnt = 0;
+      for (let y = 0; y < ch; y += 1) {
+        const sp = span(y);
+        if (!sp) continue;
+        if (top < 0) top = y;
+        bot = y;
+        const wgt = sp[1] - sp[0] + 1;
+        sum += y * wgt;
+        cnt += wgt;
+      }
+      if (top >= 0 && bot - top > 6) {
+        const mid = cnt ? sum / cnt : (top + bot) / 2;
+        out = [];
+        for (const f of [0.4, 0.62, 0.82]) {
+          for (const side of [-1, 1]) {
+            let row = Math.round(side < 0 ? mid - f * (mid - top) : mid + f * (bot - mid));
+            let sp = span(clamp(row, 0, ch - 1));
+            // the row missed the hull (a gap in the art): look a little inward
+            for (let step = 1; !sp && step < 12; step += 1) {
+              row -= side;
+              sp = span(clamp(row, 0, ch - 1));
+            }
+            if (!sp) { out.push(null); continue; }
+            out.push({ u: (sp[0] + (sp[1] - sp[0]) * (0.62 - f * 0.3)) / cw, v: (row + 0.5) / ch, len: (sp[1] - sp[0]) / cw });
+          }
+        }
+      }
+    } catch {
+      out = null; // the picture could not be read: fall back to the standard mounts
     }
+    hullMountCache.set(img, out);
     return out;
+  }
+
+  // gun positions in the hull's own units (before the ship's tilt and kit scaling)
+  function wingLayout(n) {
+    const count = Math.min(n, WING_DRAWN);
+    const skin = masterySkin(currentSkin());
+    const img = skin && skin.sprite && !skin.evoShip ? shipSpriteImg(skin) : null;
+    const pts = [];
+    if (img && img.complete && img.naturalWidth > 0) {
+      const m = hullMounts(img);
+      if (m) {
+        const fit = Math.min(92 / img.naturalWidth, 96 / img.naturalHeight);
+        const w = img.naturalWidth * fit, h = img.naturalHeight * fit;
+        for (let i = 0; i < count; i += 1) {
+          const q = m[i] || m[i % 2];
+          if (!q) continue;
+          pts.push({ x: -w / 2 + 4 + q.u * w, y: -h / 2 + q.v * h, side: i % 2 ? 1 : -1 });
+        }
+        if (pts.length) return { pts, len: clamp(h * 0.16, 9, 13) };
+      }
+    }
+    for (let i = 0; i < count; i += 1) {
+      const pair = Math.floor(i / 2);
+      pts.push({ x: 2 - pair * 8, y: (i % 2 ? 1 : -1) * (13 + pair * 6), side: i % 2 ? 1 : -1 });
+    }
+    return { pts, len: 12 };
   }
 
   function fireWingGuns(ship, weapon, damage) {
     const n = wingGuns();
-    if (!n || game.time - (game.wingAt ?? -9) < 0.16) return;
+    if (!n || game.time - (game.wingAt ?? -9) < 0.12) return;
     game.wingAt = game.time;
     const boost = n > WING_DRAWN ? n / WING_DRAWN : 1;
-    const dmg = Math.max(1, Math.round(damage * 0.32 * boost));
+    const dmg = Math.max(1, Math.round(damage * 0.42 * boost));
     const color = weapon.color || "#ffd56a";
-    const ps = shipScale(); // pods are drawn with the enlarged rocket
-    for (const g of wingSlots(n)) {
-      game.bullets.push({ x: ship.x + (24 + g.dx) * ps, y: ship.y + g.dy * ps, vx: 820, vy: g.dy * 0.25, r: 3 + Math.min(3, boost - 1), damage: dmg, color, life: 1.05 * Math.max(1, W / 960), pierce: 0, splash: 0, freeze: 0 });
-      addParticle({ x: ship.x + (24 + g.dx) * ps, y: ship.y + g.dy * ps, vx: 0, vy: 0, life: 0.05, color, size: 10, type: "flash", alpha: 8 });
+    const ps = shipScale(); // the guns are drawn with the enlarged rocket
+    const kit = shipKit(currentShip());
+    const kx = kit ? kit.sx : 1, ky = kit ? kit.sy : 1;
+    const lay = wingLayout(n);
+    for (const g of lay.pts) {
+      const mx = ship.x + (g.x + lay.len * 0.75) * kx * ps;
+      const my = ship.y + g.y * ky * ps;
+      game.bullets.push({ x: mx, y: my, vx: 860, vy: g.side * 14, r: 4 + Math.min(3, boost - 1), damage: dmg, color, life: 1.05 * Math.max(1, W / 960), pierce: 0, splash: 0, freeze: 0 });
+      addParticle({ x: mx, y: my, vx: 0, vy: 0, life: 0.05, color, size: 10, type: "flash", alpha: 8 });
     }
   }
 
@@ -3031,88 +3191,117 @@
     ctx.restore();
   }
 
-  // small cannon pods on the wings, one per wing gun
+  // one mounted cannon, drawn in hull space: a sleek gunmetal barrel housing with
+  // a mounting plate on the wing, a coloured power line and a glowing muzzle
+  function drawMountedGun(x, y, len, col, hot, alpha) {
+    const hgt = len * 0.3;
+    ctx.globalAlpha = alpha;
+    // mounting plate seated on the wing
+    ctx.fillStyle = "rgba(4,7,14,0.45)";
+    ctx.beginPath();
+    ctx.ellipse(x, y + hgt * 0.35, len * 0.46, hgt * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#3a4558";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - len * 0.34, y - hgt * 0.62, len * 0.42, hgt * 1.24, hgt * 0.3);
+    else ctx.rect(x - len * 0.34, y - hgt * 0.62, len * 0.42, hgt * 1.24);
+    ctx.fill();
+    // housing
+    const g = ctx.createLinearGradient(0, y - hgt / 2, 0, y + hgt / 2);
+    g.addColorStop(0, "#e6edf8");
+    g.addColorStop(0.42, "#7d899e");
+    g.addColorStop(1, "#222a38");
+    ctx.fillStyle = g;
+    ctx.strokeStyle = "#070a12";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(x - len * 0.5, y - hgt * 0.32);
+    ctx.quadraticCurveTo(x - len * 0.5, y - hgt * 0.5, x - len * 0.34, y - hgt * 0.5);
+    ctx.lineTo(x + len * 0.3, y - hgt * 0.5);
+    ctx.lineTo(x + len * 0.42, y - hgt * 0.22);
+    ctx.lineTo(x + len * 0.42, y + hgt * 0.22);
+    ctx.lineTo(x + len * 0.3, y + hgt * 0.5);
+    ctx.lineTo(x - len * 0.34, y + hgt * 0.5);
+    ctx.quadraticCurveTo(x - len * 0.5, y + hgt * 0.5, x - len * 0.5, y + hgt * 0.32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // barrel
+    ctx.fillStyle = "#1b222e";
+    ctx.fillRect(x + len * 0.42, y - hgt * 0.17, len * 0.36, hgt * 0.34);
+    ctx.fillStyle = "#9aa6ba";
+    ctx.fillRect(x + len * 0.42, y - hgt * 0.17, len * 0.36, hgt * 0.08);
+    // power line and muzzle in the weapon's colour
+    ctx.fillStyle = col;
+    ctx.fillRect(x - len * 0.24, y - hgt * 0.06, len * 0.46, hgt * 0.14);
+    ctx.fillRect(x + len * 0.74, y - hgt * 0.2, len * 0.06, hgt * 0.4);
+    if (hot > 0) {
+      ctx.globalCompositeOperation = "lighter";
+      glowAt(x + len * 0.8, y, len * 0.45 + hot * len * 0.35, col, hot * 0.85 * alpha);
+      ctx.globalCompositeOperation = "source-over";
+    }
+  }
+
   function drawWingGuns(p, alpha = 1) {
     const n = wingGuns();
     if (!n) return;
-    const x0 = p.x - recoilPx(p);
     const col = (currentWeapon() || {}).color || "#ffd56a";
     const hot = clamp(1 - (game.time - (game.wingAt ?? -9)) / 0.12, 0, 1);
-    ctx.save();
-    ctx.globalAlpha = alpha;
     const join = game.gunJoin;
     if (join) {
       join.t = game.time - join.start;
       if (join.t > 1.1) game.gunJoin = null;
     }
-    const slots = wingSlots(n);
-    for (let si = 0; si < slots.length; si += 1) {
-      const g = slots[si];
-      let x = x0 + g.dx;
-      let y = p.y + g.dy;
+    const lay = wingLayout(n);
+    const kit = shipKit(currentShip());
+    const tilt = p.tilt || 0;
+    ctx.save();
+    // the hull's own transform (see drawShip), so the guns bank with the rocket
+    ctx.translate(p.x - recoilPx(p), p.y);
+    ctx.rotate(tilt * 0.45);
+    ctx.scale(1, 1 - Math.min(0.3, Math.abs(tilt) * 0.4));
+    if (kit) ctx.scale(kit.sx, kit.sy);
+    for (let si = 0; si < lay.pts.length; si += 1) {
+      const g = lay.pts[si];
+      let x = g.x, y = g.y;
       if (join && si === join.slot && join.t < 0.7) {
-        // fly in from behind on a curve, then snap into place
+        // the new gun flies in from behind and locks onto its mount
         const k = clamp(join.t / 0.7, 0, 1);
         const e2 = 1 - Math.pow(1 - k, 3);
-        const sx = x - 170, sy = y + (g.dy < 0 ? -90 : 90);
-        const px = sx + (x - sx) * e2, py = sy + (y - sy) * e2 - Math.sin(k * Math.PI) * 30 * Math.sign(g.dy || 1);
+        const sx = x - 120, sy = y + g.side * 60;
+        x = sx + (g.x - sx) * e2;
+        y = sy + (g.y - sy) * e2;
         ctx.globalCompositeOperation = "lighter";
-        for (let tr = 1; tr <= 6; tr += 1) {
-          const kk = Math.max(0, e2 - tr * 0.05);
-          glowAt(sx + (x - sx) * kk, sy + (y - sy) * kk - Math.sin(Math.max(0, k - tr * 0.05) * Math.PI) * 30 * Math.sign(g.dy || 1), 9 - tr, "#ffd56a", 0.6 - tr * 0.08);
+        for (let tr = 1; tr <= 5; tr += 1) {
+          const kk = Math.max(0, e2 - tr * 0.06);
+          glowAt(sx + (g.x - sx) * kk, sy + (g.y - sy) * kk, 7 - tr, "#ffd56a", 0.55 - tr * 0.09);
         }
         ctx.globalCompositeOperation = "source-over";
-        x = px;
-        y = py;
-      } else if (join && si === join.slot && join.t < 1.1) {
-        // docking flash
+      }
+      drawMountedGun(x, y, lay.len, col, hot, alpha);
+      if (join && si === join.slot && join.t >= 0.7 && join.t < 1.1) {
+        // lock-on flash
         const f = 1 - (join.t - 0.7) / 0.4;
         ctx.globalCompositeOperation = "lighter";
-        glowAt(x + 4, y, 14 + (1 - f) * 22, "#ffd56a", f);
+        glowAt(g.x, g.y, 10 + (1 - f) * 16, "#ffd56a", f);
         ctx.strokeStyle = `rgba(255,214,106,${f})`;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(x + 4, y, 8 + (1 - f) * 26, 0, Math.PI * 2);
+        ctx.arc(g.x, g.y, 6 + (1 - f) * 18, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalCompositeOperation = "source-over";
       }
-      // a strut to the hull, the pod, and a glowing muzzle
-      ctx.strokeStyle = "#7d8ba2";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(x - 6, y);
-      ctx.lineTo(x - 14, p.y + g.dy * 0.35);
-      ctx.stroke();
-      const pg = ctx.createLinearGradient(0, y - 4, 0, y + 4);
-      pg.addColorStop(0, "#d9e2f2");
-      pg.addColorStop(0.45, "#55627a");
-      pg.addColorStop(1, "#1c2432");
-      ctx.fillStyle = pg;
-      ctx.strokeStyle = "#0c1018";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x - 10, y - 4.2, 26, 8.4, 4.2);
-      else ctx.rect(x - 10, y - 4.2, 26, 8.4);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#2a3242";
-      ctx.fillRect(x + 14, y - 1.8, 8, 3.6);
-      ctx.fillStyle = col;
-      ctx.fillRect(x + 21, y - 2.2, 3, 4.4);
-      ctx.fillRect(x - 6, y - 1, 10, 2);
-      if (hot > 0) {
-        ctx.globalCompositeOperation = "lighter";
-        glowAt(x + 24, y, 9 + hot * 7, col, hot * 0.9);
-        ctx.globalCompositeOperation = "source-over";
-      }
     }
+    ctx.restore();
     if (n > WING_DRAWN) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
       ctx.font = "900 11px sans-serif-condensed, Roboto Condensed, Arial Narrow, Arial, sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffd56a";
-      ctx.fillText(`x${n}`, x0 - 18, p.y - 34);
+      upright(p.x - 26, p.y - 34, () => ctx.fillText(`x${n}`, 0, 0));
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   // ---------------------------------------------------------------------------
@@ -6080,6 +6269,7 @@
     if (e.mon) monsterDeath(e);
     game.kills += 1;
     checkKillGuns();
+    if (e.kind === "boss") grantBossGun();
     evoOnKill(e);
     beatKill(e);
     if (e.kind !== "boss" && e.r >= 26) impact(6, 0.02);
@@ -7873,6 +8063,14 @@
   const art = { sector: -1, nebula: null, starLayers: [], planet: null, moon: null, vignette: null };
   const glowCache = new Map();
 
+  // CLARITY: baked backgrounds are painted at the screen's real pixel density
+  // (up to 2x of world units), so stars and the painted world stay sharp on
+  // phones instead of being stretched ~2.5x from a world-sized picture.
+  function artRes() {
+    const want = (view.scale || 1) * (view.dpr || 1);
+    return clamp(Math.round(want * 4) / 4, 1, PERF.lite ? 1.25 : 2);
+  }
+
   function makeCanvas(w, h) {
     const c = document.createElement("canvas");
     c.width = Math.ceil(w);
@@ -8372,16 +8570,18 @@
       if (kk === v.kind && Math.abs(Number(ss) - paintS) <= paintS * 0.2) { paintS = Number(ss); break; }
     }
     const src = paintWorld(v.kind, paintS);
-    const c = makeCanvas(D, D);
+    const R = clamp(Math.min(artRes(), (src.width || D) / D), 1, 2); // sharp up to the painting's own detail
+    const P = Math.round(D * R);
+    const c = makeCanvas(P, P);
     const g = c.getContext("2d");
     g.imageSmoothingQuality = "high";
-    g.drawImage(src, 0, 0, D, D);
+    g.drawImage(src, 0, 0, P, P);
     g.globalCompositeOperation = "source-atop";
     g.fillStyle = "rgba(3,6,16,0.1)";
-    g.fillRect(0, 0, D, D);
+    g.fillRect(0, 0, P, P);
     const st = (PLANET_ART[v.kind] || {}).style;
     const ratio = PLANET_ART[v.kind]?.ring ? (PLANET_ART[v.kind].wide ? 0.25 : 0.28) : st === "star" ? 0.3 : st === "blackhole" ? 0.15 : 0.34;
-    return { canvas: c, x: vs.x, y: vs.y, r: ratio };
+    return { canvas: c, size: D, x: vs.x, y: vs.y, r: ratio };
   }
 
   // ---- Living sky ----------------------------------------------------------------
@@ -9338,7 +9538,9 @@
     let vista = null;
     try { vista = vistaFor(index); } catch { vista = null; }
     const vkey = vista ? vista.key : "";
-    if (art.sector === index && art.vkey === vkey && art.nebula && art.w === W && art.h === H) return;
+    const K = artRes();
+    if (art.sector === index && art.vkey === vkey && art.nebula && art.w === W && art.h === H && art.k === K) return;
+    art.k = K;
     art.sector = index;
     art.vkey = vkey;
     art.w = W;
@@ -9347,8 +9549,9 @@
     const rand = seeded(index * 977 + 13 + (vista ? vista.travel * 7919 : 0));
     const richK = vista ? vista.rich : 0;
 
-    const neb = makeCanvas(W, H);
+    const neb = makeCanvas(W * K, H * K);
     const g = neb.getContext("2d");
+    g.scale(K, K);
     g.globalCompositeOperation = "lighter";
     for (let i = 0; i < 52 + Math.round(richK * 36); i += 1) {
       const color = sector.neb[Math.floor(rand() * sector.neb.length)];
@@ -9392,8 +9595,9 @@
       { speed: 0.3, count: 120, min: 0.55, max: 1.4, bright: 0.06 },
       { speed: 0.62, count: 36, min: 0.9, max: 2.0, bright: 0.25 }
     ].map((cfg) => {
-      const c = makeCanvas(W, H);
+      const c = makeCanvas(W * K, H * K);
       const sg = c.getContext("2d");
+      sg.scale(K, K);
       for (let i = 0; i < cfg.count; i += 1) {
         const x = rand() * W;
         const y = rand() * H;
@@ -9443,9 +9647,10 @@
     // back = nebula + far stars   (drift behind the planet) -> 1 layer instead of 2
     // front = near + nearest stars (in front of the planet) -> 1 layer instead of 2
     // Phones paint far fewer full-screen layers per frame; the picture looks the same.
-    art.sky = makeCanvas(W, H);
+    art.sky = makeCanvas(W * K, H * K);
     {
       const kg = art.sky.getContext("2d", { alpha: false });
+      kg.scale(K, K);
       kg.fillStyle = sector.deep;
       kg.fillRect(0, 0, W, H);
       const grd = kg.createRadialGradient(W * 0.62, H * 0.46, 40, W * 0.5, H * 0.5, W * 0.8);
@@ -9458,27 +9663,36 @@
         try { bakeVistaSky(kg, vista, sector, seeded(vista.travel * 131 + index)); } catch (err) { console.warn("vista sky", err); }
       }
     }
-    art.back = makeCanvas(W, H);
+    art.back = makeCanvas(W * K, H * K);
     {
       const bg = art.back.getContext("2d");
       bg.drawImage(art.nebula, 0, 0);
       if (art.starLayers[0]) bg.drawImage(art.starLayers[0].canvas, 0, 0);
     }
     art.backSpeed = art.starLayers[0] ? (0.08 + art.starLayers[0].speed) / 2 : 0.08;
-    art.front = makeCanvas(W, H);
+    art.front = makeCanvas(W * K, H * K);
     {
       const fg = art.front.getContext("2d");
       for (let i = 1; i < art.starLayers.length; i += 1) fg.drawImage(art.starLayers[i].canvas, 0, 0);
     }
     // lite: the sky stays still (sun glare, galaxy band, vignette never slide), and the
     // nebula + every star layer drift as one pre-combined picture
-    art.lite = makeCanvas(W, H);
-    {
+    // the lite layer is combined only when Lite mode needs it (see liteLayer)
+    art.lite = null;
+    art.frontSpeed = art.starLayers.length > 1 ? art.starLayers.slice(1).reduce((t, l) => t + l.speed, 0) / (art.starLayers.length - 1) : 0.4;
+    // the separate star pictures are folded into back/front: free their memory
+    for (const l of art.starLayers) l.canvas = null;
+    art.nebula = { width: 1, height: 1, baked: true };
+  }
+
+  function liteLayer() {
+    if (!art.lite) {
+      art.lite = makeCanvas(art.back.width, art.back.height);
       const lg2 = art.lite.getContext("2d");
       lg2.drawImage(art.back, 0, 0);
       lg2.drawImage(art.front, 0, 0);
     }
-    art.frontSpeed = art.starLayers.length > 1 ? art.starLayers.slice(1).reduce((t, l) => t + l.speed, 0) / (art.starLayers.length - 1) : 0.4;
+    return art.lite;
   }
 
   function buildPlanet(body, rim, r, rand, ringed) {
@@ -9626,18 +9840,19 @@
   function drawWrapped(img, off) {
     off = ((off % W) + W) % W;
     const a = W - off;
-    if (a > 0.5) ctx.drawImage(img, off, 0, a, H, 0, 0, a, H);
-    if (off > 0.5) ctx.drawImage(img, 0, 0, off, H, a, 0, off, H);
+    const k = img.width / W; // baked pictures may be sharper than world units
+    if (a > 0.5) ctx.drawImage(img, off * k, 0, a * k, img.height, 0, 0, a, H);
+    if (off > 0.5) ctx.drawImage(img, 0, 0, off * k, img.height, a, 0, off, H);
   }
 
   function drawSpace() {
-    if (!art.nebula || art.sector !== game.sector || art.w !== W || art.h !== H || (game.sector < CAMPAIGN_SECTOR && art.vkey !== "e" + Math.max(0, Math.floor((Math.max(1, game.wave) - 1) / 3)))) buildSectorArt(game.sector);
+    if (!art.nebula || art.sector !== game.sector || art.w !== W || art.h !== H || art.k !== artRes() || (game.sector < CAMPAIGN_SECTOR && art.vkey !== "e" + Math.max(0, Math.floor((Math.max(1, game.wave) - 1) / 3)))) buildSectorArt(game.sector);
     if (drawPaintedScene()) { drawSpaceStars(); return; }
     const sector = currentSector();
     if (PERF.lite) {
-      ctx.drawImage(art.sky, 0, 0);
-      drawWrapped(art.lite, (game.scroll * art.backSpeed) % W);
-    } else ctx.drawImage(art.sky, 0, 0);
+      ctx.drawImage(art.sky, 0, 0, W, H);
+      drawWrapped(liteLayer(), (game.scroll * art.backSpeed) % W);
+    } else ctx.drawImage(art.sky, 0, 0, W, H);
     const nOff = (game.scroll * art.backSpeed) % W;
     // only the visible part of each copy is drawn (no work spent on off-screen pixels)
     const depth = game.mode === "play" && game.player ? clamp((game.player.y - H / 2) / (H / 2), -1, 1) : 0;
@@ -9658,14 +9873,15 @@
     if (art.hero) {
       // the hero world drifts very slowly; wraps only after a very long run
       const hc = art.hero.canvas;
-      const span = W + hc.width;
-      const hx = ((W * art.hero.x + hc.width / 2 - game.scroll * 0.012) % span + span) % span - hc.width / 2;
+      const hs = art.hero.size || hc.width;
+      const span = W + hs;
+      const hx = ((W * art.hero.x + hs / 2 - game.scroll * 0.012) % span + span) % span - hs / 2;
       const smooth = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = true;
       const hy = H * art.hero.y - skyFx.depth * 16;
-      ctx.drawImage(hc, hx - hc.width / 2, hy - hc.height / 2);
+      ctx.drawImage(hc, hx - hs / 2, hy - hs / 2, hs, hs);
       ctx.imageSmoothingEnabled = smooth;
-      heroPos = { x: hx, y: hy, r: hc.width * (art.hero.r || 0.3) };
+      heroPos = { x: hx, y: hy, r: hs * (art.hero.r || 0.3) };
     } else {
       const span = W + art.planet.width;
       const px = W + art.planet.width / 2 - ((game.scroll * 0.045 + W * 0.35) % span);
@@ -9727,7 +9943,7 @@
     return art.vkey === "e0" || art.vkey === "c1";
   }
   function paintedImage() {
-    const src = W > 1000 || (window.devicePixelRatio || 1) > 1.5 ? "menu4/battle1.webp" : "menu4/battle1-s.webp";
+    const src = W > 1000 || (window.devicePixelRatio || 1) > 1.25 ? "menu4/battle1.webp" : "menu4/battle1-s.webp";
     if (PAINTED.src !== src) {
       PAINTED.src = src;
       PAINTED.ready = false;
@@ -9741,12 +9957,16 @@
     return PAINTED.ready ? PAINTED.img : null;
   }
   function paintedCache(img) {
-    const key = W + "x" + H + ":" + PAINTED.src;
+    const R = Math.min(artRes(), 1600 / (W * 1.1) * 1.25); // sharp, but never far past the painting's own detail
+    const key = W + "x" + H + ":" + PAINTED.src + ":" + R.toFixed(2);
     if (PAINTED.key === key && PAINTED.cache) return PAINTED.cache;
     const cw = Math.ceil(W * 1.1);
     const ch = Math.ceil(H * 1.07);
-    const c = makeCanvas(cw, ch);
+    const c = makeCanvas(cw * R, ch * R);
+    c.lw = cw;
+    c.lh = ch;
     const g = c.getContext("2d");
+    g.scale(R, R);
     const k = Math.max(cw / 1600, ch / 900);
     const dw = 1600 * k;
     const dh = 900 * k;
@@ -9763,6 +9983,9 @@
     v.addColorStop(1, "rgba(4,6,20,0.3)");
     g.fillStyle = v;
     g.fillRect(0, 0, cw, ch);
+    // a touch darker overall, so rockets, enemies and shots stand out from the painting
+    g.fillStyle = "rgba(3,5,16,0.2)";
+    g.fillRect(0, 0, cw, ch);
     PAINTED.cache = c;
     PAINTED.k = k;
     PAINTED.x0 = x0;
@@ -9777,9 +10000,9 @@
     const c = paintedCache(img);
     const depth = game.mode === "play" && game.player ? clamp((game.player.y - H / 2) / (H / 2), -1, 1) : 0;
     skyFx.depth = (skyFx.depth || 0) + (depth - (skyFx.depth || 0)) * 0.06;
-    const ox = -(c.width - W) * (0.5 + 0.5 * Math.sin((game.scroll || 0) * 0.00016 + 1.2));
-    const oy = -(c.height - H) / 2 - skyFx.depth * (c.height - H) * 0.45;
-    ctx.drawImage(c, ox, oy);
+    const ox = -(c.lw - W) * (0.5 + 0.5 * Math.sin((game.scroll || 0) * 0.00016 + 1.2));
+    const oy = -(c.lh - H) / 2 - skyFx.depth * (c.lh - H) * 0.45;
+    ctx.drawImage(c, ox, oy, c.lw, c.lh);
     if (PERF.lite) return true;
     const k = PAINTED.k;
     const X = (u) => ox + PAINTED.x0 + u * k;
@@ -9948,12 +10171,13 @@
     const growAt = () => { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(ps, ps); ctx.translate(-p.x, -p.y); };
     if (ps !== 1) growAt();
     const shipInv = game.mode === "play" && !game.launch ? p.inv : 0;
-    const partAlpha = shipInv > 0 && Math.floor(shipInv * 16) % 2 === 0 ? 0.45 : 1;
+    const partAlpha = shipInv > 0 && Math.floor(shipInv * 12) % 2 === 0 ? 0.78 : 1;
     if (game.parts) drawPartsBack(p, partAlpha);
     drawMythicAura(p);
     drawShip(p.x - recoilPx(p), p.y, 1, skin, shipInv, 0, p.tilt || 0, shipKit(currentShip()));
     if (!skin.sprite) drawRig(p, p.x - recoilPx(p), p.y, p.tilt || 0, shipKit(currentShip()), partAlpha); // painted ships carry their own guns
     if (game.mode === "play" || game.mode === "pause" || game.mode === "perk") drawWingGuns(p, partAlpha);
+    drawHoloScan(p);
     if (game.mode === "play") drawNextGunHint(p);
     if (p.kick > 0.05 && p.fxColor && game.mode === "play") {
       // the rocket's nose is lit by its own gunfire
@@ -10342,6 +10566,68 @@
     }
     shipForm.k += (shipForm.target - shipForm.k) * Math.min(1, dt * 7);
   }
+  // Cyber Infiltration cosmetics the server confirmed (engine effects, cockpit scan).
+  function cyberFxOwned(id) {
+    return Boolean(save.cyber && Array.isArray(save.cyber.fx) && save.cyber.fx.includes(id));
+  }
+  // Holo Scan: every few seconds a hologram scan line sweeps over the cockpit
+  function drawHoloScan(p) {
+    if (!save.cyberScan || !cyberFxOwned("holoscan") || PERF.lite) return;
+    const cyc = (game.time % 3.2) / 0.9;
+    if (cyc > 1) return;
+    const y = p.y - 34 + cyc * 68;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createLinearGradient(p.x - 46, 0, p.x + 46, 0);
+    g.addColorStop(0, "rgba(47,243,255,0)");
+    g.addColorStop(0.5, `rgba(47,243,255,${0.55 * (1 - Math.abs(cyc - 0.5))})`);
+    g.addColorStop(1, "rgba(47,243,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(p.x - 46, y - 1.2, 92, 2.4);
+    ctx.globalAlpha = 0.18 * (1 - cyc);
+    ctx.fillRect(p.x - 46, y - 10, 92, 9);
+    ctx.restore();
+  }
+
+  // CONTRAST: each painted rocket is baked once with a dark outline and a thin
+  // light rim, so it reads clearly over bright worlds (one drawImage per frame).
+  const haloSprites = new WeakMap();
+  function haloSprite(img, tint = "") {
+    let byTint = haloSprites.get(img);
+    if (!byTint) haloSprites.set(img, (byTint = new Map()));
+    let h = byTint.get(tint);
+    if (h) return h;
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    const pad = Math.round(Math.max(nw, nh) * 0.09);
+    const c = makeCanvas(nw + pad * 2, nh + pad * 2);
+    const g = c.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.shadowOffsetX = 0;
+    g.shadowOffsetY = 0;
+    g.shadowColor = "rgba(0,0,0,1)";
+    g.shadowBlur = pad * 0.8;
+    for (let i = 0; i < 3; i += 1) g.drawImage(img, pad, pad);
+    g.shadowColor = "rgba(150,225,255,0.95)";
+    g.shadowBlur = Math.max(2, pad * 0.22);
+    g.drawImage(img, pad, pad);
+    g.shadowColor = "transparent";
+    g.shadowBlur = 0;
+    // the rocket itself a little punchier than the painted world behind it
+    try { g.filter = "contrast(1.12) saturate(1.18) brightness(1.06)"; } catch { /* older engines: plain */ }
+    g.drawImage(img, pad, pad);
+    g.filter = "none";
+    if (tint) {
+      // the outline and rim pick up the new colours too
+      const t2 = makeCanvas(c.width, c.height);
+      const g2 = t2.getContext("2d");
+      try { g2.filter = tint; } catch { /* plain */ }
+      g2.drawImage(c, 0, 0);
+      h = { canvas: t2, pad };
+    } else h = { canvas: c, pad };
+    byTint.set(tint, h);
+    return h;
+  }
+
   function drawShipSprite(skin, pal, t) {
     if (skin.evoShip && drawEvoInGame(skin, pal, t)) return;
     const im = shipSpriteImg(skin);
@@ -10350,6 +10636,8 @@
     if (two && !makeThumb.busy) stepShipForm(skin, pal);
     const k = two && !makeThumb.busy ? shipForm.k : 0; // store thumbnails always show the base form
     const pop = two ? 1 + 0.22 * Math.sin(Math.min(1, (game.time - shipForm.at) / 0.4) * Math.PI) * (game.time - shipForm.at < 0.4 ? 1 : 0) : 1;
+    // a soft shadow pool under the rocket lifts it off busy backgrounds
+    if (!makeThumb.busy) glowAt(0, 0, 64, "#01030a", 0.5);
     ctx.globalCompositeOperation = "lighter";
     glowAt(0, 0, 50 + k * 14, pal.trail, 0.16 + Math.sin(t * 2.4) * 0.05 + k * 0.12);
     if (two && game.time - shipForm.at < 0.45) glowAt(0, 0, 70, "#ffffff", 0.5 * (1 - (game.time - shipForm.at) / 0.45));
@@ -10362,7 +10650,17 @@
       const fit = Math.min(92 / img.naturalWidth, 96 / img.naturalHeight) * grow * pop;
       const w = img.naturalWidth * fit, h = img.naturalHeight * fit;
       ctx.globalAlpha = base * a;
-      ctx.drawImage(img, -w / 2 + 4, -h / 2, w, h);
+      if (makeThumb.busy) {
+        if (skin.tint) { try { ctx.filter = skin.tint; } catch { /* plain */ } }
+        ctx.drawImage(img, -w / 2 + 4, -h / 2, w, h);
+        ctx.filter = "none";
+        return;
+      }
+      let hs = null;
+      try { hs = haloSprite(img, skin.tint || ""); } catch { hs = null; }
+      if (!hs) { ctx.drawImage(img, -w / 2 + 4, -h / 2, w, h); return; }
+      const p = hs.pad * fit;
+      ctx.drawImage(hs.canvas, -w / 2 + 4 - p, -h / 2 - p, w + p * 2, h + p * 2);
     };
     paint(im, 1 - k, 1);
     if (two) paint(im2, k, 1.08);
@@ -10404,8 +10702,9 @@
     ctx.rotate(angle + tilt * 0.45);
     ctx.scale(scale, scale * (1 - Math.min(0.3, Math.abs(tilt) * 0.4)));
     if (kit) ctx.scale(kit.sx, kit.sy); // the ship's own proportions (long and slim, or wide and heavy)
-    const blink = inv > 0 && Math.floor(inv * 16) % 2 === 0;
-    ctx.globalAlpha *= blink ? 0.45 : 1;
+    // after a hit the rocket flickers only lightly: it never turns see-through
+    const blink = inv > 0 && Math.floor(inv * 12) % 2 === 0;
+    ctx.globalAlpha *= blink ? 0.78 : 1;
     const baseA = ctx.globalAlpha;
     if (fx === "holo") {
       // Hologram flicker, with the odd sideways glitch
@@ -11411,6 +11710,12 @@
       case "snow":
         if (Math.random() < 0.5) glyphParticle(bx, by + spread() * 1.6, "❄", Math.random() < 0.6 ? "#ffffff" : "#bff0ff", 8 + Math.random() * 6, { ...out(30 + Math.random() * 40), drag: 1, life: 1.1, grav: 20, spin: (Math.random() - 0.5) * 4, rot: 0 });
         return true;
+      case "glitch": {
+        // Glitch Fire (Cyber Infiltration): torn RGB shards that jitter as they fall away
+        const cols = ["#2ff3ff", "#ff2e8a", "#ffffff", "#9f7bff"];
+        if (Math.random() < 0.7) addParticle({ x: bx, y: by + spread() * 1.6, ...out(60 + Math.random() * 70), life: 0.18 + Math.random() * 0.2, color: cols[Math.floor(Math.random() * cols.length)], size: 2.5 + Math.random() * 4, type: "debris", rot: 0, spin: 0, alpha: 2.2, glow: 8 });
+        return true;
+      }
       case "binary":
         if (Math.random() < 0.6) glyphParticle(bx, by + spread() * 1.4, Math.random() < 0.5 ? "0" : "1", Math.random() < 0.7 ? pal.accent : "#ffffff", 9 + Math.random() * 3, { ...out(50 + Math.random() * 50), life: 0.6, mono: true });
         return true;
@@ -11799,7 +12104,8 @@
 
   // Engine trail particles in each skin's own style.
   function emitSkinTrail(x, y, skin, angle = 0) {
-    const fx = skin.trailFx;
+    const cyFx = save.cyberFx && skin === masterySkin(currentSkin()) && cyberFxOwned(save.cyberFx) ? save.cyberFx : "";
+    const fx = cyFx === "datastream" ? "binary" : cyFx === "glitchfire" ? "glitch" : skin.trailFx;
     const back = angle + Math.PI;
     const bx = x + Math.cos(back) * 28;
     const by = y + Math.sin(back) * 10;
@@ -23407,7 +23713,7 @@
   function updateOnlinePlay(dt) {
     if (online.state?.status === "playing" && ui.gunPicker && !ui.gunPicker.hidden) closeGunPicker();
     const input = readMoveInput(true);
-    const firing = keys.has(" ") || game.fireHeld || Boolean(save.autoFire);
+    const firing = keys.has(" ") || game.fireHeld || autoFireOn();
     online.client?.sendInput({ dx: input.dx, dy: input.dy, fire: firing, od: performance.now() < (online.odAskUntil || 0) });
     const snap = online.state;
     if (!snap) return;
@@ -27835,6 +28141,57 @@
   }
 
   // Buying and upgrading ask the server (rewards still on their way go along).
+  // ---------------------------------------------------------------------------
+  // Bridge for Cyber Infiltration (cyber.js). The mode lives in its own files;
+  // it reaches the game only through these few calls.
+  // ---------------------------------------------------------------------------
+  function cyberOnline() {
+    const c = online.client;
+    return Boolean(c && c.connected && c.kind === "server" && typeof c.request === "function" && save.account && Array.isArray(c.features) && c.features.includes("cyber"));
+  }
+  window.RGCyberHost = {
+    connect() {
+      try { initNet(); } catch { /* offline */ }
+    },
+    online: cyberOnline,
+    accountId: () => (save.account && save.account.id) || "",
+    request(t, d) {
+      if (!cyberOnline()) return Promise.resolve({ ok: false, offline: true, error: "You're offline." });
+      return online.client.request(t, d || {}).then((r) => {
+        if (r && typeof r === "object") {
+          if (r.wal) afterWallet(r);
+          if (r.cyber) {
+            save.cyber = { ...r.cyber, acc: (save.account && save.account.id) || "" };
+            saveGame();
+          }
+          return r;
+        }
+        return { ok: false, error: "No reply from the server." };
+      }, () => ({ ok: false, offline: true, error: "The connection dropped." }));
+    },
+    get save() {
+      return save;
+    },
+    saveGame: () => saveGame(),
+    sound: (name) => playSound(name),
+    sfxOn: () => Boolean(save.sound),
+    buzz: (ms) => buzz(ms),
+    toast: (o) => showToast(o),
+    skin: (id) => SKINS.find((k) => k.id === id) || null,
+    ownsSkin: (id) => ownsSkin(id),
+    equipSkin(id) {
+      if (!ownsSkin(id)) return false;
+      save.equippedSkin = id;
+      saveGame();
+      try { refreshWalletViews(); } catch { /* menu repaints later */ }
+      return true;
+    },
+    fxOwned: (id) => cyberFxOwned(id),
+    music(on) {
+      try { if (typeof setMenuMusicDuck === "function") setMenuMusicDuck(on); } catch { /* fine */ }
+    }
+  };
+
   function walletRequest(t, d) {
     if (!walletOnline()) {
       const c = online.client;
@@ -28093,7 +28450,7 @@
     P.evolveCd = Math.max(0, P.evolveCd - dt);
     addEnergy(dt * (P.realm === 1 ? 6 : 4));
     // Record the ship's path for the ghost and for gestures.
-    const firing = keys.has(" ") || game.fireHeld || Boolean(save.autoFire);
+    const firing = keys.has(" ") || game.fireHeld || autoFireOn();
     P.samples.push({ t: game.time, x: p.x, y: p.y, tilt: p.tilt || 0, fire: firing, realm: P.realm });
     while (P.samples.length && game.time - P.samples[0].t > PX_GHOST_DELAY + 0.8) P.samples.shift();
     updateGhost(P.ghost, PX_GHOST_DELAY, dt, 1);
@@ -32669,6 +33026,7 @@
     if (cls === "pass") return hasPass() || restrictedOk("skin", id);
     // Royale prizes come only from the Royale; Star Pass doesn't unlock them.
     if (skin.royale) return save.ownedSkins.includes(id) || restrictedOk("skin", id);
+    if (skin.cyber || cls === "cyber") return save.ownedSkins.includes(id) || restrictedOk("skin", id);
     return hasPass() || (!skin.pass && save.ownedSkins.includes(id));
   }
 
@@ -34718,6 +35076,7 @@
     else if (st.locked && st.royale && item.cosmic) sub = '<span class="ic-state royale cosmic-tag">Cosmic · Royale only</span>';
     else if (st.locked && st.royale && item.mythic) sub = '<span class="ic-state royale mythic-tag">Mythic · Royale only</span>';
     else if (st.locked && st.royale) sub = '<span class="ic-state royale">Royale prize</span>';
+    else if (st.locked && item.cyber) sub = '<span class="ic-state royale cyber-tag">Cyber Infiltration</span>';
     else if (st.locked && st.pass) sub = '<span class="ic-state passed">Star Pass</span>';
     else if (st.locked) sub = `<span class="ic-state lock">Win: ${escapeHtml(unlockChallenge(item)?.name || "Challenge")}</span>`;
     else sub = `<span class="ic-price ${st.affordable ? "" : "short"}">${coinHtml(st.price)}</span>`;
@@ -37892,6 +38251,112 @@
   const touchVector = { active: false, x: 0, y: 0 };
   const stick = { active: false, pointerId: null, cx: 0, cy: 0, max: 48 };
   const drag = { active: false, pointerId: null, x: 0, y: 0 };
+  // Finger flight (Settings > Controls): drag anywhere and the rocket moves with
+  // your finger, by the same distance times the sensitivity (it never jumps under
+  // the thumb, so the thumb never hides it). Double-tap = Dash, two fingers = Surge.
+  const finger = { active: false, id: null, fx: 0, fy: 0, ax: 0, ay: 0, tx: 0, ty: 0, at: 0, cx: 0, cy: 0, travel: 0, lastTap: -1, ltx: 0, lty: 0, extra: new Set() };
+
+  function fingerMode() {
+    return save.controls !== "stick" && !online.enabled;
+  }
+
+  function autoFireOn() {
+    return Boolean(save.autoFire) || (TOUCH && fingerMode());
+  }
+
+  function touchSens() {
+    return clamp(Number(save.sens) || 1.3, 0.5, 2.5);
+  }
+
+  function fingerDown(event) {
+    if (game.mode !== "play") return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+    const now = performance.now();
+    if (finger.active && event.pointerId !== finger.id) {
+      // a second finger: Chrono Surge
+      finger.extra.add(event.pointerId);
+      capturePointer(ui.stickZone, event.pointerId);
+      if (finger.extra.size === 1) activateSurge();
+      return;
+    }
+    const w = clientToWorld(event.clientX, event.clientY);
+    finger.active = true;
+    finger.id = event.pointerId;
+    finger.fx = w.x;
+    finger.fy = w.y;
+    finger.ax = game.player.x;
+    finger.ay = game.player.y;
+    finger.tx = finger.ax;
+    finger.ty = finger.ay;
+    finger.at = now;
+    finger.cx = event.clientX;
+    finger.cy = event.clientY;
+    finger.travel = 0;
+    game.lastInputAt = game.time;
+    capturePointer(ui.stickZone, event.pointerId);
+    beatTap();
+    if (now - finger.lastTap < 300 && Math.hypot(event.clientX - finger.ltx, event.clientY - finger.lty) < 70) {
+      finger.lastTap = -1;
+      dashShield();
+    }
+  }
+
+  function fingerMove(event) {
+    if (!finger.active || event.pointerId !== finger.id) return;
+    event.preventDefault();
+    // use the newest of the batched touch samples: no lag behind the finger
+    const list = typeof event.getCoalescedEvents === "function" ? event.getCoalescedEvents() : null;
+    const last = list && list.length ? list[list.length - 1] : event;
+    const w = clientToWorld(last.clientX, last.clientY);
+    const k = touchSens();
+    const tx = finger.ax + (w.x - finger.fx) * k;
+    const ty = finger.ay + (w.y - finger.fy) * k;
+    const edge = playerEdge();
+    const cx = clamp(tx, edge.x, W - edge.x);
+    const cy = clamp(ty, edge.y, H - edge.y);
+    // pushing past an edge moves the anchor, so pulling back answers at once
+    if (cx !== tx) finger.fx += (tx - cx) / k;
+    if (cy !== ty) finger.fy += (ty - cy) / k;
+    finger.tx = cx;
+    finger.ty = cy;
+    finger.travel = Math.max(finger.travel, Math.hypot(last.clientX - finger.cx, last.clientY - finger.cy));
+    game.lastInputAt = game.time;
+  }
+
+  function fingerUp(event) {
+    if (event && finger.extra.has(event.pointerId)) {
+      finger.extra.delete(event.pointerId);
+      return;
+    }
+    if (event && event.pointerId !== finger.id) return;
+    if (event && finger.active && performance.now() - finger.at < 230 && finger.travel < 14) {
+      finger.lastTap = performance.now();
+      finger.ltx = event.clientX;
+      finger.lty = event.clientY;
+    }
+    finger.active = false;
+    finger.id = null;
+    if (!event) finger.extra.clear();
+  }
+
+  // the rocket was moved by the game itself (a dash): the finger keeps steering from there
+  function fingerShift(dx, dy) {
+    if (!finger.active) return;
+    finger.ax += dx;
+    finger.ay += dy;
+    const edge = playerEdge();
+    finger.tx = clamp(finger.tx + dx, edge.x, W - edge.x);
+    finger.ty = clamp(finger.ty + dy, edge.y, H - edge.y);
+  }
+
+  function fingerHint() {
+    if (!TOUCH || !fingerMode() || (save.fingerHints || 0) >= 3) return;
+    save.fingerHints = (save.fingerHints || 0) + 1;
+    setTimeout(() => {
+      if (game.mode === "play" && fingerMode()) flashEvent("Drag anywhere to fly · Double-tap: Dash · Two fingers: Surge");
+    }, 3600);
+  }
   const firePointers = new Set();
 
   function capturePointer(el, id) {
@@ -37950,6 +38415,7 @@
 
   // Floating joystick: it appears under the thumb and slides along if the thumb runs past the rim.
   function stickDown(event) {
+    if (fingerMode()) { fingerDown(event); return; }
     if (stick.active || game.mode !== "play") return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     event.preventDefault();
@@ -37967,6 +38433,7 @@
   }
 
   function stickMove(event) {
+    if (fingerMode()) { fingerMove(event); return; }
     if (!stick.active && game.mode === "play" && (event.pointerType !== "mouse" ? event.pressure > 0 || event.buttons > 0 : event.buttons & 1)) {
       stickDown(event);
       return;
@@ -38006,6 +38473,7 @@
   }
 
   function stickUp(event) {
+    if (!event || finger.active || finger.extra.size) fingerUp(event);
     if (event && event.pointerId !== stick.pointerId) return;
     stick.active = false;
     stick.pointerId = null;
@@ -38101,6 +38569,14 @@
     body.classList.toggle("auto-fire", Boolean(save.autoFire));
     body.classList.toggle("no-touch-ui", save.touchUi === false);
     body.classList.toggle("lefty", Boolean(save.lefty));
+    body.classList.toggle("finger-ctl", TOUCH && save.controls !== "stick");
+    if (ui.controlsSelect) ui.controlsSelect.value = save.controls === "stick" ? "stick" : "finger";
+    if (ui.sensRange) { ui.sensRange.value = String(Math.round(touchSens() * 100)); ui.sensOut.textContent = `${Math.round(touchSens() * 100)}%`; }
+    if (ui.rocketSizeRange) {
+      const rs = clamp(Number(save.rocketSize) || (TOUCH ? 1.4 : 1.2), 1, 1.8);
+      ui.rocketSizeRange.value = String(Math.round(rs * 100));
+      ui.rocketSizeOut.textContent = `${Math.round(rs * 100)}%`;
+    }
     if (ui.autoTouch) {
       ui.autoTouch.setAttribute("aria-pressed", save.autoFire ? "true" : "false");
       ui.autoTouch.innerHTML = `<small>Auto</small><b>${save.autoFire ? "On" : "Off"}</b>`;
@@ -38155,6 +38631,7 @@
     game.player.inv = Math.max(game.player.inv, 1.1);
     const dashFrom = game.player.x;
     game.player.x = clamp(game.player.x + 64, 28, W - 28);
+    fingerShift(game.player.x - dashFrom, 0);
     skinDashFx(dashFrom, game.player.x, game.player.y);
     game.lastInputAt = game.time;
     game.dashCooldown = 2.3 * (1 - upgradeLevel("dashCooler") * 0.07) * (passRun() ? 0.65 : 1) * (1 - partLv("engines") * 0.12) * (buildOn("interceptor") ? 0.6 : 1);
@@ -38894,6 +39371,23 @@
       music.bar = 0;
       saveGame();
     });
+    ui.controlsSelect?.addEventListener("change", () => {
+      save.controls = ui.controlsSelect.value === "stick" ? "stick" : "finger";
+      releaseAllInput();
+      saveGame();
+      applyControlPrefs();
+      layoutView();
+    });
+    ui.sensRange?.addEventListener("input", () => {
+      save.sens = clamp(Number(ui.sensRange.value) / 100, 0.5, 2.5);
+      ui.sensOut.textContent = `${Math.round(save.sens * 100)}%`;
+    });
+    ui.sensRange?.addEventListener("change", () => saveGame());
+    ui.rocketSizeRange?.addEventListener("input", () => {
+      save.rocketSize = clamp(Number(ui.rocketSizeRange.value) / 100, 1, 1.8);
+      ui.rocketSizeOut.textContent = `${Math.round(save.rocketSize * 100)}%`;
+    });
+    ui.rocketSizeRange?.addEventListener("change", () => saveGame());
     ui.qualitySelect.addEventListener("change", () => {
       save.quality = ui.qualitySelect.value;
       saveGame();

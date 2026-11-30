@@ -35,6 +35,8 @@
       // EVO Ship Store (diamonds only, never the Star Pass)
       "evo_voidemperor", "evo_starvortex", "evo_crimsonphantom", "evo_solardrake", "evo_nebulaking", "evo_quantumreaper", "evo_celestialdestroyer",
       "evo_garuda", "evo_sudarshan", "evo_vajra", "evo_trishul", "evo_pushpak", "evo_agneyastra", "evo_airavat", "evo_varuna"],
+    // Cyber Infiltration rewards: only from a server-verified mission (never the Star Pass)
+    cyber: ["cipherwraith", "quantumphantom", "nightmarevector", "omegabreaker"],
     pass: ["seraph", "blacksun", "leviathan", "phantom", "ronin", "thunder", "wyrm", "inferno", "sakura", "reaper", "diamond", "galaxy", "overlord", "chroma", "hologram", "magma", "keeper", "zodiac", "cometchaser", "candy", "empress", "kraken", "sunbird", "samurai", "monarch"],
     owner: ["architect"]
   };
@@ -42,7 +44,7 @@
     "scout", "ironshell", "striker", "rapidwasp", "pathfinder", "dart", "bulwark", "hammerhead", "buzzsaw", "ranger", "kestrel", "rhino", "lancer", "bastion", "vanguard", "cometblade", "fortress", "ravager", "moth", "sentinel", "phantomjet", "behemoth", "raptor", "citadel", "paladin", "hyperion", "colossus", "executioner", "gatlingstorm", "warden", "lightspeed", "mammoth", "falchion", "aegis", "centurion", "quicksilver", "ironwall", "annihilator", "hailstorm", "guardian", "afterburner", "titanbreaker", "shadowlance", "bulwarkprime", "commander", "warpracer", "juggernaut", "doombringer", "bulletstorm", "sovereign"] };
   // Online, every gun is open to every pilot so duels stay fair (Quick Match
   // rule). Solo, guns follow the shop.
-  const CLASSES = ["free", "earnable", "purchasable", "pass", "owner", "royale"];
+  const CLASSES = ["free", "earnable", "purchasable", "pass", "owner", "royale", "cyber"];
 
   function buildTable(spec) {
     const out = Object.create(null);
@@ -75,7 +77,7 @@
     const cls = itemClass(kind, id, overrides);
     if (cls === "free") return true;
     if (who.owner) return true;
-    if (cls === "royale") {
+    if (cls === "royale" || cls === "cyber") {
       const owned = who.owned && Array.isArray(who.owned[kind]) ? who.owned[kind] : null;
       return Boolean(owned && owned.includes(cleanItemId(id))) || (Array.isArray(who.grants) && who.grants.includes(`${kind}:${cleanItemId(id)}`));
     }

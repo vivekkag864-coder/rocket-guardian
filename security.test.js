@@ -66,6 +66,7 @@ async function unit() {
       const cls = Sec.itemClass("skin", id);
       if (/owner: true/.test(l)) assert.strictEqual(cls, "owner", id);
       else if (/royale: true/.test(l)) assert.strictEqual(cls, "royale", id);
+      else if (/cyber: \d/.test(l)) assert.strictEqual(cls, "cyber", id);
       else if (/pass: true/.test(l)) assert.strictEqual(cls, "pass", id);
       else if (/price: 0\b/.test(l)) assert.strictEqual(cls, "free", id);
       else if (/unlock: "/.test(l)) assert.strictEqual(cls, "earnable", id);
