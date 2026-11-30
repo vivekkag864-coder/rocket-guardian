@@ -1919,6 +1919,7 @@
     renderPartBar();
     requestRunTicket();
     fingerHint();
+    xHook("runStart", Boolean(def) || multiplayer);
   }
 
   // Leaderboard ticket: the server notes when this run started, so the score
@@ -2286,6 +2287,23 @@
     perfMon.slow = 0;
   }
 
+  // Extras (extras.js): Captain Nova in flight, the rewind, the real-world
+  // calendar and the Boss Forge. Each call is guarded, so a fault there can
+  // never stop the game.
+  function xHook(name, a, b) {
+    const X = window.RGX;
+    if (!X || typeof X[name] !== "function") return undefined;
+    try {
+      return X[name](a, b);
+    } catch (err) {
+      if (!xHook.warned) {
+        xHook.warned = true;
+        setTimeout(() => { throw err; }, 0);
+      }
+      return undefined;
+    }
+  }
+
   function update(dt) {
     game.time += dt;
     // World time slows during Chrono Surge and during dramatic hit-stops; the pilot keeps real time.
@@ -2320,6 +2338,14 @@
       drawOnlineHud();
       audioState.hitCooldown = Math.max(0, audioState.hitCooldown - dt);
       game.shake = Math.max(0, game.shake - dt * 18);
+      return;
+    }
+    // the rewind holds the world still while time runs backwards
+    if (xHook("frozen")) {
+      xHook("update", dt);
+      updateParticles(dt);
+      updateFloaters(dt);
+      updateHud();
       return;
     }
     ghostTick(dt);
@@ -2364,6 +2390,7 @@
     updatePartDrops(wdt);
     updateParticles(wdt);
     updateFloaters(dt);
+    xHook("update", dt);
     updateHud();
     game.bossIntro = Math.max(0, game.bossIntro - dt);
     game.sectorCard = Math.max(0, game.sectorCard - dt);
@@ -5434,7 +5461,7 @@
     // Challenges keep their classic boss; normal runs grow a size class each time.
     const camp = chapterDef();
     if (camp) hpScale *= camp.bossHp;
-    const tierIndex = camp ? camp.bossTier : game.challenge ? -1 : Math.min(BOSS_TIERS.length - 1, game.bossCount - 1);
+    const tierIndex = forcedGenome && forcedGenome.tier !== undefined ? forcedGenome.tier : camp ? camp.bossTier : game.challenge ? -1 : Math.min(BOSS_TIERS.length - 1, game.bossCount - 1);
     const tier = tierIndex >= 0 ? BOSS_TIERS[tierIndex] : null;
     const r = tier ? tier.r : 64;
     const hp = (160 + game.wave * 26) * hpScale * (tier ? Math.pow(r / 64, 1.5) * BOSS_HP_MUL : 1) * (type === "meme" ? 1 : (1 + 0.5 * swarmPressure()) * rivalScale().hull);
@@ -5477,6 +5504,7 @@
 
   function spawnEnemies(dt) {
     if (game.boss || game.challenge?.done) return;
+    if (xHook("spawn", dt)) return;
     // Paradox: the galaxy holds its breath while you choose at a crossroads.
     if (game.px && game.px.cross) return;
     if (challengeMod("bossRush")) {
@@ -6187,6 +6215,7 @@
   }
 
   function fireEnemy(e) {
+    if (e.noFire) return;
     if (e.kind === "elite") {
       fireElite(e);
       return;
@@ -6266,6 +6295,7 @@
     if (e.dead || e.scored) return;
     e.dead = true;
     e.scored = true;
+    xHook("kill", e);
     if (e.mon) monsterDeath(e);
     game.kills += 1;
     checkKillGuns();
@@ -6517,6 +6547,7 @@
     game.cargoHealth = Math.max(0, game.cargoHealth - amount);
     resetCombo();
     game.shield -= amount;
+    xHook("hit", amount);
     partsOnHit();
     {
       const foe = game.boss && !game.boss.dead && game.boss.roared && game.boss.bossType !== "meme" ? game.boss : game.enemies.find((x) => x.kind === "elite" && !x.dead && x.x < W);
@@ -6969,6 +7000,7 @@
 
   function endRun() {
     if (game.mode !== "play") return;
+    xHook("runEnd");
     game.mode = "gameOver";
     adRunEnded();
     game.surgeTime = 0;
@@ -9788,6 +9820,7 @@
     }
     game.dance = danceAmount();
     drawSpace();
+    if (game.mode === "play" || game.mode === "dying") xHook("drawBack", ctx);
     drawThemeDecor();
     drawBeatArena();
     drawHazards();
@@ -9797,6 +9830,7 @@
     drawPartDrops();
     drawBossRift();
     drawEnemies();
+    if (game.mode === "play" || game.mode === "dying") xHook("drawMarks", ctx);
     drawExtraWorld();
     drawDronePet();
     drawBossAttacks();
@@ -9823,6 +9857,7 @@
     drawFloaters();
     drawTalkBubble();
     drawAnnounce();
+    if (game.mode === "play" || game.mode === "dying") xHook("drawFront", ctx);
     ctx.restore();
     screenTransform();
     if (game.mode === "menu" && (opening.active || !document.getElementById("lobby"))) drawMenuFlybys();
@@ -14302,7 +14337,9 @@
       }
     }
     ctx.restore();
-    if (e.kind === "boss" || e.kind === "elite") drawOwnHealthBar(e, color);
+    if (e.preview) {
+      // Boss Forge preview: the body only
+    } else if (e.kind === "boss" || e.kind === "elite") drawOwnHealthBar(e, color);
     else if (e.hp < e.maxHp && e.kind !== "asteroid") {
       const w = r * 2;
       upright(e.x, e.y, () => {
@@ -19246,9 +19283,11 @@
     };
   }
 
+  let forcedGenome = null; // a Boss Forge design, for the next boss only
   function applyGenome(e, kind, type) {
     if (game.challenge || online.enabled) return;
-    const g = rollGenome(kind, type);
+    const g = forcedGenome && kind === "boss" ? forcedGenome : rollGenome(kind, type);
+    forcedGenome = null;
     e.genome = g;
     e.skin = shiftSkin(ALIEN_SKIN[type] || ALIEN_SKIN.carrier, g.hue);
     let hp = g.hp;
@@ -28192,6 +28231,79 @@
     }
   };
 
+  // Extras (extras.js) reach the game only through this bridge.
+  window.RGXHost = {
+    get game() { return game; },
+    get save() { return save; },
+    get W() { return W; },
+    get H() { return H; },
+    get lite() { return Boolean(PERF.lite); },
+    get touch() { return Boolean(TOUCH); },
+    online: () => cyberOnline() && online.client.features.includes("forge"),
+    signedIn: () => Boolean(save.account && save.account.id),
+    request(t, d) {
+      if (!cyberOnline()) return Promise.resolve({ ok: false, offline: true, error: "Connect to the internet and sign in first." });
+      return online.client.request(t, d || {}).then((r) => {
+        if (r && typeof r === "object") {
+          if (r.wal) afterWallet(r);
+          return r;
+        }
+        return { ok: false, error: "No reply from the server." };
+      }, () => ({ ok: false, offline: true, error: "The connection dropped." }));
+    },
+    connect() {
+      try { initNet(); } catch { /* offline */ }
+    },
+    saveGame: () => saveGame(),
+    pilotName: () => pilotName() || "pilot",
+    maxHealth: () => maxRocketHealth(),
+    floater: (x, y, text, color, life, size) => floater(x, y, text, color, life, size),
+    flashEvent: (text) => flashEvent(text),
+    toast: (o) => showToast(o),
+    sound: (name) => playSound(name),
+    sfxOn: () => Boolean(save.sound),
+    beep: (f, v, d, type, delay) => { try { if (save.sound) beep(f, v, d, type, delay); } catch { /* audio not ready */ } },
+    sweep: (a, b, v, d, type, delay) => { try { if (save.sound) sweep(a, b, v, d, type, delay); } catch { /* audio not ready */ } },
+    buzz: (p) => buzz(p),
+    burst: (x, y, c, n) => burst(x, y, c, n),
+    ring: (x, y, c, max, life, width) => ring(x, y, c, max, life, width),
+    impact: (s, z) => impact(s, z),
+    award: (amount, id) => awardScore(Math.round(amount), "enemy:treasure", id),
+    makeEnemy: (x, y, r, hp, kind) => enemy(x, y, r, hp, kind),
+    bossLabel(e) {
+      if (!e) return "the boss";
+      const n = e.genome && e.genome.name ? `${e.genome.name} the ` : "";
+      return `${n}${bossTitle(e.bossType)}`;
+    },
+    // A Boss Forge boss: the chosen body, size and mutations, the chosen colour and name.
+    spawnForgeBoss(d, traits, hue) {
+      game.enemies = game.enemies.filter((en) => en.kind === "asteroid");
+      game.enemyShots = [];
+      forcedGenome = { T: 6, traits: traits.slice(0, 3), hue, name: d.name, hp: 1, fire: 1.1, shot: 1.1, tier: d.tier };
+      game.bossCount = Math.max(1, game.bossCount || 0);
+      spawnBoss(d.body, d.hpScale || 1.4);
+      forcedGenome = null;
+      if (game.boss) game.boss.forge = true;
+      return game.boss;
+    },
+    endRun: () => endRun(),
+    skinGlow: (body, hue) => (shiftSkin(ALIEN_SKIN[body] || ALIEN_SKIN.carrier, hue) || {}).light || "#a866ff",
+    // Draws a boss body on another canvas (the Boss Forge preview).
+    drawBossPreview(c, body, hue, cx, cy, scale, t) {
+      const prev = ctx;
+      ctx = c;
+      try {
+        const fake = { x: cx, y: cy, r: 64 * scale, kind: "boss", bossType: body, t, hp: 1, maxHp: 1, roared: true, preview: true, heading: Math.PI, skin: shiftSkin(ALIEN_SKIN[body] || ALIEN_SKIN.carrier, hue), genome: { traits: [] } };
+        drawEnemyShip(fake);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        ctx = prev;
+      }
+    }
+  };
+
   function walletRequest(t, d) {
     if (!walletOnline()) {
       const c = online.client;
@@ -29713,6 +29825,7 @@
   }
 
   function startDying() {
+    xHook("dying");
     const cost = keyCost();
     const have = save.keys || 0;
     const canBuy = have < cost && (save.coins || 0) >= (cost - have) * KEY_PRICE;

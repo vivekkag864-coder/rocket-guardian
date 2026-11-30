@@ -56,7 +56,7 @@ const TYPES = {
 };
 // Only the game's own files are served; the server's code, tests, tools,
 // docs and data never are.
-const PUBLIC_FILES = new Set(["/delete-account.html", "/privacy.html", "/terms.html", "/cloud-core.js", "/index.html", "/styles.css", "/manifest.webmanifest", "/sw.js", "/online-config.js", "/game.js", "/scoreboard-core.js", "/mission-core.js", "/progression-core.js", "/armory-core.js", "/arena-core.js", "/paradox-core.js", "/cyber-core.js", "/cyber.js", "/security-core.js", "/economy-core.js", "/beat-core.js", "/boot.js", "/i18n.js", "/i18n-data.js", "/multiplayer-client.js", "/meme-sounds.js", "/lang-pick.js", "/late-load.js", "/lobby.js", "/lobby-icons.js", "/pilot.svg", "/hangar.webp", "/menu-art.webp"]);
+const PUBLIC_FILES = new Set(["/delete-account.html", "/privacy.html", "/terms.html", "/cloud-core.js", "/index.html", "/styles.css", "/manifest.webmanifest", "/sw.js", "/online-config.js", "/game.js", "/scoreboard-core.js", "/mission-core.js", "/progression-core.js", "/armory-core.js", "/arena-core.js", "/paradox-core.js", "/cyber-core.js", "/cyber.js", "/extras-core.js", "/extras.js", "/extras.css", "/security-core.js", "/economy-core.js", "/beat-core.js", "/boot.js", "/i18n.js", "/i18n-data.js", "/multiplayer-client.js", "/meme-sounds.js", "/lang-pick.js", "/late-load.js", "/lobby.js", "/lobby-icons.js", "/pilot.svg", "/hangar.webp", "/menu-art.webp"]);
 // game art and language files (one level deep, plain file names only)
 const PUBLIC_DIRS = /^\/(icons|sounds|vendor|menu|menu2|menu3|menu4|evo|evo3d|ships|modes|howto|i18n-lang)\/[a-zA-Z0-9._-]+$/;
 
@@ -314,7 +314,8 @@ class Conn {
       account: Sec.bucket(0.02, 3),
       auth: Sec.bucket(0.2, 6), // sign-in: nonce, Google, confirm, logout
       cloud: Sec.bucket(0.2, 5),
-      cyber: Sec.bucket(0.5, 6) // Cyber Infiltration: start / finish / title
+      cyber: Sec.bucket(0.5, 6), // Cyber Infiltration: start / finish / title
+      forge: Sec.bucket(0.5, 6) // Boss Forge: save / delete / start / finish
     };
     socket.on("data", (chunk) => this.onData(chunk));
     socket.on("close", () => this.closed());
@@ -1008,7 +1009,7 @@ function finishGoogle(conn, g, decision, reply, provider = "google", intent = "s
   });
 }
 
-const FEATURES = ["queue", "resume", "rematch", "armory", "accounts", "wallet", "integrity", "recovery", "beats", "sessions", "cloud", "facebook", "link", "cyber"];
+const FEATURES = ["queue", "resume", "rematch", "armory", "accounts", "wallet", "integrity", "recovery", "beats", "sessions", "cloud", "facebook", "link", "cyber", "forge"];
 const newAccounts = new Map(); // address -> [times]
 const OWNER_ACTIONS = new Set(["owner:status", "owner:find", "owner:grant", "owner:revoke", "owner:policy", "owner:ban", "owner:board-remove", "owner:wallet", "owner:wallet-adjust"]);
 // Things a banned account may still do: say hello, look at boards, leave.
@@ -1297,6 +1298,39 @@ function handle(conn, t, d, reply) {
       if (!conn.limits.cyber()) return reply({ ok: false, error: "Slow down a little." });
       const res = security.wallets.cyberTitle(conn.account, Arena.cleanText(d.title, 24, ""));
       reply({ ...res, cyber: security.wallets.cyberState(conn.account) });
+      return;
+    }
+    // ---- Boss Forge: build a boss, share its code, friends fight it --------
+    case "forge:mine": {
+      if (!conn.account) return reply({ ok: false, error: "Sign in to forge bosses." });
+      if (!conn.limits.forge()) return reply({ ok: false, error: "Slow down a little." });
+      reply(security.forge.mine(conn.account));
+      return;
+    }
+    case "forge:save": {
+      if (!conn.account) return reply({ ok: false, error: "Sign in to forge bosses." });
+      if (!conn.limits.forge()) return reply({ ok: false, error: "Slow down a little." });
+      reply(security.forge.save(conn.account, d.design, Arena.cleanText(d.by, 18, ""), typeof d.replace === "string" ? d.replace.slice(0, 12) : ""));
+      return;
+    }
+    case "forge:delete": {
+      if (!conn.account) return reply({ ok: false, error: "No account." });
+      if (!conn.limits.forge()) return reply({ ok: false, error: "Slow down a little." });
+      reply(security.forge.remove(conn.account, String(d.code || "").slice(0, 12)));
+      return;
+    }
+    case "forge:start": {
+      if (!conn.account) return reply({ ok: false, error: "Sign in to take on a friend's boss." });
+      if (!conn.limits.forge()) return reply({ ok: false, error: "Slow down a little." });
+      reply(security.forge.start(conn.account, String(d.code || "").slice(0, 16)));
+      return;
+    }
+    case "forge:finish": {
+      if (!conn.account) return reply({ ok: false, error: "No account." });
+      if (!conn.limits.forge()) return reply({ ok: false, error: "Slow down a little." });
+      if (!security.integrityOk(conn.account)) return reply({ ok: false, integrity: true, error: "Rewards need the official app from Google Play." });
+      const res = security.forge.finish(conn.account, d.ticket, d.won === true);
+      reply({ ...walletReply(conn, { done: [] }), ...res });
       return;
     }
     case "integrity:nonce":

@@ -578,7 +578,7 @@
     // Requests the game makes for accounts, the Star Pass, run tickets and the
     // owner tools. The server checks every one of them.
     function request(t, d) {
-      if (!/^(pass:verify|run:start|ent:refresh|wallet:(sync|buy|upgrade|keys|diamonds|royale|royaleclaim|royaletrade|shipup|droneup|login|evolve|evoship|evostage)|cyber:(state|start|finish|title)|diamond:packs|cloud:(get|put)|integrity:(nonce|verify)|account:rotate|account:delete|owner:[a-z-]+)$/.test(String(t))) return Promise.resolve({ ok: false, error: "Unknown request." });
+      if (!/^(pass:verify|run:start|ent:refresh|wallet:(sync|buy|upgrade|keys|diamonds|royale|royaleclaim|royaletrade|shipup|droneup|login|evolve|evoship|evostage)|cyber:(state|start|finish|title)|forge:(mine|save|delete|start|finish)|diamond:packs|cloud:(get|put)|integrity:(nonce|verify)|account:rotate|account:delete|owner:[a-z-]+)$/.test(String(t))) return Promise.resolve({ ok: false, error: "Unknown request." });
       if (api.kind !== "server") return Promise.resolve({ ok: false, error: "Needs the game server." });
       return call(t, d || {});
     }

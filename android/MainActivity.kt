@@ -49,6 +49,7 @@ class MainActivity : ComponentActivity() {
     private var integrity: IntegrityBridge? = null
     private var ads: AdsBridge? = null
     private var google: GoogleSignInBridge? = null
+    private var voice: VoiceBridge? = null
 
     // PLAYLIST: the game's "Add songs" button (Settings > Music & Beat) opens
     // the phone's file picker. A WebView shows no picker unless the app does this.
@@ -169,6 +170,10 @@ class MainActivity : ComponentActivity() {
         val signIn = GoogleSignInBridge(this, view) { currentUrl.startsWith(GAME_HOME) }
         google = signIn
         view.addJavascriptInterface(signIn, "AndroidGoogle")
+        // CAPTAIN NOVA'S VOICE: the phone's text-to-speech for her radio lines. See VoiceBridge.kt.
+        val novaVoice = VoiceBridge(this) { currentUrl.startsWith(GAME_HOME) }
+        voice = novaVoice
+        view.addJavascriptInterface(novaVoice, "AndroidVoice")
         view.loadUrl(GAME_URL)
     }
 
@@ -209,6 +214,8 @@ class MainActivity : ComponentActivity() {
         ads = null
         google?.release()
         google = null
+        voice?.shutdown()
+        voice = null
         webView?.let { throwAway(it) }
         webView = null
         super.onDestroy()
@@ -264,6 +271,7 @@ class MainActivity : ComponentActivity() {
             view.removeJavascriptInterface("AndroidIntegrity")
             view.removeJavascriptInterface("AndroidAds")
             view.removeJavascriptInterface("AndroidGoogle")
+            view.removeJavascriptInterface("AndroidVoice")
             view.destroy()
         } catch (e: Exception) {
             // Already gone.

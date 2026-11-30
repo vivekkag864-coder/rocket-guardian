@@ -1,7 +1,7 @@
 // Offline support for Star Defender. Network first, so updates show up right away;
 // the cached copy is used only when the phone is offline. Online multiplayer
 // traffic (/socket.io/) is never cached.
-const CACHE = "star-defender-cyber-1";
+const CACHE = "star-defender-extras-1";
 const CORE = [
   "./",
   "index.html",
@@ -26,6 +26,9 @@ const CORE = [
   "paradox-core.js",
   "cyber-core.js",
   "cyber.js",
+  "extras-core.js",
+  "extras.js",
+  "extras.css",
   "online-config.js",
   "multiplayer-client.js",
   "meme-sounds.js",

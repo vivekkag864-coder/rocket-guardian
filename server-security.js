@@ -12,6 +12,7 @@ const path = require("path");
 const crypto = require("crypto");
 const Sec = require("./security-core.js");
 const { createWallets } = require("./server-wallet.js");
+const { createForge } = require("./server-forge.js");
 const Econ = require("./economy-core.js");
 const { createLedger } = require("./server-ledger.js");
 const { createAuth, createGoogleVerifier, createFacebookVerifier } = require("./server-auth.js");
@@ -635,6 +636,21 @@ function createSecurity(env = process.env, opts = {}) {
     audit
   });
 
+  // Boss Forge: designs live on their forger's account; a small index maps
+  // share codes to forgers (kept with the leaderboard-style extras).
+  const forge = createForge({
+    accounts,
+    wallets,
+    extra: store.state.extra,
+    touch: () => store.touch(),
+    audit,
+    log: (m) => console.log(m),
+    randInt: (n) => crypto.randomInt(0, n),
+    newId: () => crypto.randomBytes(12).toString("hex"),
+    // tests only: a shorter minimum fight
+    minSeconds: env.FORGE_MIN_SECONDS !== undefined && env.FORGE_MIN_SECONDS !== "" ? Math.max(0, Number(env.FORGE_MIN_SECONDS) || 0) : undefined
+  });
+
   function createAccount() {
     const id = `a_${b32(crypto.randomBytes(13)).slice(0, 20)}`;
     const token = crypto.randomBytes(32).toString("base64url");
@@ -1096,6 +1112,7 @@ function createSecurity(env = process.env, opts = {}) {
   }
 
   return {
+    forge,
     publicKey: key.publicKey,
     temporaryKey: key.temporary,
     playConfigured: play.configured,
