@@ -773,6 +773,13 @@ function createWallets({ env = {}, sign, verify = () => null, accountExists = ()
       return fail(`Mission not accepted (${v.why}).`);
     }
     const seconds = (now - run.at) / 1000;
+    // the clock is shown on the phone; the server also refuses a timed protocol that
+    // took far longer than its limit (20 minutes of pauses allowed, e.g. a phone call)
+    const tdef = Cy.tierOf(run.tier);
+    if (tdef.timer && seconds > tdef.timer + 1200) {
+      audit("cyber-refused", account.id, { tier: run.tier, why: "over time", seconds: Math.round(seconds) });
+      return fail("Mission not accepted (the protocol's time limit ran out).");
+    }
     if (seconds < Cy.minSeconds(run.tier, v.moves) * cyberTimeScale) {
       audit("cyber-refused", account.id, { tier: run.tier, why: "too fast", seconds });
       return fail("Mission not accepted (finished faster than a human can).");

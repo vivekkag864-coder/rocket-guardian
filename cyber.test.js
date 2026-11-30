@@ -169,6 +169,20 @@ const naclVerify = (m, s, pk) => nacl.sign.detached.verify(m, s, Sec.b64urlDecod
       c.close();
     });
 
+    await test("cyber: a timed protocol finished long after its time limit pays nothing (wallet level)", () => {
+      const W = require("./server-wallet.js").createWallets({ env: { CYBER_MIN_TIME_SCALE: "0" }, sign: () => "x", passActive: () => false, touch: () => {}, log: () => {} });
+      const acc = { id: "a_timetimetimetimetime" };
+      const t0 = Date.now();
+      W.walletOf(acc, t0).cyber = { clr: [1], fx: [], titles: [], badges: [], runs: [], best: {} };
+      const s = W.cyberStart(acc, 2, () => crypto.randomBytes(8).toString("hex"), t0);
+      const log = play(s);
+      const late = W.cyberFinish(acc, s.ticket, log, t0 + (C.tierOf(2).timer + 1300) * 1000);
+      assert.ok(!late.ok && /time limit/.test(late.error), late.error);
+      const s2 = W.cyberStart(acc, 2, () => crypto.randomBytes(8).toString("hex"), t0);
+      const ok = W.cyberFinish(acc, s2.ticket, play(s2), t0 + 60 * 1000);
+      assert.ok(ok.ok, ok.error);
+    });
+
     await test("cyber: progress survives a server restart (stored with the wallet)", async () => {
       server.child.kill();
       await H.sleep(500);

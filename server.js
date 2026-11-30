@@ -257,7 +257,9 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
   if (url.pathname === "/api/status") {
-    return sendJson(res, 200, { game: "star-defender", version: VERSION, online: clients.size, rooms: rooms.size, players: board.size, searching: queue.size, duelsMade: matchesMade, secure: { accounts: true, signing: !security.temporaryKey, publicKey: security.temporaryKey ? "" : security.publicKey, pass: security.playConfigured, owner: security.ownerConfigured, ownerTwoStep: security.ownerNeedsCode, wallet: true, integrity: security.integrityMode } });
+    return sendJson(res, 200, { game: "star-defender", version: VERSION, online: clients.size, rooms: rooms.size, players: board.size, searching: queue.size, duelsMade: matchesMade, secure: { accounts: true, signing: !security.temporaryKey, publicKey: security.temporaryKey ? "" : security.publicKey, wallet: true } });
+    // (which protections are switched on, e.g. owner login or Play Integrity, is no longer public:
+    // it only helps an attacker choose where to push)
   }
   if (url.pathname === "/api/leaderboard") {
     const lists = publicLists(Board.boardLists(board, Date.now(), 50));
