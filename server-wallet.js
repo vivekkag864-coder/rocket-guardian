@@ -51,7 +51,13 @@ function refill(b, perDay, cap, now) {
 
 function createWallets({ env = {}, sign, verify = () => null, accountExists = () => true, restored = {}, passActive, touch, log = console.log, audit = () => {} }) {
   const L = envLimits(env);
-  const importUntil = Date.parse(String(env.LEGACY_IMPORT_UNTIL || "")) || 0;
+  // The one-time import of an old on-phone save is a door into the wallet for
+  // made-up saves, so it is CLOSED unless the server says otherwise:
+  //   LEGACY_IMPORT_UNTIL=<date>  open until then;  =open  always open (tests only).
+  // Accounts made after the server wallet went live have no old save to bring.
+  const IMPORT_CLOSED_FROM = Date.parse("2026-11-30T00:00:00Z");
+  const importSetting = String(env.LEGACY_IMPORT_UNTIL || "").trim();
+  const importUntil = importSetting === "open" ? 0 : Date.parse(importSetting) || IMPORT_CLOSED_FROM;
 
   function walletOf(account, now = Date.now()) {
     let w = account.wallet;

@@ -26,7 +26,7 @@ const ev = (e) => ({ id: `ev-${(eventSeq += 1)}-${crypto.randomBytes(4).toString
 function walletKit(env = {}, pass = false) {
   const key = S.loadSigningKey({ ENTITLEMENT_PRIVATE_KEY: Sec.b64urlEncode(crypto.randomBytes(32)) });
   const logs = [];
-  const W = createWallets({ env, sign: (p) => S.signPayload(key, p), passActive: () => pass, touch: () => {}, log: (l) => logs.push(l) });
+  const W = createWallets({ env: { LEGACY_IMPORT_UNTIL: "open", ...env }, sign: (p) => S.signPayload(key, p), passActive: () => pass, touch: () => {}, log: (l) => logs.push(l) });
   const account = { id: "a_walletwalletwalletwa" };
   return { W, key, account, logs, read: () => Sec.verifyWallet(W.token(account), key.publicKey, naclVerify) };
 }
@@ -171,6 +171,16 @@ async function unit() {
     const closed = walletKit({ LEGACY_IMPORT_UNTIL: "2020-01-01" });
     closed.W.sync(closed.account, [], { coins: 5000, skins: ["ember"] }, Date.now());
     assert.deepStrictEqual([closed.W.walletOf(closed.account).coins, closed.W.walletOf(closed.account).skins, closed.W.walletOf(closed.account).imp], [0, [], true]);
+  });
+
+  await test("wallet: with no setting the old-save import is closed (a made-up save can't fill a new account)", () => {
+    const logs = [];
+    const key = S.loadSigningKey({ ENTITLEMENT_PRIVATE_KEY: Sec.b64urlEncode(crypto.randomBytes(32)) });
+    const W = createWallets({ env: {}, sign: (p) => S.signPayload(key, p), passActive: () => false, touch: () => {}, log: (l) => logs.push(l) });
+    const account = { id: "a_freshfreshfreshfresh" };
+    W.sync(account, [], { coins: 9e9, keys: 99, skins: ["ember", "toxic"], ships: ["striker"], upg: { shield: 99 } }, Date.now());
+    const w = W.walletOf(account);
+    assert.deepStrictEqual([w.coins, w.keys, w.skins.length, w.ships.length, Object.keys(w.upg).length, w.imp], [0, 0, 0, 0, 0, true]);
   });
 
   await test("wallet: the server sets prices; buying needs the coins and the item to be for sale", () => {
@@ -744,6 +754,7 @@ async function integration() {
     return {
       DATA_DIR: dir,
       ENTITLEMENT_PRIVATE_KEY: seed,
+      LEGACY_IMPORT_UNTIL: "open",
       OWNER_ACCOUNT_IDS: ownerId,
       OWNER_PASSWORD_HASH: S.hashPassword("owner-pass-777"),
       OWNER_TOTP_SECRET: totpSecret,

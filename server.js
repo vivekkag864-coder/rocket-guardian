@@ -127,7 +127,9 @@ function serveConfig(req, res, file) {
   fs.readFile(file, "utf8", (err, text) => {
     if (err) return notFound(res);
     let body = text;
-    if (!security.temporaryKey && !/STAR_DEFENDER_PUBLIC_KEY\s*=\s*"[A-Za-z0-9_-]{20,}"/.test(text)) body += `\nwindow.STAR_DEFENDER_PUBLIC_KEY = "${security.publicKey}";\n`;
+    // the page came from this server, so this server's own key is the one to trust
+    // (it overrides any key written in the file, e.g. after the key was changed)
+    if (!security.temporaryKey) body += `\nwindow.STAR_DEFENDER_PUBLIC_KEY = "${security.publicKey}";\n`;
     securityHeaders(res, false);
     res.writeHead(200, { "Content-Type": TYPES[".js"], "Cache-Control": "no-cache" });
     res.end(req.method === "HEAD" ? undefined : body);
@@ -407,7 +409,13 @@ class Conn {
       this.rate = { at: now, n: 0 };
     }
     this.rate.n += 1;
-    if (this.rate.n > 90) return; // flood guard
+    // flood guard: past 90 messages a second they are ignored, and a client that
+    // keeps hammering (300+ in a second) is disconnected so it can't slow the server
+    if (this.rate.n > 300) {
+      console.log(`[flood] closed a connection from ${this.ip || "?"} (${this.rate.n} messages in a second)`);
+      return this.close(1008);
+    }
+    if (this.rate.n > 90) return;
     let msg;
     try {
       msg = JSON.parse(text);
