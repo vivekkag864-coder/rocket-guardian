@@ -17,7 +17,12 @@ const RULES = [
   ["signing password", /\b(?:storePassword|keyPassword)\s*(?:=\s*"[^"$.]{4,}"|=(?!\s)(?!\.\.\.)[^\s(]{4,}$)/m],
   ["server signing key", /ENTITLEMENT_PRIVATE_KEY\s*[=:]\s*["']?[A-Za-z0-9_-]{40,}/],
   ["owner password hash", /scrypt\$[A-Za-z0-9+/=_-]{16,}\$[A-Za-z0-9+/=_-]{40,}/],
-  ["ledger key", /LEDGER_KEY\s*[=:]\s*["']?[A-Za-z0-9_-]{24,}/]
+  ["ledger key", /LEDGER_KEY\s*[=:]\s*["']?[A-Za-z0-9_-]{24,}/],
+  ["database token", /TURSO_AUTH_TOKEN\s*[=:]\s*["']?[A-Za-z0-9._-]{24,}/],
+  ["JWT / access token", /\beyJhbGciOi[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
+  ["Google OAuth client secret", /GOCSPX-[A-Za-z0-9_-]{20,}/],
+  ["Facebook app secret", /FACEBOOK_APP_SECRET\s*[=:]\s*["']?[0-9a-f]{32}/i],
+  ["Render API key", /\brnd_[A-Za-z0-9]{24,}/]
 ];
 // Test files make throwaway keys at run time; fixtures below are fake.
 const ALLOW_FILES = /(^|\/)(\w+\.test\.js|test-helpers\.js|tools\/secret-scan\.js)$/;

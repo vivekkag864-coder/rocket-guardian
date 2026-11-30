@@ -17,3 +17,10 @@ admob.properties
 *.p12
 *.apk
 *.aab
+
+# never commit: server secrets, Facebook/Firebase config, personal secret folders
+*.env
+facebook.properties
+rg-secrets/
+*secret*.txt
+*.key
