@@ -368,7 +368,7 @@
     return { level: 0, until: -99, bubble: null, nextBubble: 0, backupAt: -99, backupDue: 0, said: false, spared: 0, merciless: 0, flagged: 0 };
   }
   function eligible(e) {
-    return !e.dead && !e.mon && !e.xgold && !e.xfest && !e.xnight && !e.story && e.kind !== "boss" && e.kind !== "elite" && e.kind !== "asteroid" && e.kind !== "treasure";
+    return !e.dead && !e.mon && !e.xgold && !e.xfest && !e.xnight && !e.story && !e.diver && e.kind !== "boss" && e.kind !== "elite" && e.kind !== "asteroid" && e.kind !== "treasure";
   }
   function bubble(e, text, life) {
     const h = host();
@@ -897,6 +897,7 @@
   function drawBack(ctx) {
     const h = host();
     if (!run || !h) return;
+    if (run.story && window.RGStory) window.RGStory.draw("back", ctx, run);
     const n = run.world.night;
     if (n > 0) {
       ctx.save();
@@ -934,6 +935,7 @@
     const g = h.game;
     const t = g.time;
     if (run.pn) drawPanic(ctx, g, h);
+    if (run.story && window.RGStory) window.RGStory.draw("marks", ctx, run);
     for (const e of g.enemies) {
       if (e.dead || !(e.xgold || e.xnight || e.xfest)) continue;
       ctx.save();
@@ -1103,6 +1105,7 @@
   function drawFront(ctx) {
     const h = host();
     if (!run || !h) return;
+    if (run.story && window.RGStory) window.RGStory.draw("front", ctx, run);
     if (run.fw.length) {
       ctx.save();
       for (const p of run.fw) {

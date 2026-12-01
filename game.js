@@ -28337,6 +28337,7 @@
     },
     saveGame: () => saveGame(),
     pilotName: () => pilotName() || "pilot",
+    hurt: (n) => damagePlayer(n),
     talking: () => Boolean(game.talkBubble && game.time - game.talkBubble.at < game.talkBubble.life),
     maxHealth: () => maxRocketHealth(),
     floater: (x, y, text, color, life, size) => floater(x, y, text, color, life, size),
