@@ -56,7 +56,7 @@ const TYPES = {
 };
 // Only the game's own files are served; the server's code, tests, tools,
 // docs and data never are.
-const PUBLIC_FILES = new Set(["/delete-account.html", "/privacy.html", "/terms.html", "/cloud-core.js", "/index.html", "/styles.css", "/manifest.webmanifest", "/sw.js", "/online-config.js", "/game.js", "/scoreboard-core.js", "/mission-core.js", "/progression-core.js", "/armory-core.js", "/arena-core.js", "/paradox-core.js", "/cyber-core.js", "/cyber.js", "/extras-core.js", "/extras.js", "/extras.css", "/security-core.js", "/economy-core.js", "/beat-core.js", "/boot.js", "/i18n.js", "/i18n-data.js", "/multiplayer-client.js", "/meme-sounds.js", "/lang-pick.js", "/late-load.js", "/lobby.js", "/lobby-icons.js", "/pilot.svg", "/hangar.webp", "/menu-art.webp"]);
+const PUBLIC_FILES = new Set(["/delete-account.html", "/privacy.html", "/terms.html", "/cloud-core.js", "/index.html", "/styles.css", "/manifest.webmanifest", "/sw.js", "/online-config.js", "/game.js", "/scoreboard-core.js", "/mission-core.js", "/progression-core.js", "/armory-core.js", "/arena-core.js", "/paradox-core.js", "/cyber-core.js", "/cyber.js", "/extras-core.js", "/extras.js", "/extras.css", "/story.js", "/security-core.js", "/economy-core.js", "/beat-core.js", "/boot.js", "/i18n.js", "/i18n-data.js", "/multiplayer-client.js", "/meme-sounds.js", "/lang-pick.js", "/late-load.js", "/lobby.js", "/lobby-icons.js", "/pilot.svg", "/hangar.webp", "/menu-art.webp"]);
 // game art and language files (one level deep, plain file names only)
 const PUBLIC_DIRS = /^\/(icons|sounds|vendor|menu|menu2|menu3|menu4|evo|evo3d|ships|modes|howto|i18n-lang)\/[a-zA-Z0-9._-]+$/;
 

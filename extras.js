@@ -111,7 +111,7 @@
 
   // mood: calm | cocky | panic | roast | hype | warm
   function say(text, opt = {}) {
-    if (novaMode() === "off" || !text) return false;
+    if ((novaMode() === "off" && !opt.story) || !text) return false;
     const now = performance.now() / 1000;
     const gap = opt.force ? 0 : opt.prio >= 3 ? 2 : opt.prio === 2 ? 5 : 9;
     if (now - nova.last < gap) return false;
@@ -304,6 +304,7 @@
       snow: [],
       fwNext: 0.5,
       forge,
+      story: !forge && window.RGStory ? window.RGStory.take(special) : null,
       kills: 0
     };
     rwButton(true);
@@ -312,6 +313,7 @@
   function greet() {
     const w = run.world;
     if (run.forge) return say(line("forgeIn", run.forge.by, run.forge.design.name), { prio: 2, mood: "hype" });
+    if (run.story) return say(`Chapter ${run.story.ch + 1}. ${window.RGStory.CHAPTERS[run.story.ch].goal.text}. Let's go.`, { prio: 2, mood: "calm", story: true });
     if (run.special) return say(line("open"), { mood: "calm" });
     if (w.birthday) return say(line("bday"), { prio: 2, mood: "warm" });
     if (w.festival && L.fest[w.festival.id]) return say(pick(L.fest[w.festival.id])(), { prio: 2, mood: "warm" });
@@ -337,10 +339,153 @@
     run.t += dt;
     record(dt);
     novaTick(h, g);
-    if (!run.special && !run.forge) worldTick(h, g);
+    if (!run.special && !run.forge && !run.story) worldTick(h, g);
     effectsTick(dt, h);
     if (run.forge) forgeTick(h, g);
+    if (!run.special) panicTick(dt, h, g);
+    if (window.RGStory && run.story) window.RGStory.update(run, dt);
     rwButton();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Enemies that panic. On a big combo (x10 and up, full panic at x15 / Fever)
+  // the small fry lose their nerve: they stop firing, back off to the far edge
+  // and cower, beg in little speech bubbles and call for backup. Weak ones
+  // may raise a white flag: leave them alone for 2.5 s and they're SPARED
+  // (bonus score); shoot them and it's NO MERCY. Bosses, mini-bosses and
+  // special targets never panic. Solo runs only.
+  // ---------------------------------------------------------------------------
+  const PANIC_LINES = [
+    "Please! I have a family!", "Not the face! Not the face!", "Bhaago!!", "Mummy!!", "I'm just an intern!",
+    "Abort! ABORT!", "Is that... THE Guardian?!", "This is above my pay grade!", "Retreat! RETREAT!", "Bachao!",
+    "They said this would be easy!", "Tell my wife I said hi!", "I want to go home!", "Why is it SO FAST?!",
+    "I quit! I QUIT!", "Hide behind Gary!", "Today is my first day!", "Plan B! What's plan B?!"
+  ];
+  const SURRENDER_LINES = ["I surrender! Don't shoot!", "White flag! WHITE FLAG!", "I give up! Spare me!", "Peace! Peace!"];
+  const BACKUP_LINES = ["BACKUP! WE NEED BACKUP!", "Send everyone! EVERYONE!", "Mayday! Mayday!"];
+  const ARRIVE_LINES = ["We just got here?!", "You called US for THIS?!", "Wait, it's HIM?!"];
+  function panicFresh() {
+    return { level: 0, until: -99, bubble: null, nextBubble: 0, backupAt: -99, backupDue: 0, said: false, spared: 0, merciless: 0, flagged: 0 };
+  }
+  function eligible(e) {
+    return !e.dead && !e.mon && !e.xgold && !e.xfest && !e.xnight && !e.story && e.kind !== "boss" && e.kind !== "elite" && e.kind !== "asteroid" && e.kind !== "treasure";
+  }
+  function bubble(e, text, life) {
+    const h = host();
+    if (!h || h.save.talkOff) return;
+    run.pn.bubble = { e, text, at: run.t, life: life || 1.9 };
+  }
+  function panicTick(dt, h, g) {
+    const P = run.pn || (run.pn = panicFresh());
+    const W = h.W;
+    const H = h.H;
+    const want = g.combo >= 15 || g.fever ? 1 : g.combo >= 10 ? 0.55 : 0;
+    if (want > 0) {
+      P.until = run.t + 2.2;
+      P.level = Math.max(want, P.level * 0.98);
+    } else if (run.t > P.until) P.level = 0;
+    const active = P.level > 0;
+    const p = g.player;
+    let cowering = 0;
+    let flags = 0;
+    for (const e of g.enemies) {
+      if (e.dead) continue;
+      if (e.flag) {
+        flags += 1;
+        flagTick(e, dt, h, g, P);
+        continue;
+      }
+      if (!eligible(e)) continue;
+      if (!active || e.x > W + 10) {
+        if (e.fear) {
+          e.fear = 0;
+          e.fx = undefined;
+        }
+        continue;
+      }
+      if (!e.fear) {
+        e.fear = 0.0001;
+        e.fearDelay = Math.random() * 0.5;
+        e.fx = e.x;
+      }
+      e.fear += dt;
+      if (e.fear < e.fearDelay) {
+        e.fx = e.x;
+        continue;
+      }
+      cowering += 1;
+      // back off to the far edge, then tremble there; keep away from your line
+      const edge = W * (0.7 + ((e.t * 7) % 1) * 0.12);
+      e.fx += clamp(edge - e.fx, -60, 170 * P.level) * dt * 1.6;
+      e.x = e.fx + Math.sin(run.t * 38 + e.t) * 2.2;
+      const away = e.y >= p.y ? 1 : -1;
+      if (Math.abs(e.y - p.y) < H * 0.3) e.y = clamp(e.y + away * 130 * P.level * dt, 34, H - 34);
+      e.shot = Math.max(e.shot || 0, 0.6);
+      // the weak ones may give up
+      if (P.level >= 1 && e.fear > 1.4 && !e.flagTried) {
+        e.flagTried = true;
+        if (flags < 2 && (e.maxHp <= 90 || e.hp <= e.maxHp * 0.6) && Math.random() < 0.35) {
+          e.flag = { t: 0, x: e.x, y: e.y < H / 2 ? 46 : H - 46 };
+          e.noFire = true;
+          flags += 1;
+          P.flagged += 1;
+          bubble(e, pick(SURRENDER_LINES), 2.2);
+        }
+      }
+    }
+    if (!active) return;
+    if (!P.said && cowering >= 3) {
+      P.said = true;
+      say(pick(["Look at them run! You've scared the whole fleet.", "They're panicking! I'd panic too, honestly.", "Is that a white flag? Ha! They're terrified of you."]), { mood: "cocky" });
+    }
+    // one little bubble at a time, every few seconds
+    if (cowering && run.t >= P.nextBubble && (!P.bubble || run.t - P.bubble.at > P.bubble.life)) {
+      P.nextBubble = run.t + 3.2 + Math.random() * 2.8;
+      const list = g.enemies.filter((e) => e.fear > 0.6 && !e.dead && !e.flag && e.x < W - 30);
+      if (list.length) bubble(pick(list), pick(PANIC_LINES));
+    }
+    // a scared pilot calls for backup (they get scared too)
+    if (P.level >= 1 && cowering >= 2 && !P.backupDue && run.t - P.backupAt > 32) {
+      const caller = g.enemies.find((e) => e.fear > 1 && !e.dead && !e.flag && e.x < W - 30);
+      if (caller) {
+        P.backupAt = run.t;
+        P.backupDue = run.t + 1.6;
+        bubble(caller, pick(BACKUP_LINES), 1.8);
+      }
+    }
+    if (P.backupDue && run.t >= P.backupDue) {
+      P.backupDue = 0;
+      let first = null;
+      for (let i = 0; i < 3; i += 1) {
+        const e = h.makeEnemy(W + 30 + i * 55, 60 + Math.random() * (H - 120), 19, 34 + g.wave * 6, i === 1 ? "hunter" : "drone");
+        g.enemies.push(e);
+        if (!first) first = e;
+      }
+      if (first) setTimeout(() => run && first && !first.dead && bubble(first, pick(ARRIVE_LINES), 2), 900);
+    }
+  }
+  function flagTick(e, dt, h, g, P) {
+    const F = e.flag;
+    F.t += dt;
+    if (!F.spared) {
+      // drift out of your line of fire and wait
+      e.x = F.x + Math.sin(run.t * 30) * 1.5;
+      e.y += clamp(F.y - e.y, -90 * dt, 90 * dt);
+      e.shot = 99;
+      if (F.t >= 2.5) {
+        F.spared = true;
+        P.spared += 1;
+        h.award(250, `${e.id}:spared`);
+        h.floater(e.x, e.y - 28, "SPARED +250", "#ffffff", 1.2, 16);
+        h.ring(e.x, e.y, "#ffffff", 70, 0.4, 3);
+        bubble(e, pick(["Thank you!! I'll tell everyone!", "You're a legend!", "I'm switching sides!", "Dhanyavaad!!"]), 1.8);
+        if (P.spared === 1) say("Mercy. Respect, pilot.", { mood: "warm" });
+      }
+    } else {
+      F.x += 420 * dt;
+      e.x = F.x;
+      if (e.x > h.W + 60) e.dead = true; // flew home
+    }
   }
 
   function novaTick(h, g) {
@@ -395,6 +540,12 @@
     if (!run || !h) return;
     run.kills += 1;
     const g = h.game;
+    if (e.flag && !e.flag.spared) {
+      h.floater(e.x, e.y - 28, "NO MERCY", "#ff5c7a", 1, 16);
+      const P = run.pn;
+      if (P && (P.merciless += 1) === 2) say(pick(["Ruthless. I like it. Kind of.", "They had a white flag! ...Okay, fair, they also had guns."]), { mood: "roast" });
+    }
+    if (window.RGStory && run.story) window.RGStory.kill(run, e);
     if (e.xgold) {
       h.award(1200, `${e.id}:gold`);
       h.floater(e.x, e.y - 30, "GOLD +1200", "#ffd56a", 1.2, 18);
@@ -454,7 +605,8 @@
     if (!run || !h) return;
     const g = h.game;
     const s = S();
-    const forgeWon = Boolean(run.forge && run.forge.won);
+    const forgeWon = Boolean((run.forge && run.forge.won) || (run.story && run.story.done));
+    if (run.story && window.RGStory) window.RGStory.runEnd(run);
     if (!run.special && g.score > 2000 && g.score > (s.best || 0) && forgeWon) remember("record", `set your record of ${Math.floor(g.score).toLocaleString()} points`);
     else if (!run.special && g.score > 2000 && g.score > (s.best || 0)) {
       remember("record", `set your record of ${Math.floor(g.score).toLocaleString()} points`);
@@ -781,6 +933,7 @@
     if (!run || !h) return;
     const g = h.game;
     const t = g.time;
+    if (run.pn) drawPanic(ctx, g, h);
     for (const e of g.enemies) {
       if (e.dead || !(e.xgold || e.xnight || e.xfest)) continue;
       ctx.save();
@@ -820,6 +973,69 @@
       }
       ctx.restore();
     }
+  }
+
+  // white flags and the little panic bubbles
+  function drawPanic(ctx, g, h) {
+    for (const e of g.enemies) {
+      if (e.dead || !e.flag || e.flag.spared) continue;
+      const wave = Math.sin(run.t * 9) * 3;
+      const px = e.x + e.r * 0.2;
+      const py = e.y - e.r - 4;
+      ctx.save();
+      ctx.strokeStyle = "#d9dde6";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px, e.y - e.r * 0.4);
+      ctx.lineTo(px, py - 22);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(px, py - 22);
+      ctx.quadraticCurveTo(px + 9, py - 24 + wave, px + 18, py - 20);
+      ctx.lineTo(px + 18, py - 10);
+      ctx.quadraticCurveTo(px + 9, py - 14 + wave, px, py - 12);
+      ctx.closePath();
+      ctx.fill();
+      // the 2.5 s mercy timer
+      ctx.strokeStyle = "rgba(255,255,255,0.8)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, e.flag.t / 2.5));
+      ctx.stroke();
+      ctx.restore();
+    }
+    const B = run.pn.bubble;
+    if (!B) return;
+    const age = run.t - B.at;
+    if (age > B.life || !B.e || (B.e.dead && !(B.e.flag && B.e.flag.spared))) {
+      run.pn.bubble = null;
+      return;
+    }
+    const size = h.H < 560 ? 12 : 14;
+    ctx.save();
+    ctx.font = `800 ${size}px system-ui, sans-serif`;
+    const w = ctx.measureText(B.text).width + 16;
+    const bh = size + 12;
+    const x = clamp(B.e.x - w / 2, h.W * 0.2, h.W * 0.9 - w);
+    const y = clamp(B.e.y - B.e.r - bh - 14, h.H * 0.17, h.H * 0.8 - bh);
+    ctx.globalAlpha = Math.min(1, age * 8, (B.life - age) * 4);
+    ctx.fillStyle = "rgba(255,255,255,0.95)";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, bh, 8);
+    else ctx.rect(x, y, w, bh);
+    ctx.fill();
+    ctx.beginPath();
+    const tx = clamp(B.e.x, x + 10, x + w - 10);
+    ctx.moveTo(tx - 5, y + bh);
+    ctx.lineTo(B.e.x, Math.min(B.e.y - B.e.r, y + bh + 9));
+    ctx.lineTo(tx + 5, y + bh);
+    ctx.fill();
+    ctx.fillStyle = "#14102a";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(B.text, x + w / 2, y + bh / 2 + 1);
+    ctx.restore();
   }
 
   function drawFestTarget(ctx, e, t) {
@@ -942,6 +1158,7 @@
   const FORGE_BOSS_AT = 20;
   function spawn() {
     const h = host();
+    if (run && run.story && window.RGStory) return window.RGStory.spawn(run);
     if (!run || !run.forge || !h) return false;
     const F = run.forge;
     if (F.spawned) return true;
