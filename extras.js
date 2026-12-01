@@ -1661,6 +1661,15 @@
   // Settings rows and menu buttons
   // ---------------------------------------------------------------------------
   function wireSettings() {
+    const bg = $("bgSelect");
+    if (bg) {
+      bg.value = S().bgStyle || "pixel";
+      bg.addEventListener("change", () => {
+        S().bgStyle = bg.value === "painted" ? "painted" : "pixel";
+        host() && host().saveGame();
+      });
+      $("settingsBtn") && $("settingsBtn").addEventListener("click", () => setTimeout(() => { bg.value = S().bgStyle || "pixel"; }, 50));
+    }
     const sel = $("novaSelect");
     const mo = $("bdayMonth");
     const day = $("bdayDay");

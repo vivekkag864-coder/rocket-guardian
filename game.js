@@ -1760,6 +1760,7 @@
     game.themeHz = [];
     game.petT = 0.6;
     game.dying = null;
+    game.crash = null;
     game.keyFx = null;
     game.fever = null;
     game.feverReadyAt = 0;
@@ -2320,6 +2321,10 @@
     game.whiteFlash = Math.max(0, game.whiteFlash - dt * 2.2);
     if (game.mode === "dying") {
       updateDying(dt);
+      return;
+    }
+    if (game.mode === "crash") {
+      updateCrash(dt);
       return;
     }
     if (game.mode !== "play") {
@@ -7009,6 +7014,8 @@
 
   function endRun() {
     if (game.mode !== "play") return;
+    // the rocket was destroyed: it crashes first, then the results come up
+    if (game.shield <= 0 && !game.crash && !online.enabled && !game.multiplayer && startCrash()) return;
     xHook("runEnd");
     game.mode = "gameOver";
     adRunEnded();
@@ -9829,7 +9836,7 @@
     }
     game.dance = danceAmount();
     drawSpace();
-    if (game.mode === "play" || game.mode === "dying") xHook("drawBack", ctx);
+    if (game.mode === "play" || game.mode === "dying" || game.mode === "crash") xHook("drawBack", ctx);
     drawThemeDecor();
     drawBeatArena();
     drawHazards();
@@ -9839,7 +9846,7 @@
     drawPartDrops();
     drawBossRift();
     drawEnemies();
-    if (game.mode === "play" || game.mode === "dying") xHook("drawMarks", ctx);
+    if (game.mode === "play" || game.mode === "dying" || game.mode === "crash") xHook("drawMarks", ctx);
     drawExtraWorld();
     drawDronePet();
     drawBossAttacks();
@@ -9863,10 +9870,11 @@
     drawAlly();
     drawParticles();
     drawRings();
+    if (game.crash) drawCrash();
     drawFloaters();
     drawTalkBubble();
     drawAnnounce();
-    if (game.mode === "play" || game.mode === "dying") xHook("drawFront", ctx);
+    if (game.mode === "play" || game.mode === "dying" || game.mode === "crash") xHook("drawFront", ctx);
     ctx.restore();
     screenTransform();
     if (game.mode === "menu" && (opening.active || !document.getElementById("lobby"))) drawMenuFlybys();
@@ -9983,11 +9991,17 @@
   const PAINTED = { img: null, src: "", ready: false, cache: null, key: "" };
   const PAINT_FALLS = [[1238, 636, 787, 30], [1147, 655, 742, 14], [1338, 650, 708, 20]];
   const PAINT_LIGHTS = [[318, 254], [440, 286], [600, 322], [694, 306], [180, 230], [262, 300]];
+  // Battle background (Settings): "pixel" = Pixel Cosmos everywhere (the
+  // default), "painted" = the painted worlds of each sector.
+  function pixelBg() {
+    return (save.bgStyle || "pixel") === "pixel";
+  }
   function paintedWanted() {
-    return art.vkey === "e0" || art.vkey === "c1";
+    return pixelBg() || art.vkey === "e0" || art.vkey === "c1";
   }
   function paintedImage() {
-    const src = W > 1000 || (window.devicePixelRatio || 1) > 1.25 ? "menu4/battle1.webp" : "menu4/battle1-s.webp";
+    const big = W > 1000 || (window.devicePixelRatio || 1) > 1.25;
+    const src = pixelBg() ? (big ? "menu4/pixel1.webp" : "menu4/pixel1-s.webp") : big ? "menu4/battle1.webp" : "menu4/battle1-s.webp";
     if (PAINTED.src !== src) {
       PAINTED.src = src;
       PAINTED.ready = false;
@@ -10016,7 +10030,8 @@
     const dh = 900 * k;
     const x0 = (cw - dw) / 2;
     const y0 = (ch - dh) / 2;
-    g.imageSmoothingEnabled = true;
+    const pixel = PAINTED.src.includes("pixel");
+    g.imageSmoothingEnabled = !pixel; // pixel art keeps hard pixels
     g.imageSmoothingQuality = "high";
     g.drawImage(img, x0, y0, dw, dh);
     // a soft dark top and bottom so the HUD and the controls read clearly
@@ -10028,7 +10043,7 @@
     g.fillStyle = v;
     g.fillRect(0, 0, cw, ch);
     // a touch darker overall, so rockets, enemies and shots stand out from the painting
-    g.fillStyle = "rgba(3,5,16,0.2)";
+    g.fillStyle = pixel ? "rgba(3,5,16,0.18)" : "rgba(3,5,16,0.2)";
     g.fillRect(0, 0, cw, ch);
     PAINTED.cache = c;
     PAINTED.k = k;
@@ -10037,6 +10052,49 @@
     PAINTED.key = key;
     return c;
   }
+  // Pixel Cosmos comes alive: stars twinkle on the pixel grid, and now and
+  // then a shooting star crosses the sky.
+  const PIXEL_TWINKLE = Array.from({ length: 26 }, (_, i) => [(i * 157 + 31) % 400, (i * 71 + 9) % 120, (i * 0.37) % 6.28]);
+  function drawPixelLife(ox, oy) {
+    const k = PAINTED.k;
+    const px = 4 * k; // one art pixel on screen
+    const X = (u) => ox + PAINTED.x0 + u * px;
+    const Y = (v) => oy + PAINTED.y0 + v * px;
+    const t = game.time || performance.now() / 1000;
+    ctx.save();
+    for (const [u, v, ph] of PIXEL_TWINKLE) {
+      const a = Math.sin(t * 2.2 + ph * 3);
+      if (a < 0.55) continue;
+      ctx.fillStyle = a > 0.9 ? "#ffffff" : "#d9c8ff";
+      ctx.fillRect(X(u), Y(v), px, px);
+      if (a > 0.85) {
+        ctx.globalAlpha = 0.6;
+        ctx.fillRect(X(u - 1), Y(v), px, px);
+        ctx.fillRect(X(u + 1), Y(v), px, px);
+        ctx.fillRect(X(u), Y(v - 1), px, px);
+        ctx.fillRect(X(u), Y(v + 1), px, px);
+        ctx.globalAlpha = 1;
+      }
+    }
+    // a shooting star every ~9 s
+    const cyc = t % 9;
+    if (cyc < 0.9) {
+      const seed = Math.floor(t / 9);
+      const u0 = 60 + ((seed * 97) % 280);
+      const v0 = 6 + ((seed * 53) % 50);
+      const f = cyc / 0.9;
+      for (let i = 0; i < 8; i += 1) {
+        const ff = f - i * 0.025;
+        if (ff < 0) break;
+        ctx.globalAlpha = (1 - i / 8) * (1 - f * 0.6);
+        ctx.fillStyle = i ? "#ffd9f2" : "#ffffff";
+        ctx.fillRect(X(Math.round(u0 + ff * 70)), Y(Math.round(v0 + ff * 26)), px, px);
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
   function drawPaintedScene() {
     if (!paintedWanted()) return false;
     const img = paintedImage();
@@ -10048,6 +10106,10 @@
     const oy = -(c.lh - H) / 2 - skyFx.depth * (c.lh - H) * 0.45;
     ctx.drawImage(c, ox, oy, c.lw, c.lh);
     if (PERF.lite) return true;
+    if (PAINTED.src.includes("pixel")) {
+      drawPixelLife(ox, oy);
+      return true;
+    }
     const k = PAINTED.k;
     const X = (u) => ox + PAINTED.x0 + u * k;
     const Y = (v) => oy + PAINTED.y0 + v * k;
@@ -10195,14 +10257,15 @@
 
   function drawPlayer() {
     if (online.enabled) return;
-    if (game.mode !== "play" && game.mode !== "pause" && game.mode !== "gameOver" && game.mode !== "perk" && game.mode !== "dying") return;
+    if (game.mode !== "play" && game.mode !== "pause" && game.mode !== "gameOver" && game.mode !== "perk" && game.mode !== "dying" && game.mode !== "crash") return;
+    if (game.crash && game.crash.blown) return; // in pieces
     const p = game.player;
     const skin = masterySkin(currentSkin());
     drawGhost();
     drawMasteryAura(p, skin);
     if (game.mode === "play" && game.effects.orbit > 0) drawOrbiters();
     exhaustBoost = playerExhaust() * (1 + 0.55 * (game.dance || 0)) * (1 + (p.kick || 0) * 0.3);
-    const spin = game.mode === "dying" && game.dying ? game.dying.spin : 0;
+    const spin = game.mode === "dying" && game.dying ? game.dying.spin : game.mode === "crash" && game.crash ? game.crash.spin : 0;
     if (spin) {
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -29996,6 +30059,208 @@
     renderDying();
     if (D.t >= D.dur) finishDying();
   }
+
+  // ---------------------------------------------------------------------------
+  // ROCKET CRASH: when the rocket is destroyed it doesn't just vanish. Hull
+  // breaches pop along it as it spins out, then it blows apart: a white flash,
+  // a fireball and a shockwave, and burning pieces of the hull (in the ship's
+  // own colours) tumble away trailing fire and smoke. About 2 seconds, then
+  // the results screen.
+  // ---------------------------------------------------------------------------
+  const CRASH_BLOW = 0.5;
+  const CRASH_END = 2.1;
+  function startCrash() {
+    const p = game.player;
+    if (!p) return false;
+    const skin = currentSkin() || {};
+    game.mode = "crash";
+    releaseAllInput();
+    for (const q of game.particles) if (q.type === "smoke") q.life = Math.min(q.life, 0.35);
+    game.crash = { t: 0, x: p.x, y: p.y, spin: game.dying ? game.dying.spin || 0 : 0, blown: false, pops: 0, pieces: [], colors: [skin.body || "#c9d3e4", skin.body2 || skin.dark || "#59637a", skin.accent || "#ff7a2f", skin.highlight || "#ffffff"] };
+    playSound("alarm");
+    buzz([40, 30, 40]);
+    return true;
+  }
+  function crashBlow(C) {
+    C.blown = true;
+    const p = game.player;
+    C.x = p.x;
+    C.y = p.y;
+    const r = 30 * shipScale();
+    // the hull comes apart
+    const n = PERF.lite ? 10 : 18;
+    for (let i = 0; i < n; i += 1) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
+      const sp = 140 + Math.random() * 260;
+      const size = (i < 3 ? 13 : 6 + Math.random() * 7) * shipScale();
+      const pts = [];
+      const k = 3 + Math.floor(Math.random() * 3);
+      for (let j = 0; j < k; j += 1) {
+        const aa = (j / k) * Math.PI * 2 + Math.random() * 0.6;
+        pts.push([Math.cos(aa) * size * (0.6 + Math.random() * 0.5), Math.sin(aa) * size * (0.6 + Math.random() * 0.5)]);
+      }
+      C.pieces.push({ x: C.x + Math.cos(a) * r * 0.3, y: C.y + Math.sin(a) * r * 0.3, vx: Math.cos(a) * sp - 40, vy: Math.sin(a) * sp - 60, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12, pts, color: i % 3 === 2 ? "#4a5263" : C.colors[i % 3], heat: 1, burn: i < 4 || Math.random() < 0.5 });
+    }
+    // several fire clouds that bloom one after another = a fireball with volume
+    C.blobs = [];
+    for (let i = 0; i < 6; i += 1) {
+      const a = Math.random() * Math.PI * 2;
+      const d = i ? (12 + Math.random() * 26) * shipScale() : 0;
+      C.blobs.push({ x: C.x + Math.cos(a) * d, y: C.y + Math.sin(a) * d, delay: i ? Math.random() * 0.18 : 0, size: (i ? 0.55 + Math.random() * 0.4 : 1) });
+    }
+    // flash, fireball, shockwave, sparks, smoke
+    game.whiteFlash = Math.max(game.whiteFlash || 0, 0.7);
+    if (save.shake) game.shake = Math.max(game.shake || 0, 16);
+    ring(C.x, C.y, "#ffffff", 140 * shipScale(), 0.35, 8);
+    ring(C.x, C.y, "#ffb347", 260 * shipScale(), 0.7, 6);
+    ring(C.x, C.y, "#ff5c2e", 380 * shipScale(), 0.95, 3);
+    burst(C.x, C.y, "#ffd56a", PERF.lite ? 30 : 60);
+    burst(C.x, C.y, "#ff6a2e", PERF.lite ? 20 : 40);
+    for (let i = 0; i < (PERF.lite ? 4 : 8); i += 1) {
+      const a = Math.random() * Math.PI * 2;
+      addParticle({ x: C.x + Math.cos(a) * 30, y: C.y + Math.sin(a) * 30, vx: Math.cos(a) * (60 + Math.random() * 90), vy: Math.sin(a) * (60 + Math.random() * 90), life: 0.9 + Math.random() * 0.4, color: "rgba(30,26,34,0.5)", size: 12, type: "smoke", alpha: 0.55, grow: 22, drag: 1.4 });
+    }
+    playSound("bossDeath");
+    playSound("explode");
+    buzz([120, 50, 200]);
+    impact(14, 0.08);
+  }
+  function updateCrash(dt) {
+    const C = game.crash;
+    if (!C) return;
+    C.t += dt;
+    const p = game.player;
+    // the world crawls while it happens
+    const wdt = dt * (C.blown ? 0.18 : 0.12);
+    updateStars(wdt);
+    updateBullets(wdt, wdt);
+    updateEnemies(wdt);
+    updateParticles(dt);
+    updateFloaters(dt);
+    if (!C.blown) {
+      // spinning out, breaches popping along the hull
+      C.spin += dt * (6 + C.t * 14);
+      p.y = Math.min(H - 24, p.y + dt * 60);
+      p.x += dt * 30;
+      C.pops -= dt;
+      if (C.pops <= 0) {
+        C.pops = 0.09;
+        const ox = (Math.random() - 0.5) * 40 * shipScale();
+        const oy = (Math.random() - 0.5) * 24 * shipScale();
+        burst(p.x + ox, p.y + oy, Math.random() < 0.5 ? "#ffd56a" : "#ff7a2f", 10);
+        ring(p.x + ox, p.y + oy, "#ffb347", 34, 0.25, 3);
+        if (save.shake) game.shake = Math.max(game.shake || 0, 5);
+        playSound("hitHeavy");
+      }
+      if (Math.random() < 0.3) addParticle({ x: p.x, y: p.y, vx: -60 - Math.random() * 60, vy: -30 - Math.random() * 40, life: 0.6, color: "rgba(40,36,46,0.5)", size: 8, type: "smoke", alpha: 0.6, grow: 14, drag: 1.2 });
+      if (C.t >= CRASH_BLOW) crashBlow(C);
+    } else {
+      for (const d of C.pieces) {
+        d.vy += 170 * dt; // they fall away
+        d.vx *= 1 - 0.6 * dt;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.rot += d.vr * dt;
+        d.heat = Math.max(0, d.heat - dt * 0.55);
+        if (d.burn && Math.random() < (PERF.lite ? 0.25 : 0.55)) {
+          addParticle({ x: d.x, y: d.y, vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 30, life: 0.45, color: Math.random() < 0.5 ? "#ff8a2e" : "#ffd56a", size: 3, glow: 12, type: "spark", drag: 2 });
+          if (Math.random() < 0.15) addParticle({ x: d.x, y: d.y, vx: -20, vy: -25, life: 0.6, color: "rgba(36,32,40,0.45)", size: 5, type: "smoke", alpha: 0.5, grow: 10, drag: 1.2 });
+        }
+      }
+      // a late secondary blast on the biggest piece
+      if (!C.second && C.t > CRASH_BLOW + 0.45) {
+        C.second = true;
+        const d = C.pieces[0];
+        if (d) {
+          burst(d.x, d.y, "#ffd56a", 24);
+          ring(d.x, d.y, "#ff7a2f", 90, 0.4, 4);
+          playSound("explode");
+        }
+      }
+    }
+    game.shake = Math.max(0, (game.shake || 0) - dt * 20);
+    if (C.t >= CRASH_END) {
+      game.mode = "play";
+      endRun();
+    }
+  }
+  function drawCrash() {
+    const C = game.crash;
+    if (!C || !C.blown) return;
+    const age = C.t - CRASH_BLOW;
+    // the fireball: fire clouds bloom, cool from white-gold to deep red, then go dark
+    if (age < 1.2 && C.blobs) {
+      ctx.save();
+      for (const b of C.blobs) {
+        const k = (age - b.delay) / 1.0;
+        if (k <= 0 || k >= 1) continue;
+        const R = (26 + 120 * Math.sqrt(k)) * b.size * shipScale();
+        const heat = 1 - k;
+        // a dark, sooty body first (so it isn't just a glow)
+        ctx.globalCompositeOperation = "source-over";
+        const s1 = ctx.createRadialGradient(b.x, b.y, R * 0.2, b.x, b.y, R);
+        s1.addColorStop(0, `rgba(70,22,12,${(0.55 * Math.min(1, k * 3) * heat).toFixed(3)})`);
+        s1.addColorStop(1, "rgba(30,10,8,0)");
+        ctx.fillStyle = s1;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, R, 0, Math.PI * 2);
+        ctx.fill();
+        // then the burning light
+        ctx.globalCompositeOperation = "lighter";
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, R * 0.9);
+        g.addColorStop(0, `rgba(255,${Math.round(200 + 50 * heat)},${Math.round(120 * heat)},${(0.9 * heat * heat).toFixed(3)})`);
+        g.addColorStop(0.45, `rgba(255,${Math.round(110 + 60 * heat)},30,${(0.75 * heat).toFixed(3)})`);
+        g.addColorStop(0.8, `rgba(200,40,20,${(0.35 * heat).toFixed(3)})`);
+        g.addColorStop(1, "rgba(120,10,5,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, R * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    // the burning hull pieces
+    for (const d of C.pieces) {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.rot);
+      ctx.beginPath();
+      d.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      // painted metal: the ship's colour, lit from above, charred
+      ctx.fillStyle = d.color;
+      ctx.fill();
+      const span = Math.max(...d.pts.map(([x, y]) => Math.hypot(x, y)));
+      const lit = ctx.createLinearGradient(0, -span, 0, span);
+      lit.addColorStop(0, "rgba(255,255,255,0.35)");
+      lit.addColorStop(0.5, "rgba(40,40,50,0.15)");
+      lit.addColorStop(1, "rgba(5,5,10,0.7)");
+      ctx.fillStyle = lit;
+      ctx.fill();
+      // a panel seam across the bigger pieces
+      if (span > 9) {
+        ctx.strokeStyle = "rgba(10,10,16,0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-span * 0.5, -span * 0.1);
+        ctx.lineTo(span * 0.5, span * 0.15);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(12,8,10,0.85)";
+      ctx.stroke();
+      if (d.heat > 0.03) {
+        // white-hot torn edges cooling to red
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = `rgba(255,${Math.round(90 + 150 * d.heat)},${Math.round(20 + 100 * d.heat * d.heat)},${(0.9 * d.heat).toFixed(2)})`;
+        ctx.stroke();
+        glowAt(0, 0, span * 2.2, "#ff6a2e", 0.35 * d.heat);
+      }
+      ctx.restore();
+    }
+  }
+
 
   function hideDying() {
     game.dying = null;
