@@ -2390,6 +2390,7 @@
     updatePartDrops(wdt);
     updateParticles(wdt);
     updateFloaters(dt);
+    moveMemes(dt);
     xHook("update", dt);
     updateHud();
     game.bossIntro = Math.max(0, game.bossIntro - dt);
@@ -5733,6 +5734,7 @@
       if (mine && !shot.grazed && !shot.dead && p.inv <= 0 && Math.hypot(shot.x - p.x, shot.y - p.y) < shot.r + p.r + 20) {
         shot.grazed = true;
         game.grazes += 1;
+        if (game.mv) game.mv.grazes.push(game.time);
         // A really close one: a split second of bullet time.
         if (Math.hypot(shot.x - p.x, shot.y - p.y) < shot.r + p.r + 8 && game.time - (game.dodgeAt ?? -9) > 4) {
           game.dodgeAt = game.time;
@@ -6296,6 +6298,7 @@
     e.dead = true;
     e.scored = true;
     xHook("kill", e);
+    if (game.mv && e.kind !== "asteroid") game.mv.kills.push(game.time);
     if (e.mon) monsterDeath(e);
     game.kills += 1;
     checkKillGuns();
@@ -6553,6 +6556,10 @@
       const foe = game.boss && !game.boss.dead && game.boss.roared && game.boss.bossType !== "meme" ? game.boss : game.enemies.find((x) => x.kind === "elite" && !x.dead && x.x < W);
       game.hitTimes = (game.hitTimes || []).filter((t) => game.time - t < 4);
       game.hitTimes.push(game.time);
+      if (game.mv) {
+        game.mv.grazes = [];
+        game.mv.lastHit = game.time;
+      }
       if (foe && game.hitTimes.length >= 3 && game.shield > 0) {
         game.hitTimes = [];
         bossTalk("bacchi", foe);
@@ -26840,13 +26847,84 @@
     ironman: { line: "I am Iron Man!", who: "you", cd: 120 },
     aag: { line: "Aag laga di!", who: "you", cd: 120 },
     khatam: { line: "Khatam, tata, bye bye!", who: "you", cd: 120 },
-    serious: { line: "Why so serious?", who: "swarm", off: true }
+    serious: { line: "Why so serious?", who: "swarm", off: true },
+    // movement memes (moveMemes): same clips, said only when your flying matches the words
+    zigzag: { clip: "goli", line: "Goli beta, masti nahi!", who: "boss", cd: 150 },
+    rush: { clip: "jalwa", line: "Jalwa hai hamara!", who: "you", cd: 150 },
+    faceoff: { clip: "hato", line: "Jaldi waha se hato!", who: "boss", cd: 150 }
   };
   const TALK_GAP = 18;
   const TALK_GAP_CALM = 40; // outside boss fights
   const TALK_PER_FIGHT = 2;
   const TALK_REPEAT = 150; // seconds before the same line can come back
   const TALK_QUIET_START = 20; // seconds at the start of a run with no lines
+
+  // ---------------------------------------------------------------------------
+  // Movement memes: the meme lines above, said when HOW YOU FLY matches the
+  // words. Solo runs only (talkAllowed), and every line still goes through
+  // bossTalk's rules (quiet start, 18/40 s gaps, 2 per boss fight, a long
+  // cool-down per clip), so they stay rare. Each pattern has to last, not
+  // just flash past for one frame:
+  //   3 close grazes in 5 s, no hit           you:  "Don ko pakadna mushkil hi nahi, namumkin hai!"
+  //   zig-zagging hard in a boss fight        boss: "Goli beta, masti nahi!"
+  //   hiding at the back edge in a boss fight boss: "Choti bacchi ho kya?"
+  //   parked right in the boss's face         boss: "Jaldi waha se hato!" (get away from there)
+  //   flying up front and killing 4 in 3 s    you:  "Jalwa hai hamara!"
+  //   below 20% hull, then 8 s untouched      you:  "Tere ko kya lagta tha... nahi lautenge?"
+  // ---------------------------------------------------------------------------
+  function moveMemes(dt) {
+    if (!talkAllowed() || save.memesMuted || game.mode !== "play") return;
+    const p = game.player;
+    const M = game.mv && game.mv.run === game.runId ? game.mv : (game.mv = { run: game.runId, pts: [], acc: 0, grazes: [], kills: [], lastHit: -99, back: 0, close: 0, low: 0 });
+    M.acc += dt;
+    if (M.acc >= 0.1) {
+      M.acc = 0;
+      M.pts.push(p.x, p.y);
+      if (M.pts.length > 60) M.pts.splice(0, 2); // the last 3 s
+    }
+    const boss = game.boss && !game.boss.dead && game.boss.roared && game.boss.bossType !== "meme" ? game.boss : null;
+    // dodge streak
+    M.grazes = M.grazes.filter((t) => game.time - t < 5);
+    if (M.grazes.length >= 3 && game.time - M.lastHit > 5 && bossTalk("don", boss)) M.grazes = [];
+    // a run of kills while flying up front
+    M.kills = M.kills.filter((t) => game.time - t < 3);
+    if (M.kills.length >= 4 && p.x > W * 0.6 && bossTalk("rush", null)) M.kills = [];
+    // comeback: dropped below 20%, then 8 s without a hit
+    const hp = game.shield / maxRocketHealth();
+    if (hp > 0 && hp < 0.2 && !M.low) M.low = game.time;
+    if (M.low && hp > 0 && game.time - M.low > 8 && game.time - M.lastHit > 8 && bossTalk("nahi", boss)) M.low = 0;
+    if (!boss) {
+      M.back = 0;
+      M.close = 0;
+      return;
+    }
+    // hiding: at the back edge, barely moving, for 7 s
+    const n = M.pts.length / 2;
+    let travel = 0;
+    for (let i = 2; i < M.pts.length; i += 2) travel += Math.hypot(M.pts[i] - M.pts[i - 2], M.pts[i + 1] - M.pts[i - 1]);
+    M.back = p.x < W * 0.14 && n >= 30 && travel < H * 0.9 ? M.back + dt : 0;
+    if (M.back > 7 && bossTalk("bacchi", boss)) M.back = 0;
+    // parked in the boss's face for 1.5 s
+    M.close = Math.hypot(p.x - boss.x, p.y - boss.y) < boss.r + 95 ? M.close + dt : 0;
+    if (M.close > 1.5 && bossTalk("faceoff", boss)) M.close = 0;
+    // zig-zag: 6+ sharp up/down turns in the last 3 s, at speed
+    if (n >= 20) {
+      let turns = 0;
+      let dir = 0;
+      let run = 0;
+      for (let i = 3; i < M.pts.length; i += 2) {
+        const dy = M.pts[i] - M.pts[i - 2];
+        run += Math.abs(dy);
+        const d = dy > 3 ? 1 : dy < -3 ? -1 : 0;
+        if (d && dir && d !== dir && run > 40) {
+          turns += 1;
+          run = 0;
+        }
+        if (d) dir = d;
+      }
+      if (turns >= 6 && bossTalk("zigzag", boss)) M.pts.length = 0;
+    }
+  }
 
   function talkAllowed() {
     return !game.challenge && !online.enabled && !game.multiplayer && Boolean(window.STAR_DEFENDER_MEMES) && !save.talkOff;
@@ -26861,7 +26939,10 @@
     game.talkCd = game.talkCd || {};
     // once per fight, and the same line not again for a while even in the
     // next fight, so no boss repeats the last boss's line
-    if (game.talk.said[key] || game.time - (game.talkCd[key] ?? -1e9) < (L.cd || TALK_REPEAT)) return false;
+    const clip = L.clip || key; // lines sharing a clip share its cool-down
+    if (game.talk.said[key] || game.time - (game.talkCd[clip] ?? -1e9) < (L.cd || TALK_REPEAT)) return false;
+    // Captain Nova is on the radio: a meme waits rather than talk over her
+    if (!force && window.RGX && typeof window.RGX.speaking === "function" && window.RGX.speaking()) return false;
     const inFight = Boolean(game.boss && !game.boss.dead);
     // even a must-say line waits a moment if another one was just said
     if (force && !L.last && game.time - game.talk.at < 5) return false;
@@ -26870,7 +26951,7 @@
       if (game.time - game.talk.at < (inFight ? TALK_GAP : TALK_GAP_CALM)) return false;
       if (inFight && (game.talk.count || 0) >= TALK_PER_FIGHT) return false;
     }
-    game.talkCd[key] = game.time;
+    game.talkCd[clip] = game.time;
     game.talk.said[key] = true;
     game.talk.at = game.time;
     if (inFight) game.talk.count = (game.talk.count || 0) + 1;
@@ -26883,7 +26964,7 @@
       }
       memeAudio.playing.delete("talk");
     }
-    playMeme(key, "talk");
+    playMeme(clip, "talk");
     const who = L.who === "boss" && e && !e.dead ? e : game.player;
     const x = L.who === "boss" && e ? clamp(e.x - (e.r || 40) * 0.6, 120, W - 120) : clamp(who.x + 90, 120, W - 140);
     const y = L.who === "boss" && e ? Math.max(70, e.y - (e.r || 40) - 34) : Math.max(70, who.y - 60);
@@ -28256,6 +28337,7 @@
     },
     saveGame: () => saveGame(),
     pilotName: () => pilotName() || "pilot",
+    talking: () => Boolean(game.talkBubble && game.time - game.talkBubble.at < game.talkBubble.life),
     maxHealth: () => maxRocketHealth(),
     floater: (x, y, text, color, life, size) => floater(x, y, text, color, life, size),
     flashEvent: (text) => flashEvent(text),

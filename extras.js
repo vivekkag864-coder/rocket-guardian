@@ -115,6 +115,9 @@
     const now = performance.now() / 1000;
     const gap = opt.force ? 0 : opt.prio >= 3 ? 2 : opt.prio === 2 ? 5 : 9;
     if (now - nova.last < gap) return false;
+    // a meme line is playing: only urgent radio talks over it
+    const hh = host();
+    if (!opt.force && (opt.prio || 1) < 3 && hh && hh.talking && hh.talking()) return false;
     nova.last = now;
     buildComm();
     const h = host();
@@ -1443,6 +1446,7 @@
   }
 
   window.RGX = { runStart, update, frozen, hit, kill, dying, runEnd, spawn, drawBack, drawMarks, drawFront, rewind, openForge, say, _state: () => run,
+    speaking: () => Boolean(nova.el && nova.el.classList.contains("on")),
     // test hook (only with the rgxTest flag set): queue a forge fight without the server
     _testForge(design, by) {
       if (!testFlags()) return false;
