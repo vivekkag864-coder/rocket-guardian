@@ -41,10 +41,21 @@
     sector: { name: "Sector Jumper", desc: "Warp into the {sector}.", metric: "sector", icon: "warp", req: [2, 2, 3, 4, 4] },
     altitude: { name: "High Orbit", desc: "Reach {n} m altitude.", metric: "altitude", icon: "orbit", req: [60000, 100000, 160000, 260000, 420000] },
     fuel: { name: "Efficient Return", desc: "Finish a flight with at least {n}% fuel.", metric: "fuelLeft", endOnly: true, icon: "fuel", req: [25, 35, 45, 55, 65] },
-    discovery: { name: "Unknown Signal", desc: "Discover a new cosmic object.", metric: "discoveries", icon: "planet", req: [1, 1, 1, 1, 1] }
+    discovery: { name: "Unknown Signal", desc: "Discover a new cosmic object.", metric: "discoveries", icon: "planet", req: [1, 1, 1, 1, 1] },
+    // ---- skill and story missions (stats from extras.js / story.js) ----------
+    spare: { name: "Merciful", desc: "Spare {n} enemies waving a white flag (don't shoot them) in one flight.", metric: "spared", icon: "flag", req: [1, 2, 3, 5, 8] },
+    noMercy: { name: "No Mercy", desc: "Shoot down {n} enemies waving a white flag in one flight.", metric: "noMercy", icon: "skull", req: [1, 2, 3, 4, 6] },
+    terrify: { name: "Fear Factor", desc: "Make {n} enemies panic in one flight (they panic on a big combo).", metric: "terrified", icon: "combo", req: [6, 12, 20, 30, 45] },
+    untouchable: { name: "Untouchable", desc: "Fly {n} seconds in a row without getting hit.", metric: "untouchable", icon: "ghost", req: [30, 45, 70, 100, 150] },
+    clutch: { name: "Clutch Rewind", desc: "Use your rewind, then survive {n} more seconds.", metric: "clutchRewind", icon: "rewind", req: [10, 20, 30, 45, 60] },
+    flawless: { name: "Flawless Victory", desc: "Defeat {n} {boss} without taking a hit during the fight.", metric: "flawlessBoss", icon: "skull", req: [1, 1, 1, 2, 2] },
+    lastStand: { name: "Last Stand", desc: "Defeat a boss with 15% hull or less.", metric: "lastStand", icon: "skull", req: [1, 1, 1, 1, 1] },
+    speedKill: { name: "Speed Kill", desc: "Defeat {n} {boss} within 40 seconds of it arriving.", metric: "speedKill", icon: "hourglass", req: [1, 1, 1, 2, 3] },
+    multiKill: { name: "Chain Reaction", desc: "Destroy {n} enemies within one second.", metric: "multiKill", icon: "target", req: [3, 4, 5, 6, 8] },
+    matrix: { name: "Matrix Mode", desc: "Pull off {n} PERFECT DODGES in one flight.", metric: "perfectDodges", icon: "spark", req: [2, 3, 5, 7, 10] }
   };
-  const DAILY_POOL = ["distance", "kills", "killsTotal", "boss", "grazes", "surges", "dashes", "wave", "combo", "score", "scoreTotal", "collection", "asteroid", "flights", "sector", "fuel"];
-  const CONTRACT_POOL = ["kills", "grazes", "wave", "combo", "score", "surges", "dashes", "boss", "altitude", "collection", "killsTotal", "scoreTotal"];
+  const DAILY_POOL = ["distance", "kills", "killsTotal", "boss", "grazes", "surges", "dashes", "wave", "combo", "score", "scoreTotal", "collection", "asteroid", "flights", "sector", "fuel", "spare", "noMercy", "terrify", "untouchable", "clutch", "flawless", "lastStand", "speedKill", "multiKill", "matrix"];
+  const CONTRACT_POOL = ["kills", "grazes", "wave", "combo", "score", "surges", "dashes", "boss", "altitude", "collection", "killsTotal", "scoreTotal", "spare", "terrify", "untouchable", "clutch", "multiKill", "matrix", "speedKill"];
 
   // Bonus for claiming every daily mission, day 1 to 7 of a streak.
   const STREAK_REWARDS = [
@@ -94,6 +105,66 @@
         { metric: "grazes", label: "Graze 80 shots this week", required: 80, cumulative: true }
       ],
       reward: { coins: 10000, xp: 1800, badge: "Ace Pilot" }
+    },
+    {
+      key: "mercy",
+      name: "Operation Mercy",
+      description: "Win without hate: make 60 enemies panic, spare 8 of them, and hit a x25 combo.",
+      icon: "flag",
+      objectives: [
+        { metric: "terrified", label: "Make 60 enemies panic this week", required: 60, cumulative: true },
+        { metric: "spared", label: "Spare 8 surrendering enemies this week", required: 8, cumulative: true },
+        { metric: "combo", label: "Reach a x25 combo", required: 25 }
+      ],
+      reward: { coins: 10000, xp: 1800, badge: "Peacekeeper" }
+    },
+    {
+      key: "ghost",
+      name: "Ghost Protocol",
+      description: "Be impossible to hit: 90 seconds untouched, 12 perfect dodges and one flawless boss.",
+      icon: "ghost",
+      objectives: [
+        { metric: "untouchable", label: "Fly 90 s without a hit", required: 90 },
+        { metric: "perfectDodges", label: "12 perfect dodges this week", required: 12, cumulative: true },
+        { metric: "flawlessBoss", label: "Defeat a boss without a hit", required: 1 }
+      ],
+      reward: { coins: 10000, xp: 1800, badge: "Ghost" }
+    },
+    {
+      key: "timethief",
+      name: "Time Thief",
+      description: "Bend time: survive 30 s after a rewind, trigger 3 Chrono Surges in one flight, and kill a boss in under 40 s.",
+      icon: "rewind",
+      objectives: [
+        { metric: "clutchRewind", label: "Survive 30 s after a rewind", required: 30 },
+        { metric: "surges", label: "3 Chrono Surges in one flight", required: 3 },
+        { metric: "speedKill", label: "A boss down in under 40 s", required: 1 }
+      ],
+      reward: { coins: 10000, xp: 1800, badge: "Time Thief" }
+    },
+    {
+      key: "chosen",
+      name: "Nova's Chosen",
+      description: "Follow the story: clear 3 new story chapters, defeat 3 bosses and score 30,000 in one flight this week.",
+      icon: "book",
+      objectives: [
+        { metric: "storyClears", label: "Clear 3 new story chapters", required: 3, cumulative: true },
+        { metric: "bossKills", label: "Defeat 3 bosses this week", required: 3, cumulative: true },
+        { metric: "score", label: "Score 30,000 in one flight", required: 30000 }
+      ],
+      reward: { coins: 10000, xp: 1800, badge: "Nova's Chosen" }
+    },
+    {
+      key: "showman",
+      name: "Showman",
+      description: "Put on a show: a 6-kill chain reaction, no mercy for 3 white flags, and a last stand against a boss.",
+      icon: "target",
+      objectives: [
+        { metric: "multiKill", label: "6 kills within one second", required: 6 },
+        { metric: "noMercy", label: "Shoot down 3 white flags this week", required: 3, cumulative: true },
+        { metric: "lastStand", label: "Beat a boss with 15% hull or less", required: 1 }
+      ],
+      reward: { coins: 10000, xp: 1800, badge: "Showman" }
     }
   ];
 
@@ -233,7 +304,7 @@
     const required = t.req[level];
     let description = t.desc.replace("{n}", required.toLocaleString("en-US"));
     if (type === "sector") description = description.replace("{sector}", SECTOR_NAMES[Math.min(3, required - 1)]);
-    if (type === "boss") description = description.replace("{boss}", required === 1 ? "boss" : "bosses");
+    if (type === "boss" || type === "flawless" || type === "speedKill") description = description.replace("{boss}", required === 1 ? "boss" : "bosses");
     return {
       id: `${scope}-${type}-${difficulty.toLowerCase()}-${key}-${slot}`,
       scope,

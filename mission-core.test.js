@@ -12,7 +12,7 @@ function test(name, fn) {
 }
 
 const DAY1 = Date.UTC(2026, 7, 22, 10);
-const BIG = { distance: 1e7, kills: 1e5, bossKills: 50, grazes: 1e4, surges: 50, dashes: 1e4, wave: 99, combo: 99, score: 1e8, objectsCollected: 1e4, asteroidsDodged: 1e4, sector: 4, altitude: 1e8, fuelLeft: 99, discoveries: 3, collisions: 0, destinationMars: 1 };
+const BIG = { distance: 1e7, kills: 1e5, bossKills: 50, grazes: 1e4, surges: 50, dashes: 1e4, wave: 99, combo: 99, score: 1e8, objectsCollected: 1e4, asteroidsDodged: 1e4, sector: 4, altitude: 1e8, fuelLeft: 99, discoveries: 3, collisions: 0, destinationMars: 1, spared: 99, noMercy: 99, terrified: 999, untouchable: 999, clutchRewind: 999, flawlessBoss: 9, lastStand: 9, speedKill: 9, multiKill: 99, perfectDodges: 99, storyClears: 9 };
 
 test("generates one easy, medium, and hard daily mission", () => {
   const state = Mission.ensureState({}, DAY1);
@@ -177,4 +177,25 @@ test("a save without mission data loads instead of throwing (which would wipe th
   const Prog = require("./progression-core.js");
   const prog = Prog.ensureProgression(null);
   assert.ok(prog && prog.upgrades && typeof prog.xp === "number");
+});
+
+test("every mission type and weekly operation can be completed and reads cleanly", () => {
+  for (const [type, t] of Object.entries(Mission.TYPES || {})) {
+    for (const level of ["Easy", "Medium", "Hard", "Extreme", "Legendary"]) {
+      assert.ok(t.req[["Easy", "Medium", "Hard", "Extreme", "Legendary"].indexOf(level)] > 0, `${type} ${level}`);
+    }
+  }
+  // the new skill missions appear in the daily rotation over a few weeks
+  const seen = new Set();
+  for (let d = 0; d < 60; d += 1) for (const m of Mission.ensureState({}, DAY1 + d * 86400000).daily.missions) {
+    seen.add(m.type);
+    assert.ok(!m.description.includes("{"), `${m.type} text`);
+    const done = Mission.updateAll({ ...Mission.ensureState({}, DAY1 + d * 86400000) }, BIG, true);
+    for (const x of done.daily.missions) if (x.type !== "flights") assert.ok(x.completed, `${x.type} completes`);
+  }
+  for (const t of ["spare", "terrify", "untouchable", "clutch", "matrix"]) assert.ok(seen.has(t), `${t} shows up in dailies`);
+  for (let w = 0; w < 40; w += 1) {
+    const s = Mission.updateAll(Mission.ensureState({}, DAY1 + w * 7 * 86400000), BIG, true);
+    assert.ok(s.weekly.mission.completed, `${s.weekly.mission.name} completes`);
+  }
 });

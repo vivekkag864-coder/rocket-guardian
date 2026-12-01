@@ -1843,6 +1843,7 @@
     game.bossIntro = 0;
     game.bossDeath = null;
     game.grazes = 0;
+    game.perfectDodges = 0;
     game.orbitShot = 0;
     buildSectorArt(0);
     game.flightTime = 0;
@@ -5738,6 +5739,7 @@
         // A really close one: a split second of bullet time.
         if (Math.hypot(shot.x - p.x, shot.y - p.y) < shot.r + p.r + 8 && game.time - (game.dodgeAt ?? -9) > 4) {
           game.dodgeAt = game.time;
+          game.perfectDodges = (game.perfectDodges || 0) + 1;
           game.slowmo = Math.max(game.slowmo || 0, 0.32);
           floater(p.x + 20, p.y - 44, "PERFECT DODGE", "#ffffff", 0.9, 16);
           if (game.boss && !game.boss.dead && game.boss.bossType !== "meme") bossTalk("don", game.boss);
@@ -24618,6 +24620,10 @@
     warp: '<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 1 9 9M12 21a9 9 0 0 1-9-9M5.6 5.6A9 9 0 0 1 12 3M18.4 18.4A9 9 0 0 1 12 21"/>',
     orbit: '<circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/>',
     fuel: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h6"/>',
+    flag: '<path d="M6 21V4"/><path d="M6 4c4-2 6 2 12 0v8c-6 2-8-2-12 0"/>',
+    ghost: '<path d="M6 20V10a6 6 0 0 1 12 0v10l-2-2-2 2-2-2-2 2-2-2z"/><circle cx="10" cy="11" r="1"/><circle cx="14" cy="11" r="1"/>',
+    rewind: '<path d="M11 6v12L3 12zM20 6v12l-8-6z"/>',
+    book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
     planet: '<circle cx="12" cy="12" r="5.2"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-22 12 12)"/>'
   };
   const DIFF_COLOR = { Easy: "#72ff9f", Medium: "#63d7ff", Hard: "#ffd56a", Extreme: "#ff8a5c", Legendary: "#ff5cf0" };
@@ -25013,7 +25019,10 @@
       destinationMoon: game.altitude >= 3000 ? 1 : 0,
       destinationMars: game.distance >= 100000 ? 1 : 0,
       destinationJupiter: game.distance >= 180000 ? 1 : 0,
-      destinationSaturn: game.distance >= 260000 ? 1 : 0
+      destinationSaturn: game.distance >= 260000 ? 1 : 0,
+      perfectDodges: game.perfectDodges || 0,
+      // extras.js: mercy, panic, rewind, boss feats, story
+      ...(xHook("missionStats") || {})
     };
   }
 

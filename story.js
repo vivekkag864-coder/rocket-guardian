@@ -822,6 +822,7 @@
     const C = CHAPTERS[st.ch];
     const first = !S().done[st.ch];
     S().done[st.ch] = S().done[st.ch] || today();
+    if (run.ms && first) run.ms.storyClears += 1; // replays don't count for missions
     h.saveGame();
     if (first) h.award(1500, `story:${st.ch}:${Date.now()}`);
     h.flashEvent(`CHAPTER ${st.ch + 1} COMPLETE`);

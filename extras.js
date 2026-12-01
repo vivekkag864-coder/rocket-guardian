@@ -284,6 +284,7 @@
   // ---------------------------------------------------------------------------
   let run = null;
   let pendingForge = null;
+  let lastStats = null;
 
   function runStart(special) {
     const h = host();
@@ -305,8 +306,13 @@
       fwNext: 0.5,
       forge,
       story: !forge && window.RGStory ? window.RGStory.take(special) : null,
-      kills: 0
+      kills: 0,
+      // mission stats (see missionStats)
+      ms: { spared: 0, noMercy: 0, terrified: 0, untouchable: 0, clutchRewind: 0, flawlessBoss: 0, lastStand: 0, speedKill: 0, multiKill: 0, storyClears: 0 },
+      killTimes: [],
+      rwAt: 0
     };
+    lastStats = run.ms;
     rwButton(true);
   }
 
@@ -338,6 +344,11 @@
     if (g.mode !== "play") return;
     run.t += dt;
     record(dt);
+    {
+      const M = run.ms;
+      M.untouchable = Math.max(M.untouchable, Math.floor(Math.min(run.t, g.time - (g.lastHitAt ?? -1e9))));
+      if (run.rwAt && g.shield > 0) M.clutchRewind = Math.max(M.clutchRewind, Math.floor(run.t - run.rwAt));
+    }
     novaTick(h, g);
     if (!run.special && !run.forge && !run.story) worldTick(h, g);
     effectsTick(dt, h);
@@ -404,6 +415,10 @@
         continue;
       }
       if (!e.fear) {
+        if (!e.wasScared) {
+          e.wasScared = true;
+          run.ms.terrified += 1;
+        }
         e.fear = 0.0001;
         e.fearDelay = Math.random() * 0.5;
         e.fx = e.x;
@@ -475,6 +490,7 @@
       if (F.t >= 2.5) {
         F.spared = true;
         P.spared += 1;
+        run.ms.spared += 1;
         h.award(250, `${e.id}:spared`);
         h.floater(e.x, e.y - 28, "SPARED +250", "#ffffff", 1.2, 16);
         h.ring(e.x, e.y, "#ffffff", 70, 0.4, 3);
@@ -507,6 +523,7 @@
     const boss = g.boss && !g.boss.dead ? g.boss : null;
     if (boss && boss.roared && v.bossSeen !== boss) {
       v.bossSeen = boss;
+      boss.xSeenAt = run.t;
       if (!boss.forge) say(line("boss", h.bossLabel(boss)), { prio: 2, mood: "hype" });
     }
     if (g.combo >= 50 && v.combo < 50) {
@@ -540,7 +557,20 @@
     if (!run || !h) return;
     run.kills += 1;
     const g = h.game;
+    if (e.kind !== "asteroid") {
+      run.killTimes.push(run.t);
+      while (run.killTimes.length && run.t - run.killTimes[0] > 1) run.killTimes.shift();
+      run.ms.multiKill = Math.max(run.ms.multiKill, run.killTimes.length);
+    }
+    if (e.kind === "boss") {
+      // feats against a boss (the game counts the hits it landed)
+      const pct = g.shield / (h.maxHealth() || 100);
+      if ((g.bossHitsTaken || 0) === 0) run.ms.flawlessBoss += 1;
+      if (pct > 0 && pct <= 0.15) run.ms.lastStand += 1;
+      if (e.xSeenAt !== undefined && run.t - e.xSeenAt <= 40) run.ms.speedKill += 1;
+    }
     if (e.flag && !e.flag.spared) {
+      run.ms.noMercy += 1;
       h.floater(e.x, e.y - 28, "NO MERCY", "#ff5c7a", 1, 16);
       const P = run.pn;
       if (P && (P.merciless += 1) === 2) say(pick(["Ruthless. I like it. Kind of.", "They had a white flag! ...Okay, fair, they also had guns."]), { mood: "roast" });
@@ -698,6 +728,7 @@
     h.floater(g.player.x + 30, g.player.y - 46, "REWIND", "#7fd8ff", 1.2, 20);
     run.rw.anim = null;
     run.rw.after = run.t + 7;
+    run.rwAt = run.t;
   }
 
   // the button
@@ -1666,6 +1697,7 @@
   }
 
   window.RGX = { runStart, update, frozen, hit, kill, dying, runEnd, spawn, drawBack, drawMarks, drawFront, rewind, openForge, say, _state: () => run,
+    missionStats: () => ({ ...(run ? run.ms : lastStats || {}) }),
     speaking: () => Boolean(nova.el && nova.el.classList.contains("on")),
     // test hook (only with the rgxTest flag set): queue a forge fight without the server
     _testForge(design, by) {
