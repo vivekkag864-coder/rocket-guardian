@@ -1705,9 +1705,210 @@
     if (b) b.addEventListener("click", () => openForge());
   }
 
+
+  // ---------------------------------------------------------------------------
+  // Pilot profile: create your pilot (name + portrait) after signing in, and
+  // edit it any time from the pilot plate on the menu.
+  // ---------------------------------------------------------------------------
+  const AVATARS = [
+    { name: "Azure", ring: "#6fd0ff" },
+    { name: "Violet", ring: "#8f7bff" },
+    { name: "Neon", ring: "#ff4fc8" },
+    { name: "Inferno", ring: "#ff6a3d" },
+    { name: "Toxic", ring: "#7dff4f" },
+    { name: "Emerald", ring: "#3dffa8" },
+    { name: "Gold", ring: "#ffc83d" },
+    { name: "Shadow", ring: "#c9d0dc" }
+  ];
+  const AV_SRC = "menu3/avatars8.webp?v=1";
+  const pilot = { el: null, mode: "create", av: 0 };
+  function avIndex() {
+    const i = Math.floor(Number(S().pilotAvatar));
+    return i >= 0 && i < AVATARS.length ? i : 0;
+  }
+  function avStyle(i) {
+    // one strip of 8 portraits; show the i-th
+    return `background-image:url(${AV_SRC});background-size:800% 100%;background-position:${(i / (AVATARS.length - 1)) * 100}% 0;--ring:${AVATARS[i].ring}`;
+  }
+  function cleanPilotName(v) {
+    return String(v || "").replace(/[^\p{L}\p{N} _.-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 16);
+  }
+  function applyAvatar() {
+    const i = avIndex();
+    document.querySelectorAll(".m3-avatar").forEach((img) => {
+      if (!S().pilotMade && !S().pilotAvatar) return;
+      if (img.dataset.av === String(i)) return;
+      img.dataset.av = String(i);
+      img.src = AV_SRC;
+      img.style.objectFit = "cover";
+      img.style.objectPosition = `${(i / (AVATARS.length - 1)) * 100}% 0`;
+      img.style.boxShadow = `0 0 0 calc(0.4 * var(--h)) ${AVATARS[i].ring}, 0 0 calc(1.6 * var(--h)) ${AVATARS[i].ring}aa`;
+    });
+  }
+  function buildPilot() {
+    if (pilot.el) return;
+    const el = document.createElement("div");
+    el.id = "pilotModal";
+    el.className = "pilot-modal";
+    el.hidden = true;
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-labelledby", "plTitle");
+    el.innerHTML = `
+      <div class="pl-card">
+        <button type="button" class="pl-close" aria-label="Close">✕</button>
+        <div class="pl-show">
+          <div class="pl-big"></div>
+          <b class="pl-name" data-no-i18n>Pilot</b>
+          <span class="pl-rank"></span>
+          <div class="pl-stats"></div>
+        </div>
+        <div class="pl-form">
+          <h2 id="plTitle">CREATE YOUR PILOT</h2>
+          <p class="pl-lead">This is how other pilots see you on leaderboards and in online battles.</p>
+          <label class="pl-field"><span>Pilot name</span>
+            <input class="pl-input arcade-input" maxlength="16" placeholder="Your pilot name" autocomplete="nickname" spellcheck="false">
+          </label>
+          <span class="pl-label">Choose your look</span>
+          <div class="pl-avs" role="radiogroup" aria-label="Pilot portrait">
+            ${AVATARS.map((a, i) => `<button type="button" class="pl-av" data-av="${i}" role="radio" aria-label="${a.name}" style="${avStyle(i)}"><i>${a.name}</i></button>`).join("")}
+          </div>
+          <p class="pl-msg" aria-live="polite"></p>
+          <div class="pl-foot">
+            <button type="button" class="pl-skip">Skip for now</button>
+            <button type="button" class="pl-go">Create pilot</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+    pilot.el = el;
+    const input = el.querySelector(".pl-input");
+    input.addEventListener("input", refreshPilot);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") savePilot();
+    });
+    el.addEventListener("click", (e) => {
+      const av = e.target.closest(".pl-av");
+      if (av) {
+        pilot.av = Number(av.dataset.av) || 0;
+        tap(880);
+        return refreshPilot();
+      }
+      if (e.target.closest(".pl-go")) return savePilot();
+      if (e.target.closest(".pl-skip, .pl-close")) return closePilot(true);
+      if (e.target === el && pilot.mode === "edit") closePilot(false);
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        closePilot(true);
+      }
+    });
+  }
+  function tap(f) {
+    const h = host();
+    if (h) h.beep(f || 990, 0.012, 0.05, "sine");
+  }
+  function refreshPilot() {
+    const el = pilot.el;
+    if (!el) return;
+    const name = cleanPilotName(el.querySelector(".pl-input").value);
+    el.querySelector(".pl-big").setAttribute("style", avStyle(pilot.av));
+    el.querySelector(".pl-name").textContent = name || "Your name";
+    el.querySelectorAll(".pl-av").forEach((b) => {
+      const on = Number(b.dataset.av) === pilot.av;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+    el.style.setProperty("--ring", AVATARS[pilot.av].ring);
+    const msg = el.querySelector(".pl-msg");
+    msg.textContent = name.length && name.length < 3 ? "At least 3 letters or numbers." : "";
+    msg.classList.toggle("bad", Boolean(msg.textContent));
+  }
+  function openPilot(mode) {
+    buildPilot();
+    const el = pilot.el;
+    const h = host();
+    pilot.mode = mode === "edit" ? "edit" : "create";
+    pilot.av = avIndex();
+    const create = pilot.mode === "create";
+    el.querySelector("#plTitle").textContent = create ? "CREATE YOUR PILOT" : "PILOT PROFILE";
+    el.querySelector(".pl-go").textContent = create ? "Create pilot" : "Save";
+    el.querySelector(".pl-skip").hidden = !create;
+    el.querySelector(".pl-close").hidden = create;
+    const current = h ? h.pilotName() : "";
+    el.querySelector(".pl-input").value = current && current !== "pilot" ? current : "";
+    const txt = (id) => (($(id) || {}).textContent || "").trim();
+    el.querySelector(".pl-rank").textContent = [txt("lbRank") || "Rookie", txt("axLv") || "Lv. 1"].join(" · ");
+    const st = S();
+    const stats = [["Best", txt("lbBest") || "First flight"], ["Story", `${Number(st.storyClears) || 0} cleared`]];
+    el.querySelector(".pl-stats").innerHTML = stats.map(([k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join("");
+    el.hidden = false;
+    refreshPilot();
+    if (!(h && h.touch)) setTimeout(() => el.querySelector(".pl-input").focus(), 60);
+  }
+  function savePilot() {
+    const el = pilot.el;
+    const h = host();
+    if (!el || !h) return;
+    const name = cleanPilotName(el.querySelector(".pl-input").value);
+    if (name.length < 3) {
+      const msg = el.querySelector(".pl-msg");
+      msg.textContent = "Pick a name with at least 3 letters or numbers.";
+      msg.classList.add("bad");
+      el.querySelector(".pl-input").focus();
+      return;
+    }
+    const was = pilot.mode;
+    h.setPilotName(name);
+    S().pilotAvatar = pilot.av;
+    S().pilotMade = 1;
+    h.saveGame();
+    applyAvatar();
+    tap(1320);
+    el.hidden = true;
+    if (was === "create") h.toast({ title: `Welcome, ${name}!`, text: "Your pilot is ready. Tap your portrait any time to change it." });
+  }
+  function closePilot(skipped) {
+    const el = pilot.el;
+    if (!el) return;
+    el.hidden = true;
+    if (skipped && pilot.mode === "create") {
+      // keep the auto callsign; don't ask again (the portrait still opens it)
+      S().pilotMade = 1;
+      const h = host();
+      if (h) h.saveGame();
+    }
+  }
+  // first time on the menu after signing in (or choosing guest): create a pilot
+  function pilotWatch() {
+    const h = host();
+    if (h && !S().pilotMade && h.game.mode === "menu" && S().loginSeen && !S().loggedOut) {
+      const busy = document.querySelector(".login-screen:not([hidden]), .key-modal:not([hidden]), .spin-modal:not([hidden]), .royale-reveal:not([hidden]), .rg-brief:not([hidden]), .forge:not([hidden]), .pilot-modal:not([hidden])");
+      const boot = window.SDBoot && window.SDBoot.isOpen && window.SDBoot.isOpen();
+      const overlay = [...document.querySelectorAll(".overlay.active")].some((o) => o.id !== "menu");
+      if (!busy && !boot && !overlay) openPilot("create");
+    }
+    applyAvatar();
+    setTimeout(pilotWatch, 1500);
+  }
+  function wirePilot() {
+    // the pilot plate on the menu opens the profile (the gear still opens Settings)
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest(".m3-profile, .lb-pilot, .ax-plate");
+      if (!b) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      tap();
+      openPilot("edit");
+    }, true);
+    setTimeout(pilotWatch, 2500);
+  }
+
   window.RGX = { runStart, update, frozen, hit, kill, dying, runEnd, spawn, drawBack, drawMarks, drawFront, rewind, openForge, say, _state: () => run,
     missionStats: () => ({ ...(run ? run.ms : lastStats || {}) }),
     speaking: () => Boolean(nova.el && nova.el.classList.contains("on")),
+    openPilot,
     // test hook (only with the rgxTest flag set): queue a forge fight without the server
     _testForge(design, by) {
       if (!testFlags()) return false;
@@ -1718,6 +1919,7 @@
   function init() {
     wireSettings();
     wireMenu();
+    wirePilot();
     buildRw();
     if (window.speechSynthesis && window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener("voiceschanged", () => { nova.voice = null; });
   }

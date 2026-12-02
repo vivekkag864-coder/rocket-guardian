@@ -28475,6 +28475,11 @@
     },
     saveGame: () => saveGame(),
     pilotName: () => pilotName() || "pilot",
+    // the pilot profile screen (extras.js) renames the pilot through here
+    setPilotName(v) {
+      setPilotName(v);
+      return pilotName();
+    },
     hurt: (n) => damagePlayer(n),
     bloomState: () => ({ on: bloomOn(), lite: Boolean(PERF.lite), glow: Boolean(PERF.glow), frames: BLOOM.n || 0 }),
     talking: () => Boolean(game.talkBubble && game.time - game.talkBubble.at < game.talkBubble.life),
@@ -36939,6 +36944,7 @@
     if (save.novaMet || game.mode !== "menu") return;
     if (opening.active || opening.waitBoot) return setTimeout(maybeWelcome, 1200);
     if (!save.loginSeen || save.loggedOut) return setTimeout(maybeWelcome, 1500); // sign-in screen comes first
+    if (!save.pilotMade || document.querySelector(".pilot-modal:not([hidden])")) return setTimeout(maybeWelcome, 1500); // then the pilot profile
     if (window.SDBoot && window.SDBoot.isOpen && window.SDBoot.isOpen()) return setTimeout(maybeWelcome, 1500);
     if (document.querySelector(".key-modal:not([hidden]), .spin-modal:not([hidden]), .royale-reveal:not([hidden]), .login-screen:not([hidden]), .rg-brief:not([hidden])")) return setTimeout(maybeWelcome, 1500);
     if ([...document.querySelectorAll(".overlay.active")].some((o) => o.id !== "menu")) return setTimeout(maybeWelcome, 1500);
