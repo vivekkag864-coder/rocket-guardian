@@ -2244,15 +2244,23 @@
     b.globalCompositeOperation = "copy";
     b.imageSmoothingEnabled = true;
     b.drawImage(BLOOM.a, 0, 0, BLOOM.b.width, BLOOM.b.height);
-    // 4. add both back over the frame
+    // 4. fold the halo into the small copy (cheap at 1/8 size), so only ONE
+    //    full-screen blend touches the big canvas: 0.8 * (0.875 A + B)
+    //    equals the old 0.7 A + 0.8 B, at half the fill cost.
+    a.globalCompositeOperation = "source-over";
+    a.globalAlpha = 0.125;
+    a.fillStyle = "#000";
+    a.fillRect(0, 0, aw, ah);
+    a.globalAlpha = 1;
+    a.globalCompositeOperation = "lighter";
+    a.drawImage(BLOOM.b, 0, 0, aw, ah);
+    // 5. add it back over the frame
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "lighter";
     ctx.imageSmoothingEnabled = true;
-    ctx.globalAlpha = 0.7;
-    ctx.drawImage(BLOOM.a, 0, 0, cw, ch);
     ctx.globalAlpha = 0.8;
-    ctx.drawImage(BLOOM.b, 0, 0, cw, ch);
+    ctx.drawImage(BLOOM.a, 0, 0, cw, ch);
     ctx.restore();
   }
 
