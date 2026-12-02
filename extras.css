@@ -355,3 +355,31 @@ body[data-screen="crash"] #game { opacity: 1 !important; transition: opacity 120
   .pl-show { border-right: 0; border-bottom: 1px solid var(--rg-line, rgba(176,196,228,.16)); }
   .pl-avs { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 20px; }
 }
+.pl-show { background-color: #0a0f1c; }
+.pl-bnlabel em { font-style: normal; color: var(--ring); margin-left: 6px; letter-spacing: 0.12em; }
+.pl-bns { display: flex; gap: 8px; overflow-x: auto; padding: 3px 3px 6px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.pl-bn {
+  position: relative; flex: 0 0 auto; width: 132px; aspect-ratio: 3 / 1; border: 0; padding: 0; cursor: pointer; scroll-snap-align: start;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  opacity: 0.75; transition: opacity 0.15s, filter 0.15s;
+}
+.pl-bn::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); pointer-events: none; }
+.pl-bn:hover { opacity: 1; }
+.pl-bn.on { opacity: 1; }
+.pl-bn.on::after { box-shadow: inset 0 0 0 3px var(--ring), inset 0 0 14px color-mix(in srgb, var(--ring) 55%, transparent); }
+.pl-bn.locked { filter: grayscale(0.85) brightness(0.45); }
+.pl-bn i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; color: #fff; text-shadow: 0 1px 3px #000; }
+.pl-avs { margin-bottom: 10px; }
+@media (max-height: 420px) { .pl-bn { width: 112px; } .pl-avs { margin-bottom: 8px; } }
+/* the menu pilot plate wears the banner */
+.m3-profile.has-banner::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(6,9,18,.25), rgba(6,9,18,.7) 70%, rgba(6,9,18,.85)), var(--pl-banner) var(--pl-bnpos) / var(--pl-bnsize) no-repeat;
+  clip-path: inherit; border-radius: inherit; opacity: 0.95;
+}
+/* profile card: banner strip on top, portrait overlapping its bottom edge */
+.pl-show { position: relative; align-content: start; padding-top: 0; overflow: hidden; }
+.pl-banner { width: calc(100% + 28px); margin: 0 -14px; aspect-ratio: 3 / 1; box-shadow: inset 0 -1px 0 var(--rg-line, rgba(176,196,228,.16)); }
+.pl-show .pl-big { margin-top: calc(-1 * min(75px, 15vh)); }
+.pl-avs { margin-bottom: 18px; }
+@media (max-height: 420px) { .pl-show .pl-big { margin-top: calc(-1 * min(60px, 16vh)); } .pl-avs { margin-bottom: 16px; } }

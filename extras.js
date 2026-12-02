@@ -1721,7 +1721,35 @@
     { name: "Shadow", ring: "#c9d0dc" }
   ];
   const AV_SRC = "menu3/avatars8.webp?v=1";
-  const pilot = { el: null, mode: "create", av: 0 };
+  // Banners: the strip behind your pilot (profile card and the menu plate).
+  // A few are earned: reach a level, or clear story chapters.
+  const BANNERS = [
+    { name: "Nebula Gate" }, { name: "Star Citadel" }, { name: "Sky Isles" }, { name: "Launch Pad" },
+    { name: "Crimson Rift" }, { name: "Emerald Deep" }, { name: "Mars Run" }, { name: "Cyber Grid" },
+    { name: "Time Warp", lv: 5 }, { name: "Squadron" }, { name: "Victory", lv: 10 }, { name: "Dragon Forge", story: 3 },
+    { name: "Sunset Isles", lv: 20 }, { name: "Duel" }
+  ];
+  const BN_SRC = "menu3/banners.webp?v=1";
+  const pilot = { el: null, mode: "create", av: 0, bn: 0 };
+  function pilotLevel() {
+    const m = /(\d+)/.exec((($("axLv") || {}).textContent || ""));
+    return m ? Number(m[1]) : 1;
+  }
+  function bannerLock(i) {
+    const b = BANNERS[i];
+    if (b.lv && pilotLevel() < b.lv) return `Lv ${b.lv}`;
+    if (b.story && (Number(S().storyClears) || 0) < b.story) return `Story ${b.story}`;
+    return "";
+  }
+  function bnIndex() {
+    const i = Math.floor(Number(S().pilotBanner));
+    return i >= 0 && i < BANNERS.length && !bannerLock(i) ? i : 0;
+  }
+  function bnStyle(i, shade) {
+    const pos = `background-position:center,0 ${(i / (BANNERS.length - 1)) * 100}%`;
+    const g = shade || "linear-gradient(transparent, transparent)";
+    return `background-image:${g},url(${BN_SRC});background-size:100% 100%,100% ${BANNERS.length * 100}%;${pos}`;
+  }
   function avIndex() {
     const i = Math.floor(Number(S().pilotAvatar));
     return i >= 0 && i < AVATARS.length ? i : 0;
@@ -1735,6 +1763,17 @@
   }
   function applyAvatar() {
     const i = avIndex();
+    const bi = bnIndex();
+    if (S().pilotMade) {
+      document.querySelectorAll(".m3-profile").forEach((b) => {
+        if (b.dataset.bn === String(bi)) return;
+        b.dataset.bn = String(bi);
+        b.classList.add("has-banner");
+        b.style.setProperty("--pl-banner", `url(${BN_SRC})`);
+        b.style.setProperty("--pl-bnpos", `0 ${(bi / (BANNERS.length - 1)) * 100}%`);
+        b.style.setProperty("--pl-bnsize", `100% ${BANNERS.length * 100}%`);
+      });
+    }
     document.querySelectorAll(".m3-avatar").forEach((img) => {
       if (!S().pilotMade && !S().pilotAvatar) return;
       if (img.dataset.av === String(i)) return;
@@ -1758,6 +1797,7 @@
       <div class="pl-card">
         <button type="button" class="pl-close" aria-label="Close">✕</button>
         <div class="pl-show">
+          <div class="pl-banner"></div>
           <div class="pl-big"></div>
           <b class="pl-name" data-no-i18n>Pilot</b>
           <span class="pl-rank"></span>
@@ -1772,6 +1812,10 @@
           <span class="pl-label">Choose your look</span>
           <div class="pl-avs" role="radiogroup" aria-label="Pilot portrait">
             ${AVATARS.map((a, i) => `<button type="button" class="pl-av" data-av="${i}" role="radio" aria-label="${a.name}" style="${avStyle(i)}"><i>${a.name}</i></button>`).join("")}
+          </div>
+          <span class="pl-label pl-bnlabel">Banner <em class="pl-bnname"></em></span>
+          <div class="pl-bns" role="radiogroup" aria-label="Pilot banner">
+            ${BANNERS.map((b, i) => `<button type="button" class="pl-bn" data-bn="${i}" role="radio" aria-label="${b.name}" style="${bnStyle(i)}"><i></i></button>`).join("")}
           </div>
           <p class="pl-msg" aria-live="polite"></p>
           <div class="pl-foot">
@@ -1792,6 +1836,21 @@
       if (av) {
         pilot.av = Number(av.dataset.av) || 0;
         tap(880);
+        return refreshPilot();
+      }
+      const bn = e.target.closest(".pl-bn");
+      if (bn) {
+        const i = Number(bn.dataset.bn) || 0;
+        const lock = bannerLock(i);
+        const msg = el.querySelector(".pl-msg");
+        if (lock) {
+          msg.textContent = BANNERS[i].story ? `${BANNERS[i].name}: clear ${BANNERS[i].story} story chapters to unlock.` : `${BANNERS[i].name}: reach level ${BANNERS[i].lv} to unlock.`;
+          msg.classList.remove("bad");
+          tap(440);
+          return;
+        }
+        pilot.bn = i;
+        tap(940);
         return refreshPilot();
       }
       if (e.target.closest(".pl-go")) return savePilot();
@@ -1821,6 +1880,16 @@
       b.setAttribute("aria-checked", on ? "true" : "false");
     });
     el.style.setProperty("--ring", AVATARS[pilot.av].ring);
+    el.querySelector(".pl-banner").setAttribute("style", bnStyle(pilot.bn, "linear-gradient(180deg, transparent 55%, rgba(10,15,28,.9))"));
+    el.querySelector(".pl-bnname").textContent = BANNERS[pilot.bn].name;
+    el.querySelectorAll(".pl-bn").forEach((b) => {
+      const i = Number(b.dataset.bn);
+      const lock = bannerLock(i);
+      b.classList.toggle("on", i === pilot.bn);
+      b.classList.toggle("locked", Boolean(lock));
+      b.setAttribute("aria-checked", i === pilot.bn ? "true" : "false");
+      b.querySelector("i").textContent = lock ? `🔒 ${lock}` : "";
+    });
     const msg = el.querySelector(".pl-msg");
     msg.textContent = name.length && name.length < 3 ? "At least 3 letters or numbers." : "";
     msg.classList.toggle("bad", Boolean(msg.textContent));
@@ -1831,6 +1900,7 @@
     const h = host();
     pilot.mode = mode === "edit" ? "edit" : "create";
     pilot.av = avIndex();
+    pilot.bn = bnIndex();
     const create = pilot.mode === "create";
     el.querySelector("#plTitle").textContent = create ? "CREATE YOUR PILOT" : "PILOT PROFILE";
     el.querySelector(".pl-go").textContent = create ? "Create pilot" : "Save";
@@ -1862,6 +1932,7 @@
     const was = pilot.mode;
     h.setPilotName(name);
     S().pilotAvatar = pilot.av;
+    S().pilotBanner = pilot.bn;
     S().pilotMade = 1;
     h.saveGame();
     applyAvatar();
