@@ -5490,6 +5490,10 @@
   }
 
   function spawnElite(slot = 0, escortOf = null) {
+    if (!escortOf) {
+      const fb = pickFleetBoss();
+      if (fb) return spawnFleetBoss(fb, slot);
+    }
     const types = Object.keys(ELITE_TYPES);
     const type = types[Math.floor(Math.random() * types.length)];
     const r = Math.round(30 + Math.random() * 8 + Math.min(14, game.wave * 0.8));
@@ -5514,7 +5518,8 @@
 
   function updateElite(e, dt) {
     e.life += dt;
-    alienFx(e, dt);
+    if (e.fleet) fleetBossTick(e, dt);
+    else alienFx(e, dt);
     const boss = e.escortOf;
     if (boss && !boss.dead) {
       // Escorts fly in formation, one above and one below their boss.
@@ -5541,7 +5546,7 @@
       if (!e.escort) playSound("screech");
     }
     const ty = game.player.y + Math.sin(e.t * 1.1 + e.slot * 2.3) * 120;
-    e.y += clamp(ty - e.y, -1, 1) * (e.eliteType === "hornet" ? 95 : 55) * dt;
+    if (!e.lockY) e.y += clamp(ty - e.y, -1, 1) * (e.eliteType === "hornet" ? 95 : 55) * dt;
   }
 
   function fireElite(e) {
@@ -6318,6 +6323,10 @@
 
   function fireEnemy(e) {
     if (e.noFire) return;
+    if (e.fleet) {
+      fireFleetBoss(e);
+      return;
+    }
     if (e.kind === "elite") {
       fireElite(e);
       return;
@@ -14628,6 +14637,7 @@
   }
 
   function enemyColor(e) {
+    if (e.fleet) return FLEET_BOSSES[e.fleet].color;
     if ((e.kind === "boss" || e.kind === "elite") && e.skin && !e.enraged) return e.skin.glow;
     if (e.kind === "boss" && e.bossType === "meme") return e.enraged ? "#ff5c7a" : "#ffd56a";
     if (e.kind === "boss") return e.enraged ? "#ff5c7a" : e.bossType === "beam" ? "#63d7ff" : e.bossType === "splitter" ? "#ff5cf0" : e.bossType === "worm" ? "#ff8a3c" : e.bossType === "brood" ? "#9dff4a" : "#a866ff";
@@ -14682,7 +14692,8 @@
       glowAt(0, 0, r * (e.kind === "boss" ? 2.4 : 2) * (1 + 0.25 * dn), color, (e.kind === "boss" ? 0.45 : 0.3) + 0.25 * dn);
       ctx.globalCompositeOperation = "source-over";
     }
-    if (e.kind === "boss" && e.bossType === "meme") drawMemeBoss(e, r, t);
+    if (e.fleet) drawFleetBoss(e, r, color, t);
+    else if (e.kind === "boss" && e.bossType === "meme") drawMemeBoss(e, r, t);
     else if (e.kind === "boss" || e.kind === "elite") {
       // The capital-ship body is drawn at boss size and scaled to this ship.
       ctx.save();
@@ -14748,6 +14759,7 @@
     const y = below ? Math.min(H - 14, e.y + e.r + 14) : above;
     const label = boss
       ? `${Math.max(0, Math.ceil(e.hp)).toLocaleString()} / ${Math.round(e.maxHp).toLocaleString()}`
+      : e.fleet ? `BOSS SHIP  ${FLEET_BOSSES[e.fleet].name}`
       : `${e.genome ? `${e.genome.name.toUpperCase()} · ` : "MINI-BOSS "}${ELITE_TYPES[e.eliteType]?.name || ""}`;
     upright(e.x, y, () => {
       ctx.save();
@@ -16518,7 +16530,7 @@
   // up to 60% by wave 12.
   function rosterPick() {
     if (!monstersOn() || game.activeEvent === "invasion") return null;
-    if (Math.random() > clamp(0.25 + (game.wave || 1) * 0.03, 0.25, 0.6)) return null;
+    if (Math.random() > clamp(0.4 + (game.wave || 1) * 0.03, 0.4, 0.68)) return null;
     const pool = Object.entries(MONSTERS).filter(([, m]) => m.w > 0 && (game.wave || 1) >= m.wave);
     let total = pool.reduce((s, [, m]) => s + m.w, 0);
     let roll = Math.random() * total;
@@ -16550,6 +16562,7 @@
     if (id === "spider") e.vy = (Math.random() < 0.5 ? -1 : 1) * 200;
     if (id === "ghost") e.vy = (Math.random() < 0.5 ? -1 : 1) * 70;
     Object.assign(e, opts.extra || {});
+    if (isFleet(e)) fleetSpawn(e);
     game.enemies.push(e);
     return e;
   }
@@ -16560,6 +16573,7 @@
 
   // Movement and special moves; replaces the classic movement for roster monsters.
   function updateMonster(e, dt) {
+    if (updateFleet(e, dt)) return;
     if (updateMonster2(e, dt)) return;
     const m = MONSTERS[e.mon];
     const pl = game.player;
@@ -16752,6 +16766,8 @@
   // Roster monsters' own guns. Returns true when it fired (or chose not to).
   function fireMonster(e) {
     {
+      const rf = fireFleet(e);
+      if (rf !== null) return rf;
       const r2 = fireMonster2(e);
       if (r2 !== null) return r2;
     }
@@ -16809,6 +16825,7 @@
 
   // What happens when a roster monster is shot down.
   function monsterDeath(e) {
+    fleetDeath(e);
     monsterDeath2(e);
     if (e.mon === "meteorbug" && !e.small) {
       // it splits in two and bursts into fragments
@@ -16828,6 +16845,7 @@
   // Once a frame: boulders from the Asteroid Golem crack apart in flight.
   function updateMonsterShots(dt) {
     updatePetGun(dt);
+    updateFleetShots(dt);
     updateDrone(dt);
     for (const s of game.enemyShots) if (s.wavy) s.vy = s.wavy.vy + Math.cos((s.age || 0) * 7 + s.wavy.ph) * 150;
     // the Mecha Titan's missiles home in for a while, then fly straight
@@ -16927,6 +16945,7 @@
   }
 
   function drawMonster(e, r, color, t) {
+    if (drawFleet(e, r, color, t)) return;
     if (drawMonster2(e, r, color, t)) return;
     const look = Math.atan2(game.player.y - e.y, game.player.x - e.x);
     switch (e.mon) {
@@ -17816,6 +17835,831 @@
     magma: { name: "Magma Crawler", base: "hunter", r: 19, hp: 1.5, speed: 0, wave: 5, w: 1.3, color: "#ff6a1e" },
     voidspider: { name: "Void Spider", base: "hunter", r: 18, hp: 1.1, speed: 0, wave: 6, w: 1.3, color: "#b45cff" }
   });
+
+  // ===========================================================================
+  // Content pack 4: THE ENEMY FLEET. Eighteen painted ships from the Enemy
+  // Ships Collection join the roster, each with its own move, attack and
+  // animation; three fleet capital ships (Dark Mothership, Void Leviathan,
+  // Cosmic Overlord) arrive as mini-bosses with health bars and phases.
+  // All art is one atlas (menu4/fleet.webp), every ship facing left.
+  // ===========================================================================
+  const FLEET_SPR = {"slicer":[27,0,106,160],"phantom":[193,0,101,160],"mine":[332,0,151,160],"spider":[521,0,102,160],"razor":[687,0,97,160],"pulse":[838,0,124,160],"cube":[1001,0,125,160],"triblade":[1178,0,99,160],"voidhunter":[1340,0,103,160],"carrier":[30,164,100,160],"fortress":[174,164,140,160],"jelly":[337,164,141,160],"missile":[501,164,142,160],"wraith":[671,164,129,160],"cloak":[847,164,106,160],"gravity":[984,167,160,154],"transform":[1148,168,160,152],"commander":[1315,164,154,160],"mothership":[59,328,182,300],"leviathan":[325,328,258,300],"overlord":[632,328,252,300]};
+  const FLEET_ART = { img: null, ready: false, tint: new Map() };
+  function fleetImg() {
+    if (!FLEET_ART.img) {
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () => { FLEET_ART.ready = true; };
+      im.src = "menu4/fleet.webp?v=1";
+      FLEET_ART.img = im;
+    }
+    return FLEET_ART.ready ? FLEET_ART.img : null;
+  }
+  setTimeout(() => { try { fleetImg(); } catch { /* loads on first use */ } }, 1200);
+  // a recoloured copy of one ship, made once (Transform Drone's second form)
+  function fleetTinted(key, filter) {
+    const id = key + "|" + filter;
+    let c = FLEET_ART.tint.get(id);
+    if (c) return c;
+    const im = fleetImg();
+    const m = FLEET_SPR[key];
+    if (!im || !m) return null;
+    c = makeCanvas(m[2], m[3]);
+    const g = c.getContext("2d");
+    try { g.filter = filter; } catch { /* plain copy */ }
+    g.drawImage(im, m[0], m[1], m[2], m[3], 0, 0, m[2], m[3]);
+    FLEET_ART.tint.set(id, c);
+    return c;
+  }
+  // draw ship `key` centred on 0,0, its longest side `size` px
+  function fleetSprite(key, size, color, tint) {
+    const m = FLEET_SPR[key];
+    const im = fleetImg();
+    if (!im || !m) {
+      ctx.globalCompositeOperation = "lighter";
+      glowAt(0, 0, size * 0.45, color, 0.8);
+      ctx.globalCompositeOperation = "source-over";
+      return;
+    }
+    const k = size / Math.max(m[2], m[3]);
+    const w = m[2] * k, h = m[3] * k;
+    const tc = tint ? fleetTinted(key, tint) : null;
+    if (tc) ctx.drawImage(tc, -w / 2, -h / 2, w, h);
+    else ctx.drawImage(im, m[0], m[1], m[2], m[3], -w / 2, -h / 2, w, h);
+  }
+
+  Object.assign(MONSTERS, {
+    fl_slicer: { name: "Slicer Drone", art: "slicer", base: "charger", r: 16, hp: 0.7, speed: 160, wave: 1, w: 1.8, color: "#ff3c3c" },
+    fl_phantom: { name: "Phantom Scout", art: "phantom", base: "hunter", r: 17, hp: 0.9, speed: 130, wave: 2, w: 1.6, color: "#b05cff" },
+    fl_mine: { name: "Mine Sphere", art: "mine", base: "drone", r: 19, hp: 1.2, speed: 75, wave: 2, w: 1.4, color: "#ff3246" },
+    fl_spider: { name: "Spider Drone", art: "spider", base: "hunter", r: 14, hp: 0.55, speed: 170, wave: 3, w: 1.3, color: "#96ff3c" },
+    fl_razor: { name: "Razor Wing", art: "razor", base: "drone", r: 17, hp: 0.8, speed: 330, wave: 1, w: 1.8, color: "#46aaff" },
+    fl_pulse: { name: "Pulse Ring", art: "pulse", base: "drone", r: 20, hp: 1.3, speed: 110, wave: 4, w: 1.3, color: "#c850ff" },
+    fl_cube: { name: "Cube Drone", art: "cube", base: "shielder", r: 21, hp: 1.4, speed: 70, wave: 4, w: 1.3, color: "#ff8c28" },
+    fl_triblade: { name: "Tri-Blade", art: "triblade", base: "drone", r: 18, hp: 1.1, speed: 120, wave: 3, w: 1.5, color: "#50ff6e" },
+    fl_voidhunter: { name: "Void Hunter", art: "voidhunter", base: "hunter", r: 22, hp: 1.6, speed: 110, wave: 6, w: 1.2, color: "#ff46dc" },
+    fl_carrier: { name: "Dread Carrier", art: "carrier", base: "drone", r: 25, hp: 2.6, speed: 55, wave: 7, w: 0.9, color: "#ff4632" },
+    fl_fortress: { name: "Star Fortress", art: "fortress", base: "drone", r: 23, hp: 2.2, speed: 65, wave: 6, w: 1, color: "#ffa028" },
+    fl_jelly: { name: "Alien Jelly", art: "jelly", base: "drone", r: 21, hp: 1.3, speed: 60, wave: 3, w: 1.4, color: "#3cd2ff" },
+    fl_missile: { name: "Missile Boat", art: "missile", base: "hunter", r: 21, hp: 1.5, speed: 110, wave: 5, w: 1.2, color: "#ff5050" },
+    fl_wraith: { name: "Energy Wraith", art: "wraith", base: "hunter", r: 21, hp: 1.4, speed: 110, wave: 5, w: 1.2, color: "#e646ff" },
+    fl_cloak: { name: "Cloak Phantom", art: "cloak", base: "hunter", r: 18, hp: 1, speed: 120, wave: 6, w: 1.1, color: "#468cff" },
+    fl_gravity: { name: "Gravity Core", art: "gravity", base: "drone", r: 24, hp: 2, speed: 90, wave: 8, w: 0.8, color: "#aa50ff" },
+    fl_transform: { name: "Transform Drone", art: "transform", base: "hunter", r: 21, hp: 1.6, speed: 120, wave: 8, w: 0.8, color: "#ff9628" },
+    fl_commander: { name: "Drone Commander", art: "commander", base: "drone", r: 23, hp: 2, speed: 80, wave: 9, w: 0.7, color: "#ff323c" }
+  });
+  const FLEET_BOSSES = {
+    mothership: { name: "DARK MOTHERSHIP", color: "#ff3c28", wave: 5, elite: "gunship", r: 54, hp: 1.6 },
+    leviathan: { name: "VOID LEVIATHAN", color: "#be46ff", wave: 8, elite: "warden", r: 58, hp: 1.9 },
+    overlord: { name: "COSMIC OVERLORD", color: "#ff7a1e", wave: 12, elite: "hornet", r: 60, hp: 2.3 }
+  };
+  const isFleet = (e) => typeof e.mon === "string" && e.mon.charCodeAt(0) === 102 && e.mon.startsWith("fl_");
+
+  // set-up when a fleet ship is spawned (called by spawnMonster)
+  function fleetSpawn(e) {
+    const id = e.mon;
+    if (!game.fleetSeen) game.fleetSeen = new Set();
+    if (!game.fleetSeen.has(id)) {
+      game.fleetSeen.add(id);
+      e.tagT = 2.8; // first sighting this run: show its name
+    }
+    e.bank = 0;
+    e.spin = Math.random() * 6;
+    if (id === "fl_cube") e.shieldHp = 4 + Math.floor((game.wave || 1) / 4);
+    if (id === "fl_spider" && !e.swarmChild) {
+      // spiders come in threes
+      for (const s of [-1, 1]) spawnMonster("fl_spider", e.x + 40 + Math.random() * 30, clamp(e.y + s * 46, 40, H - 40), { extra: { swarmChild: true, quiet: true } });
+    }
+    if (id === "fl_spider") e.dT = 0;
+    if (id === "fl_pulse") e.cT = 1.4 + Math.random();
+    if (id === "fl_wraith") e.bT = 1.8 + Math.random();
+    if (id === "fl_cloak") e.tpT = 2.5;
+    if (id === "fl_gravity") e.gT = 2.5;
+    if (id === "fl_transform") { e.form = "jet"; e.fT = 4; }
+    if (id === "fl_commander") { e.callT = 2.2; e.calls = 0; }
+    if (id === "fl_carrier") { e.dropT = 2; e.dropped = 0; }
+    if (id === "fl_jelly") e.ph0 = Math.random() * 6;
+  }
+
+  function fleetTrail(e, n = 5) {
+    e.tr = e.tr || [];
+    e.tr.unshift({ x: e.x, y: e.y });
+    if (e.tr.length > n) e.tr.length = n;
+  }
+
+  function fleetBeamHit(e, halfW, dmg) {
+    const pl = game.player;
+    if (!e.beamHit && pl.x < e.x && Math.abs(pl.y - e.y) < halfW && pl.inv <= 0 && inPlayerRealm(e)) {
+      e.beamHit = true;
+      damagePlayer(dmg);
+    }
+  }
+
+  function fleetRing(e, n, sp, color, r = 5, dmg) {
+    for (let i = 0; i < n; i += 1) {
+      const a = (i / n) * Math.PI * 2 + (e.t || 0);
+      game.enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, color, dmg });
+    }
+  }
+
+  // movement + special moves; true when this was a fleet ship
+  function updateFleet(e, dt) {
+    if (!isFleet(e)) return false;
+    const m = MONSTERS[e.mon];
+    const pl = game.player;
+    const y0 = e.y;
+    if (e.tagT > 0) e.tagT -= dt;
+    e.kick = Math.max(0, (e.kick || 0) - dt * 4);
+    const leave = e.t > 18;
+    const park = (x) => { if (leave) e.x -= 150 * dt; else monsterHold(e, x, dt); };
+    switch (e.mon) {
+      case "fl_slicer": {
+        // flies in, locks on (red tell), then dives at you like a missile
+        if (!e.ph) e.ph = "in";
+        if (e.ph === "in") {
+          e.x -= m.speed * dt;
+          e.y += clamp(pl.y - e.y, -1, 1) * 70 * dt;
+          if (e.x < W * 0.74 || e.t > 2.4) {
+            e.ph = "aim";
+            e.phT = 0.7;
+            playSound("lock");
+          }
+        } else if (e.ph === "aim") {
+          e.phT -= dt;
+          e.aim = Math.atan2(pl.y - e.y, pl.x - e.x);
+          if (e.phT <= 0) {
+            e.ph = "dash";
+            e.vx = Math.cos(e.aim) * 720;
+            e.vy = Math.sin(e.aim) * 720;
+            ring(e.x, e.y, m.color, 46, 0.25, 3);
+          }
+        } else {
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+          fleetTrail(e, 6);
+        }
+        break;
+      }
+      case "fl_phantom": {
+        // stalks your row and slips in and out of stealth
+        park(W * 0.68);
+        e.y += clamp(pl.y - e.y, -1, 1) * 95 * dt;
+        const was = e.stealth;
+        e.stealth = (e.t % 4.2) < 2.6 && e.t > 1;
+        if (was && !e.stealth) ring(e.x, e.y, m.color, 44, 0.3, 2);
+        break;
+      }
+      case "fl_mine": {
+        e.x -= m.speed * dt;
+        e.y += Math.sin(e.t * 1.7) * 30 * dt;
+        e.spin += dt * (e.arm ? 9 : 1.4);
+        const d = Math.hypot(pl.x - e.x, pl.y - e.y);
+        if (!e.arm && d < 130) {
+          e.arm = 0.85;
+          playSound("lock");
+        }
+        if (e.arm) {
+          e.arm -= dt;
+          if (e.arm <= 0) {
+            fleetRing(e, 10, 210, "#ff6a5c", 4.5, 10);
+            monsterExplode(e, 18, 105);
+          }
+        }
+        break;
+      }
+      case "fl_spider": {
+        // darts in sharp zig-zags
+        e.dT -= dt;
+        if (e.dT <= 0) {
+          e.dT = 0.42 + Math.random() * 0.3;
+          e.vx = -(150 + Math.random() * 150);
+          e.vy = (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 130);
+          if (Math.abs(pl.y - e.y) > 160) e.vy = Math.sign(pl.y - e.y) * Math.abs(e.vy);
+        }
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+        if (e.y < 30 || e.y > H - 30) e.vy *= -1;
+        break;
+      }
+      case "fl_razor":
+        e.x -= m.speed * dt;
+        e.y += Math.sin(e.t * 3.2) * 150 * dt;
+        fleetTrail(e, 4);
+        break;
+      case "fl_pulse": {
+        park(W * 0.7);
+        e.y += clamp(pl.y - e.y, -1, 1) * 40 * dt;
+        e.spin += dt * (e.charge > 0 ? 7 : 1.6);
+        if (e.charge > 0) {
+          e.charge -= dt;
+          if (e.charge <= 0) {
+            fleetRing(e, 12, 230, "#e08bff", 4.5);
+            ring(e.x, e.y, m.color, 90, 0.35, 4);
+            playSound("flareFire");
+            e.cT = 2.6;
+          }
+        } else if ((e.cT -= dt) <= 0 && e.x < W - 30) e.charge = 1.05;
+        break;
+      }
+      case "fl_cube":
+        e.x -= m.speed * dt;
+        e.y += Math.sin(e.t * 1.3) * 26 * dt;
+        e.spin += dt * 0.6;
+        break;
+      case "fl_triblade":
+        e.x -= m.speed * dt;
+        e.y += Math.sin(e.t * 2) * 60 * dt;
+        e.spin += dt * 3.4;
+        break;
+      case "fl_voidhunter":
+        park(W * 0.66);
+        e.y += clamp(pl.y - e.y, -1, 1) * 70 * dt;
+        break;
+      case "fl_carrier": {
+        park(W * 0.78);
+        e.y += Math.sin(e.t * 0.8) * 30 * dt;
+        e.dropT -= dt;
+        if (e.dropT <= 0 && e.dropped < 8 && e.x < W - 20) {
+          e.dropT = 3.2;
+          e.hangar = 0.5;
+          for (const s of [-1, 1]) {
+            spawnMonster("minion", e.x - e.r, clamp(e.y + s * 22, 30, H - 30), { extra: { quiet: true } });
+            e.dropped += 1;
+          }
+        }
+        if (e.hangar) e.hangar = Math.max(0, e.hangar - dt);
+        break;
+      }
+      case "fl_fortress":
+        park(W * 0.72);
+        e.y += Math.sin(e.t * 0.9) * 40 * dt;
+        e.spin += dt * 0.5;
+        break;
+      case "fl_jelly":
+        e.x -= m.speed * dt;
+        e.y += Math.sin(e.t * 1.6 + e.ph0) * 70 * dt;
+        break;
+      case "fl_missile":
+        park(W * 0.72);
+        e.y += clamp(pl.y - e.y, -1, 1) * 60 * dt;
+        break;
+      case "fl_wraith": {
+        // lines up with your row, charges, then fires a beam across the screen
+        park(W * 0.7);
+        if (!e.beam) {
+          e.y += clamp(pl.y - e.y, -1, 1) * 85 * dt;
+          e.bT -= dt;
+          if (e.bT <= 0 && e.x < W - 30 && !leave) {
+            e.beam = { warn: 0.95, fire: 0.5 };
+            e.beamHit = false;
+          }
+        } else if (e.beam.warn > 0) {
+          e.beam.warn -= dt;
+          if (e.beam.warn <= 0) playSound("flareFire");
+        } else {
+          e.beam.fire -= dt;
+          fleetBeamHit(e, 16, 16);
+          if (e.beam.fire <= 0) {
+            e.beam = null;
+            e.bT = 2.4 + Math.random();
+          }
+        }
+        break;
+      }
+      case "fl_cloak": {
+        // nearly invisible; blinks to a new row every few seconds
+        park(W * 0.66);
+        e.y += clamp(pl.y - e.y, -1, 1) * 50 * dt;
+        e.reveal = Math.max(0, (e.reveal || 0) - dt);
+        e.tpT -= dt;
+        if (e.tpT <= 0 && e.x < W - 30) {
+          burst(e.x, e.y, m.color, 8);
+          e.y = clamp(pl.y + (Math.random() - 0.5) * 260, 50, H - 50);
+          e.tpT = 3 + Math.random();
+          e.reveal = 0.35;
+          ring(e.x, e.y, m.color, 50, 0.3, 2);
+        }
+        break;
+      }
+      case "fl_gravity": {
+        // drags you towards its core, then hurls a ring of orbs
+        park(W * 0.72);
+        e.spin += dt * (e.pull > 0 ? 6 : 1.2);
+        if (e.pull > 0) {
+          e.pull -= dt;
+          const dx = e.x - pl.x;
+          const dy = e.y - pl.y;
+          const d = Math.max(60, Math.hypot(dx, dy));
+          if (d < 1100 && pl.inv <= 0 && game.mode === "play") {
+            pl.x += (dx / d) * 120 * dt;
+            pl.y += (dy / d) * 120 * dt;
+          }
+          if (e.pull <= 0) {
+            fleetRing(e, 10, 200, "#c27bff", 5);
+            e.gT = 3.4;
+          }
+        } else if ((e.gT -= dt) <= 0 && e.x < W - 30 && !leave) {
+          e.pull = 1.6;
+          playSound("lock");
+        }
+        break;
+      }
+      case "fl_transform": {
+        e.fT -= dt;
+        if (e.fT <= 0) {
+          e.form = e.form === "jet" ? "fort" : "jet";
+          e.fT = 4;
+          e.morph = 0.45;
+          burst(e.x, e.y, m.color, 10);
+          ring(e.x, e.y, m.color, 60, 0.3, 3);
+        }
+        if (e.morph) e.morph = Math.max(0, e.morph - dt);
+        if (e.form === "jet") {
+          park(W * 0.6);
+          e.y += clamp(pl.y - e.y, -1, 1) * 160 * dt;
+        } else {
+          park(W * 0.74);
+          e.y += Math.sin(e.t) * 20 * dt;
+        }
+        break;
+      }
+      case "fl_commander": {
+        park(W * 0.8);
+        e.y += clamp(pl.y - e.y, -1, 1) * 35 * dt;
+        e.callT -= dt;
+        if (e.callT <= 0 && e.calls < 3 && e.x < W - 30) {
+          e.callT = 4.6;
+          e.calls += 1;
+          e.signal = 0.8;
+          for (const s of [-1, 1]) spawnMonster(Math.random() < 0.5 ? "fl_slicer" : "fl_razor", W + 40, clamp(e.y + s * 90, 40, H - 40), { extra: { quiet: true } });
+          floater(e.x, e.y - e.r - 14, "BACKUP!", MONSTERS.fl_commander.color, 0.7, 13);
+        }
+        if (e.signal) e.signal = Math.max(0, e.signal - dt);
+        break;
+      }
+      default:
+        e.x -= m.speed * dt;
+    }
+    // bank into vertical moves
+    const vy = dt > 0 ? (e.y - y0) / dt : 0;
+    e.bank += (clamp(-vy / 520, -0.32, 0.32) - e.bank) * Math.min(1, dt * 7);
+    return true;
+  }
+
+  // their guns: true = handled (fired or chose not to), null = not a fleet ship
+  function fireFleet(e) {
+    if (!isFleet(e)) return null;
+    const pl = game.player;
+    const a = Math.atan2(pl.y - e.y, pl.x - e.x);
+    const spd = 260 * (1 + 0.25 * (e.pressure || 0));
+    const m = MONSTERS[e.mon];
+    const nose = e.x - e.r * 0.9;
+    const shot = (ang, sp, r, color, extra) => game.enemyShots.push(Object.assign({ x: nose, y: e.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r, color }, extra || {}));
+    e.kick = 1;
+    switch (e.mon) {
+      case "fl_phantom":
+        if (e.stealth) return true;
+        for (const o of [-0.05, 0.05]) shot(a + o, spd * 1.5, 3.5, "#d59bff");
+        return true;
+      case "fl_mine":
+      case "fl_pulse":
+      case "fl_carrier":
+      case "fl_wraith":
+      case "fl_gravity":
+        return true;
+      case "fl_spider":
+        shot(a, spd * 1.3, 3.5, "#b8ff6a");
+        return true;
+      case "fl_razor":
+        for (const s of [1, 1.15, 1.3]) shot(Math.PI, spd * 1.6 * s, 3.5, "#8fd2ff");
+        return true;
+      case "fl_cube":
+        shot(a, spd * 0.75, 7, "#ffb36a", { dmg: 18 });
+        return true;
+      case "fl_triblade":
+        for (let i = 0; i < 3; i += 1) {
+          const ang = e.spin + (i / 3) * Math.PI * 2;
+          game.enemyShots.push({ x: e.x + Math.cos(ang) * e.r, y: e.y + Math.sin(ang) * e.r, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 4, color: "#8dff9a" });
+        }
+        shot(a, spd * 1.1, 4, "#8dff9a");
+        return true;
+      case "fl_voidhunter":
+        // a slow void orb that bursts into eight shards near you
+        shot(a, spd * 0.55, 9, "#ff6ae0", { fbomb: 1.1 + Math.random() * 0.3, dmg: 16 });
+        return true;
+      case "fl_fortress":
+        for (let i = -3; i <= 3; i += 1) shot(a + i * 0.16, spd * 0.85, 5, "#ffc36a");
+        return true;
+      case "fl_jelly":
+        for (let i = 0; i < 4; i += 1) shot(a, spd * 0.6, 5.5, "#7fe6ff", { vx: -spd * 0.6, vy: 0, wavy: { ph: i * 1.6, vy: Math.sin(a) * spd * 0.35 } });
+        return true;
+      case "fl_missile":
+        for (const s of [-1, 1]) game.enemyShots.push({ x: e.x - e.r * 0.4, y: e.y + s * e.r * 0.6, vx: -120, vy: s * 120, r: 5, color: "#ff6a5c", homing: 1.7, dmg: 14 });
+        return true;
+      case "fl_cloak":
+        e.reveal = 0.5;
+        for (const o of [-0.08, 0.08]) shot(a + o, spd * 1.25, 4, "#8fb6ff");
+        return true;
+      case "fl_transform":
+        if (e.form === "jet") for (const o of [-0.04, 0.04]) shot(a + o, spd * 1.7, 3.5, "#ffc36a");
+        else for (let i = -2; i <= 2; i += 1) shot(a + i * 0.2, spd * 0.8, 6, "#ffb347");
+        return true;
+      case "fl_commander":
+        for (const o of [-0.18, 0, 0.18]) shot(a + o, spd, 5, "#ff7a7a");
+        return true;
+      default:
+        return true;
+    }
+  }
+
+  // void orbs burst into shards
+  function updateFleetShots(dt) {
+    let add = null;
+    for (const s of game.enemyShots) {
+      if (!s.fbomb || s.dead) continue;
+      s.fbomb -= dt;
+      const near = Math.hypot(game.player.x - s.x, game.player.y - s.y) < 120;
+      if (s.fbomb > 0 && !near) continue;
+      s.dead = true;
+      add = add || [];
+      for (let i = 0; i < 8; i += 1) {
+        const a = (i / 8) * Math.PI * 2;
+        add.push({ x: s.x, y: s.y, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, r: 4, color: "#ff9ff0", dmg: 10 });
+      }
+      ring(s.x, s.y, "#ff46dc", 70, 0.3, 4);
+    }
+    if (add) game.enemyShots.push(...add);
+  }
+
+  function fleetDeath(e) {
+    if (!isFleet(e)) return;
+    const m = MONSTERS[e.mon];
+    burst(e.x, e.y, m.color, 14);
+    ring(e.x, e.y, m.color, e.r * 3, 0.35, 3);
+    if (e.mon === "fl_mine" && !e.arm) fleetRing(e, 8, 170, "#ff6a5c", 4.5, 10);
+  }
+
+  // ---- drawing (local space, facing left) ----
+  function drawFleet(e, r, color, t) {
+    if (!isFleet(e)) return false;
+    const m = MONSTERS[e.mon];
+    const pl = game.player;
+    const size = r * 2.9;
+    ctx.save();
+    // afterimages for the fast ones
+    if (e.tr && e.tr.length > 1 && (e.mon === "fl_razor" || (e.mon === "fl_slicer" && e.ph === "dash"))) {
+      const ang = e.mon === "fl_slicer" ? Math.atan2(e.vy, e.vx) - Math.PI : 0;
+      for (let i = e.tr.length - 1; i >= 1; i -= 1) {
+        ctx.save();
+        ctx.globalAlpha = 0.28 * (1 - i / e.tr.length);
+        ctx.translate(e.tr[i].x - e.x, e.tr[i].y - e.y);
+        ctx.rotate(ang);
+        fleetSprite(m.art, size, color);
+        ctx.restore();
+      }
+    }
+    let alpha = 1;
+    if (e.mon === "fl_phantom" && e.stealth) alpha = 0.16 + 0.08 * Math.sin(t * 23);
+    if (e.mon === "fl_cloak") alpha = e.reveal > 0 ? 0.85 : 0.07 + 0.05 * Math.sin(t * 17);
+    ctx.globalAlpha *= alpha;
+    // engine glow behind the ship
+    ctx.globalCompositeOperation = "lighter";
+    glowAt(r * 0.95, 0, r * (0.55 + 0.15 * Math.sin(t * 30)), color, 0.55 * alpha);
+    ctx.globalCompositeOperation = "source-over";
+    let rot = e.bank || 0;
+    let sx = 1, sy = 1, ox = 0, oy = 0;
+    switch (e.mon) {
+      case "fl_slicer":
+        if (e.ph === "aim") {
+          ox = (Math.random() - 0.5) * 4;
+          oy = (Math.random() - 0.5) * 4;
+          ctx.strokeStyle = `rgba(255,60,60,${0.25 + 0.5 * (1 - e.phT / 0.7)})`;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(e.aim) * 900, Math.sin(e.aim) * 900);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalCompositeOperation = "lighter";
+          glowAt(0, 0, r * 1.6, "#ff2a2a", 0.4 + 0.4 * (1 - e.phT / 0.7));
+          ctx.globalCompositeOperation = "source-over";
+        }
+        if (e.ph === "aim") rot = e.aim - Math.PI;
+        if (e.ph === "dash") rot = Math.atan2(e.vy, e.vx) - Math.PI;
+        break;
+      case "fl_mine":
+      case "fl_pulse":
+      case "fl_triblade":
+      case "fl_fortress":
+      case "fl_gravity":
+        rot = e.spin;
+        break;
+      case "fl_spider":
+        sy = 1 + 0.12 * Math.sin(t * 16);
+        sx = 1 - 0.05 * Math.sin(t * 16);
+        break;
+      case "fl_jelly":
+        sx = 1 + 0.09 * Math.sin(t * 3.2 + e.ph0);
+        sy = 1 - 0.09 * Math.sin(t * 3.2 + e.ph0);
+        oy = Math.sin(t * 1.6 + e.ph0) * 3;
+        break;
+      case "fl_voidhunter":
+        sx = sy = 1 + 0.05 * Math.sin(t * 5);
+        ctx.globalCompositeOperation = "lighter";
+        glowAt(0, 0, r * 2.1, "#7a1aff", 0.25 + 0.1 * Math.sin(t * 5));
+        ctx.globalCompositeOperation = "source-over";
+        break;
+      case "fl_carrier":
+        oy = Math.sin(t * 1.3) * 2;
+        break;
+      case "fl_transform":
+        if (e.form === "fort") {
+          rot += Math.PI / 4;
+          sx = sy = 1.2;
+        }
+        if (e.morph > 0) {
+          const k = e.morph / 0.45;
+          sx *= 1 + 0.35 * Math.sin(k * Math.PI);
+          sy *= 1 - 0.25 * Math.sin(k * Math.PI);
+        }
+        break;
+    }
+    ox -= (e.kick || 0) * -4; // recoil pushes back (to the right)
+    ctx.translate(ox, oy);
+    ctx.rotate(rot);
+    ctx.scale(sx, sy);
+    fleetSprite(m.art, size, color, e.mon === "fl_transform" && e.form === "fort" ? "hue-rotate(180deg) saturate(1.3)" : null);
+    ctx.globalCompositeOperation = "lighter";
+    // core pulse on every ship
+    glowAt(0, 0, r * 0.55, color, (0.22 + 0.18 * Math.sin(t * 6)) * alpha);
+    if (e.mon === "fl_mine" && e.arm) glowAt(0, 0, r * 2, "#ff2020", Math.floor(t * 14) % 2 ? 0.9 : 0.2);
+    if (e.mon === "fl_pulse" && e.charge > 0) glowAt(0, 0, r * (1 + 1.6 * (1 - e.charge / 1.05)), "#e08bff", 0.75);
+    if (e.mon === "fl_carrier" && e.hangar) glowAt(-r * 0.6, 0, r * 1.2, "#ff6a3c", e.hangar * 1.6);
+    if (e.mon === "fl_missile" && e.kick > 0) glowAt(-r * 0.2, 0, r * 1.2, "#ff7a5c", e.kick * 0.7);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.restore();
+    // effects drawn upright, outside the ship's own spin
+    if (e.mon === "fl_cube" && e.shieldHp > 0) {
+      const k = clamp(e.shieldHp / 4, 0.35, 1);
+      ctx.save();
+      ctx.strokeStyle = `rgba(255,170,80,${0.5 * k + 0.2 * Math.sin(t * 8)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= 6; i += 1) {
+        const a = (i / 6) * Math.PI * 2 + t * 0.6;
+        const x = Math.cos(a) * r * 1.55, y = Math.sin(a) * r * 1.55;
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+      ctx.fillStyle = `rgba(255,150,60,${0.08 * k})`;
+      ctx.fill();
+      ctx.restore();
+    }
+    if (e.mon === "fl_wraith" && e.beam) {
+      const len = e.x + 20;
+      ctx.save();
+      if (e.beam.warn > 0) {
+        ctx.strokeStyle = `rgba(255,80,255,${0.35 + 0.4 * Math.sin(t * 30)})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath();
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(-len, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalCompositeOperation = "lighter";
+        glowAt(-r * 0.9, 0, r * (0.6 + 1.2 * (1 - e.beam.warn / 0.95)), "#f08bff", 0.9);
+      } else {
+        ctx.globalCompositeOperation = "lighter";
+        const g = ctx.createLinearGradient(0, -18, 0, 18);
+        g.addColorStop(0, "rgba(230,70,255,0)");
+        g.addColorStop(0.5, "rgba(255,230,255,0.95)");
+        g.addColorStop(1, "rgba(230,70,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(-len, -18, len - r * 0.8, 36);
+        glowAt(-r * 0.9, 0, r * 1.6, "#ff9bff", 0.9);
+      }
+      ctx.restore();
+    }
+    if (e.mon === "fl_gravity" && e.pull > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = "rgba(190,120,255,0.55)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i += 1) {
+        const rr = (r * 5 * ((t * 1.4 + i / 4) % 1)) + r;
+        ctx.globalAlpha = 1 - (rr - r) / (r * 5);
+        ctx.beginPath();
+        ctx.arc(0, 0, rr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      const dx = pl.x - e.x, dy = pl.y - e.y;
+      ctx.strokeStyle = "rgba(200,140,255,0.35)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(dx * 0.5 + Math.sin(t * 9) * 30, dy * 0.5, dx, dy);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (e.mon === "fl_commander" && e.signal > 0) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255,90,90,${e.signal})`;
+      ctx.lineWidth = 3;
+      for (const k of [0, 0.35]) {
+        const u = clamp((0.8 - e.signal) / 0.8 + k, 0, 1);
+        ctx.beginPath();
+        ctx.arc(0, -r * 0.4, r * (0.8 + u * 3), -Math.PI * 0.85, -Math.PI * 0.15);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (e.tagT > 0) {
+      ctx.save();
+      ctx.globalAlpha = clamp(e.tagT / 0.5, 0, 1);
+      ctx.font = "800 13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(0,0,0,0.8)";
+      ctx.strokeText(m.name.toUpperCase(), 0, -r * 1.55 - 6);
+      ctx.fillStyle = color;
+      ctx.fillText(m.name.toUpperCase(), 0, -r * 1.55 - 6);
+      ctx.restore();
+    }
+    return true;
+  }
+
+  // ---- fleet capital ships (mini-boss class) ----
+  function pickFleetBoss() {
+    if (!monstersOn()) return null;
+    if (game.enemies.some((o) => o.fleet && !o.dead)) return null;
+    const pool = Object.keys(FLEET_BOSSES).filter((k) => (game.wave || 1) >= FLEET_BOSSES[k].wave);
+    if (!pool.length || Math.random() > 0.5) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function spawnFleetBoss(id, slot = 0) {
+    const b = FLEET_BOSSES[id];
+    const r = b.r;
+    const hp = Math.round((160 + game.wave * 26) * 1.05 * (r / 40) * (1 + 0.5 * swarmPressure()) * rivalScale().hull * b.hp);
+    const e = enemy(W + 40 + r, 90 + Math.random() * (H - 180), r, hp, "elite");
+    e.eliteType = b.elite;
+    e.fleet = id;
+    e.slot = slot;
+    e.life = 0;
+    e.shot = 1.8;
+    e.escort = false;
+    e.phase = 1;
+    e.abT = 3;
+    game.enemies.push(e);
+    flashEvent(`BOSS SHIP: ${b.name}`);
+    playSound("lock");
+    return e;
+  }
+
+  // per frame, before the mini-boss hover (from updateElite)
+  function fleetBossTick(e, dt) {
+    const b = FLEET_BOSSES[e.fleet];
+    const pct = e.hp / e.maxHp;
+    e.lockY = false;
+    if (e.fleet === "mothership") {
+      const ph = pct > 0.66 ? 1 : pct > 0.33 ? 2 : 3;
+      if (ph > e.phase) {
+        e.phase = ph;
+        flashEvent(ph === 2 ? "DARK MOTHERSHIP: LAUNCH BAYS OPEN" : "DARK MOTHERSHIP: CORE OVERLOAD");
+        ring(e.x, e.y, b.color, e.r * 3, 0.45, 6);
+        impact(8, 0.02);
+        playSound("roar");
+      }
+      e.fireMul = ph === 3 ? 1.6 : 1;
+      if (ph >= 2 && e.arrived) {
+        e.abT -= dt;
+        if (e.abT <= 0) {
+          e.abT = ph === 3 ? 2.4 : 3.2;
+          e.hangar = 0.5;
+          for (const s of [-1, 1]) spawnMonster("minion", e.x - e.r * 0.6, clamp(e.y + s * e.r * 0.7, 30, H - 30), { extra: { quiet: true } });
+        }
+      }
+      if (e.hangar) e.hangar = Math.max(0, e.hangar - dt);
+    } else if (e.fleet === "leviathan") {
+      if (!e.beam) {
+        e.abT -= dt;
+        if (e.abT <= 0 && e.arrived) {
+          e.beam = { warn: 1.1, fire: 1.2 };
+          e.beamHit = false;
+          playSound("lock");
+        }
+      } else {
+        e.lockY = true;
+        if (e.beam.warn > 0) {
+          e.beam.warn -= dt;
+          if (e.beam.warn <= 0) {
+            playSound("flareFire");
+            impact(6, 0.02);
+          }
+        } else {
+          e.beam.fire -= dt;
+          fleetBeamHit(e, 38, 22);
+          if (e.beam.fire <= 0) {
+            e.beam = null;
+            e.abT = pct < 0.4 ? 3.2 : 4.6;
+          }
+        }
+      }
+    } else if (e.fleet === "overlord") {
+      e.abT -= dt;
+      if (e.abT <= 0 && e.arrived) {
+        e.abT = pct < 0.4 ? 3 : 4;
+        e.alt = (e.alt || 0) + 1;
+        if (e.alt % 2) {
+          for (let i = 0; i < 4; i += 1) game.enemyShots.push({ x: e.x - e.r * 0.3, y: e.y + (i - 1.5) * e.r * 0.5, vx: -100, vy: (i - 1.5) * 90, r: 6, color: "#ff8a3c", homing: 1.9, dmg: 16 });
+          floater(e.x, e.y - e.r - 18, "MISSILES!", b.color, 0.7, 14);
+        } else if ((e.summons || 0) < 3) {
+          e.summons = (e.summons || 0) + 1;
+          for (const s of [-1, 1]) spawnMonster("fl_slicer", W + 30, clamp(e.y + s * 120, 40, H - 40), { extra: { quiet: true } });
+          floater(e.x, e.y - e.r - 18, "SLICERS INBOUND!", b.color, 0.7, 14);
+        }
+      }
+    }
+  }
+
+  function fireFleetBoss(e) {
+    const pl = game.player;
+    const a = Math.atan2(pl.y - e.y, pl.x - e.x);
+    const ox = e.x - e.r * 0.85;
+    const push = (ang, sp, r, color, dmg) => game.enemyShots.push({ x: ox, y: e.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r, color, dmg });
+    e.fireAnim = 1;
+    if (e.fleet === "mothership") {
+      const n = e.phase === 3 ? 7 : 5;
+      for (let i = 0; i < n; i += 1) push(a + (i - (n - 1) / 2) * 0.15, 280, 6, "#ff6a4a");
+    } else if (e.fleet === "leviathan") {
+      if (e.beam) return;
+      for (let i = 0; i < 14; i += 1) {
+        const ang = (i / 14) * Math.PI * 2 + e.t;
+        game.enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 150, vy: Math.sin(ang) * 150, r: 6, color: "#d08bff" });
+      }
+    } else {
+      e.alt2 = (e.alt2 || 0) + 1;
+      if (e.alt2 % 2) for (const o of [-0.05, 0.05]) push(a + o, 360, 5, "#ffb36a");
+      else for (let i = -4; i <= 4; i += 1) push(a + i * 0.13, 250, 5.5, "#ff8a3c");
+    }
+  }
+
+  function drawFleetBoss(e, r, color, t) {
+    const b = FLEET_BOSSES[e.fleet];
+    const pct = e.hp / e.maxHp;
+    const size = r * 2.6;
+    ctx.save();
+    ctx.translate(Math.sin(t * 1.1) * 2, Math.sin(t * 0.9) * 3);
+    if (e.fleet === "overlord") ctx.rotate(Math.sin(t * 0.7) * 0.04);
+    ctx.globalCompositeOperation = "lighter";
+    glowAt(0, 0, r * 2.2, color, 0.28 + (pct < 0.33 ? 0.2 * (0.5 + 0.5 * Math.sin(t * 10)) : 0));
+    ctx.globalCompositeOperation = "source-over";
+    fleetSprite(e.fleet, size, color);
+    ctx.globalCompositeOperation = "lighter";
+    const core = e.fleet === "leviathan" ? [-r * 0.35, 0] : [-r * 0.15, 0];
+    glowAt(core[0], core[1], r * (0.45 + 0.12 * Math.sin(t * 7)), color, 0.55 + (e.fireAnim || 0) * 0.4);
+    if (e.fleet === "mothership" && e.phase === 3) glowAt(0, 0, r * 1.6, "#ff2010", 0.25 + 0.2 * Math.sin(t * 14));
+    if (e.hangar) glowAt(-r * 0.4, 0, r, "#ff7a3c", e.hangar * 1.5);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.restore();
+    if (e.fleet === "leviathan" && e.beam) {
+      const len = e.x + 20;
+      ctx.save();
+      if (e.beam.warn > 0) {
+        const k = 1 - e.beam.warn / 1.1;
+        ctx.fillStyle = `rgba(190,70,255,${0.08 + 0.12 * Math.sin(t * 25)})`;
+        ctx.fillRect(-len, -38, len - r * 0.8, 76);
+        ctx.strokeStyle = `rgba(255,120,255,${0.4 + 0.4 * k})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([16, 12]);
+        for (const y of [-38, 38]) {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.8, y);
+          ctx.lineTo(-len, y);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.globalCompositeOperation = "lighter";
+        glowAt(-r, 0, r * (0.5 + 1.2 * k), "#e08bff", 0.95);
+      } else {
+        ctx.globalCompositeOperation = "lighter";
+        const w = 38 + Math.sin(t * 40) * 4;
+        const g = ctx.createLinearGradient(0, -w, 0, w);
+        g.addColorStop(0, "rgba(190,70,255,0)");
+        g.addColorStop(0.3, "rgba(200,90,255,0.75)");
+        g.addColorStop(0.5, "rgba(255,240,255,1)");
+        g.addColorStop(0.7, "rgba(200,90,255,0.75)");
+        g.addColorStop(1, "rgba(190,70,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(-len, -w, len - r * 0.8, w * 2);
+        glowAt(-r, 0, r * 2, "#f0b0ff", 0.9);
+      }
+      ctx.restore();
+    }
+  }
 
   function updateMonster2(e, dt) {
     const pl = game.player;
