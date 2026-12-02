@@ -9965,6 +9965,7 @@
 
   function drawSpace() {
     if (!art.nebula || art.sector !== game.sector || art.w !== W || art.h !== H || art.k !== artRes() || (game.sector < CAMPAIGN_SECTOR && art.vkey !== "e" + Math.max(0, Math.floor((Math.max(1, game.wave) - 1) / 3)))) buildSectorArt(game.sector);
+    if (drawRiftScene()) { drawSpaceStars(); return; }
     if (drawPaintedScene()) { drawSpaceStars(); return; }
     const sector = currentSector();
     if (PERF.lite) {
@@ -10046,6 +10047,177 @@
       }
     }
     ctx.globalCompositeOperation = "source-over";
+  }
+
+  // ---------------------------------------------------------------------------
+  // AURORA RIFT: the battle sky. A glowing crack splits a swirling nebula, a
+  // ringed gas giant hangs to the side, and far below lies the curved horizon
+  // of a huge planet with aurora curtains rising off it. Every layer is
+  // painted ahead of time and pre-scaled to the screen once, so a frame is
+  // just a few straight copies (smooth on phones). Each sector gets its own
+  // colour grade, so worlds still feel different.
+  // Settings: "rift" (default) or "classic" (the older sector worlds).
+  // ---------------------------------------------------------------------------
+  const RIFT = { imgs: null, ready: 0, cache: null, key: "", flash: 0, nextFlash: 3, star: null };
+  const RIFT_HUES = [0, 38, -42, 150, -95, 200, 70, -150];
+  function riftWanted() {
+    return save.bgStyle !== "classic";
+  }
+  function riftImages() {
+    if (!RIFT.imgs) {
+      const big = W > 1000 || (window.devicePixelRatio || 1) > 1.25;
+      const srcs = { sky: PERF.lite || !big ? "menu4/rift-sky-s.webp" : "menu4/rift-sky.webp", planet: "menu4/rift-planet.webp", horizon: "menu4/rift-horizon.webp", aurora: "menu4/rift-aurora.webp" };
+      RIFT.imgs = {};
+      for (const [k, src] of Object.entries(srcs)) {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => {
+          RIFT.ready += 1;
+          RIFT.key = "";
+          // once all layers are in, prepare the screen-sized copies while the
+          // menu is idle, so the first battle frame doesn't stutter
+          if (RIFT.ready >= 4) {
+            const warm = () => { try { if (W && H) riftCache(RIFT.imgs); } catch { /* next frame builds it */ } };
+            if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 3000 });
+            else setTimeout(warm, 500);
+          }
+        };
+        img.onerror = () => { RIFT.failed = true; };
+        img.src = src + "?v=1";
+        RIFT.imgs[k] = img;
+      }
+    }
+    return RIFT.ready >= 4 ? RIFT.imgs : null;
+  }
+  function riftCache(I) {
+    const sector = Math.max(0, game.sector || 0);
+    const hue = RIFT_HUES[sector % RIFT_HUES.length];
+    const R = artRes();
+    const key = W + "x" + H + ":" + R + ":" + hue + ":" + (PERF.lite ? 1 : 0);
+    if (RIFT.key === key && RIFT.cache) return RIFT.cache;
+    const grade = (g) => { if (hue && "filter" in g) g.filter = `hue-rotate(${hue}deg) saturate(1.08)`; };
+    // sky: a tile H*1.08 tall (room for the gentle up/down parallax), as wide as its aspect
+    const sh = H * 1.08;
+    const sw = sh * (I.sky.width / I.sky.height);
+    const kR = Math.min(R, I.sky.height / sh); // never sharper than the picture itself
+    const sky = makeCanvas(sw * kR, sh * kR);
+    let g = sky.getContext("2d");
+    grade(g);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(I.sky, 0, 0, sky.width, sky.height);
+    g.filter = "none";
+    // a touch darker overall, and darker under the HUD, so ships and shots stand out
+    g.fillStyle = "rgba(3,4,14,0.16)";
+    g.fillRect(0, 0, sky.width, sky.height);
+    const v = g.createLinearGradient(0, 0, 0, sky.height);
+    v.addColorStop(0, "rgba(3,4,14,0.4)");
+    v.addColorStop(0.14, "rgba(3,4,14,0)");
+    g.fillStyle = v;
+    g.fillRect(0, 0, sky.width, sky.height);
+    sky.lw = sw;
+    sky.lh = sh;
+    // the ringed giant
+    const ps = Math.round(H * 0.6);
+    const planet = makeCanvas(ps * R, ps * R);
+    g = planet.getContext("2d");
+    grade(g);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(I.planet, 0, 0, planet.width, planet.height);
+    planet.lw = ps;
+    // the horizon and its aurora, a little wider than the screen (they sway)
+    const hw = W * 1.12;
+    const hh = hw * (I.horizon.height / I.horizon.width);
+    const mk = (img) => {
+      const c = makeCanvas(hw * R, hh * R);
+      const gg = c.getContext("2d");
+      grade(gg);
+      gg.imageSmoothingQuality = "high";
+      gg.drawImage(img, 0, 0, c.width, c.height);
+      c.lw = hw;
+      c.lh = hh;
+      return c;
+    };
+    const horizon = mk(I.horizon);
+    const aurora = PERF.lite ? null : mk(I.aurora);
+    RIFT.cache = { sky, planet, horizon, aurora };
+    RIFT.key = key;
+    return RIFT.cache;
+  }
+  setTimeout(() => { try { if (riftWanted()) riftImages(); } catch { /* loads on first battle */ } }, 2500);
+  function drawRiftScene() {
+    if (!riftWanted()) return false;
+    const I = riftImages();
+    if (!I) return false; // still loading (or failed): the classic worlds fill in
+    const C = riftCache(I);
+    const t = game.time || performance.now() / 1000;
+    const depth = game.mode === "play" && game.player ? clamp((game.player.y - H / 2) / (H / 2), -1, 1) : 0;
+    skyFx.depth = (skyFx.depth || 0) + (depth - (skyFx.depth || 0)) * 0.06;
+    const scroll = game.scroll || 0;
+    // 1. sky, scrolling slowly and wrapping (two exact slices, no overdraw)
+    const sky = C.sky;
+    const kx = sky.width / sky.lw;
+    const off = ((scroll * 0.035) % sky.lw + sky.lw) % sky.lw;
+    const oy = -(sky.lh - H) / 2 - skyFx.depth * (sky.lh - H) * 0.45;
+    const a = Math.min(W, sky.lw - off);
+    ctx.drawImage(sky, off * kx, 0, a * kx, sky.height, 0, oy, a, sky.lh);
+    if (a < W) ctx.drawImage(sky, 0, 0, (W - a) * kx, sky.height, a, oy, W - a, sky.lh);
+    // the rift's centre on screen (for its flashes)
+    let rx = sky.lw * 0.58 - off;
+    if (rx < -W * 0.5) rx += sky.lw;
+    const ry = oy + sky.lh * 0.3;
+    // 2. the ringed giant drifts across very slowly
+    const P = C.planet;
+    const span = W + P.lw * 1.2;
+    const px = W + P.lw * 0.6 - ((scroll * 0.012 + W * 0.22) % span);
+    ctx.drawImage(P, px - P.lw / 2, H * 0.08 - skyFx.depth * 10, P.lw, P.lw);
+    if (!PERF.lite) {
+      // 3. the rift flickers now and then, like lightning inside it
+      const dtf = clamp(t - (RIFT.lt || t), 0, 0.1);
+      RIFT.lt = t;
+      RIFT.nextFlash -= dtf;
+      if (RIFT.nextFlash <= 0) {
+        RIFT.flash = 1;
+        RIFT.nextFlash = 2.5 + Math.random() * 4;
+        RIFT.fx = rx + (Math.random() - 0.5) * W * 0.3;
+      }
+      if (RIFT.flash > 0.02) {
+        const f = RIFT.flash * (0.6 + 0.4 * Math.sin(t * 60));
+        glowAt(RIFT.fx, ry, H * 0.35, "#8ff4ff", 0.22 * f);
+        glowAt(RIFT.fx, ry, H * 0.12, "#ffffff", 0.3 * f);
+        RIFT.flash *= Math.exp(-dtf * 6);
+      }
+      // 4. a shooting star every ~7 s
+      const cyc = t % 7;
+      if (cyc < 0.7) {
+        const seed = Math.floor(t / 7);
+        const x0 = W * (0.15 + ((seed * 0.37) % 0.7));
+        const y0 = H * (0.08 + ((seed * 0.23) % 0.3));
+        const f = cyc / 0.7;
+        const x = x0 + f * W * 0.18;
+        const y = y0 + f * H * 0.07;
+        const gr = ctx.createLinearGradient(x - W * 0.06, y - H * 0.023, x, y);
+        gr.addColorStop(0, "rgba(255,255,255,0)");
+        gr.addColorStop(1, `rgba(220,245,255,${(0.8 * (1 - f)).toFixed(2)})`);
+        ctx.strokeStyle = gr;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x - W * 0.06, y - H * 0.023);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+    }
+    // 5. the planet's horizon below, with aurora curtains breathing above it
+    const Hz = C.horizon;
+    const limbY = H * 0.87 + skyFx.depth * 8;
+    const hx = -(Hz.lw - W) / 2 + Math.sin(scroll * 0.0004) * (Hz.lw - W) * 0.45;
+    const hy = limbY - Hz.lh * 0.62;
+    if (C.aurora) {
+      ctx.globalAlpha = 0.55 + 0.35 * (0.5 + 0.5 * Math.sin(t * 0.9)) * (0.7 + 0.3 * Math.sin(t * 2.3 + 1));
+      ctx.drawImage(C.aurora, hx, hy, Hz.lw, Hz.lh);
+      ctx.globalAlpha = 1;
+    }
+    ctx.drawImage(Hz, hx, hy, Hz.lw, Hz.lh);
+    return true;
   }
 
   // ---------------------------------------------------------------------------

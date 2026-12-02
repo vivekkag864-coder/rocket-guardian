@@ -1670,6 +1670,16 @@
       });
       $("settingsBtn") && $("settingsBtn").addEventListener("click", () => setTimeout(() => { bl.checked = S().bloom !== false; }, 50));
     }
+    const bg = $("bgSelect");
+    if (bg) {
+      const val = () => (S().bgStyle === "classic" ? "classic" : "rift");
+      bg.value = val();
+      bg.addEventListener("change", () => {
+        S().bgStyle = bg.value === "classic" ? "classic" : "rift";
+        host() && host().saveGame();
+      });
+      $("settingsBtn") && $("settingsBtn").addEventListener("click", () => setTimeout(() => { bg.value = val(); }, 50));
+    }
     const sel = $("novaSelect");
     const mo = $("bdayMonth");
     const day = $("bdayDay");
@@ -1954,6 +1964,8 @@
   // first time on the menu after signing in (or choosing guest): create a pilot
   function pilotWatch() {
     const h = host();
+    // a battle started underneath: step aside (it asks again next time on the menu)
+    if (h && pilot.el && !pilot.el.hidden && h.game.mode !== "menu") pilot.el.hidden = true;
     if (h && !S().pilotMade && h.game.mode === "menu" && S().loginSeen && !S().loggedOut) {
       const busy = document.querySelector(".login-screen:not([hidden]), .key-modal:not([hidden]), .spin-modal:not([hidden]), .royale-reveal:not([hidden]), .rg-brief:not([hidden]), .forge:not([hidden]), .pilot-modal:not([hidden])");
       const boot = window.SDBoot && window.SDBoot.isOpen && window.SDBoot.isOpen();
