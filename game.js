@@ -1921,6 +1921,7 @@
     renderPartBar();
     requestRunTicket();
     fingerHint();
+    perfMon.warm = 0; // each run gets its own warm-up grace
     xHook("runStart", Boolean(def) || multiplayer);
   }
 
@@ -2307,34 +2308,56 @@
 
   function monitorPerf(raw) {
     if ((save.quality || "auto") !== "auto" || game.mode !== "play" || !(raw > 0) || raw > 0.25) return;
+    // Ignore the first ~3 s of a run: loading a world, decoding art and the
+    // first few frames are janky on any phone, and that warm-up must NOT get
+    // mistaken for a slow device and blur the whole session.
+    perfMon.warm = (perfMon.warm || 0) + raw;
+    if (perfMon.warm < 3) return;
     perfMon.acc += raw;
     perfMon.frames += 1;
     if (perfMon.acc < 2.5) return;
     const avg = perfMon.acc / perfMon.frames;
     perfMon.acc = 0;
     perfMon.frames = 0;
-    // one slow patch (a new world being painted, a big explosion) is not a slow
-    // phone: only two slow checks in a row (~5 s) step the quality down
-    if (avg <= 1 / 50) { perfMon.slow = 0; return; }
+    const target = view.dprTarget || (LOW_END ? 1.25 : 2);
+    if (avg <= 1 / 58) {
+      // running smoothly: undo earlier cut-backs so the picture gets sharp
+      // again (a brief stutter must never leave the game blurry for good).
+      perfMon.slow = 0;
+      perfMon.fast = (perfMon.fast || 0) + 1;
+      if (perfMon.fast < 2) return;
+      perfMon.fast = 0;
+      if (view.dprCap < target - 0.01) {
+        view.dprCap = Math.min(target, view.dprCap < 1.3 ? 1.5 : view.dprCap < 1.6 ? 1.75 : target);
+        layoutView();
+      } else if (PERF.lite && !LOW_END) {
+        PERF.lite = false;
+        document.body.classList.remove("lite");
+        PERF.maxParticles = Math.min(view.partTarget || 380, 300);
+      } else if (PERF.maxParticles < (view.partTarget || 380)) {
+        PERF.maxParticles = view.partTarget || 380;
+        PERF.glow = true;
+      }
+      return;
+    }
+    if (avg <= 1 / 50) { perfMon.slow = 0; perfMon.fast = 0; return; }
+    perfMon.fast = 0;
     perfMon.slow = (perfMon.slow || 0) + 1;
     if (perfMon.slow < 2) return;
     perfMon.slow = 0;
-    // CLARITY FIRST: effects are trimmed before sharpness is touched, and Auto never
-    // drops below 1.5x on a normal phone (1x only on genuinely low-end ones):
-    // fewer particles -> 1.75x -> Lite effects -> 1.5x (-> 1.25x -> 1x low-end only).
-    const floor = LOW_END ? 1 : 1.5;
+    // CLARITY FIRST: effects are trimmed before sharpness is touched, and Auto
+    // never drops below 1.75x on a normal phone (lower only on genuinely
+    // low-end ones): fewer particles -> Lite effects -> 1.75x (-> 1.5x ...).
+    const floor = LOW_END ? 1 : 1.75;
     if (PERF.maxParticles > 220) {
       PERF.maxParticles = 220;
       PERF.glow = false;
-    } else if (view.dprCap > 1.8) {
-      view.dprCap = 1.75;
-      layoutView();
     } else if (!PERF.lite) {
       PERF.lite = true;
       PERF.maxParticles = 160;
       document.body.classList.add("lite");
     } else if (view.dprCap > floor + 0.01) {
-      view.dprCap = Math.max(floor, view.dprCap > 1.6 ? 1.5 : view.dprCap > 1.3 ? 1.25 : 1);
+      view.dprCap = Math.max(floor, view.dprCap > 1.9 ? 1.75 : view.dprCap > 1.6 ? 1.5 : view.dprCap > 1.3 ? 1.25 : 1);
       layoutView();
     }
   }
@@ -2346,13 +2369,17 @@
     // ULTRA CLEAR: Auto draws phones at 2x (High: the screen's full density, up to 3x);
     // low-end phones start at 1.25x. Low stays 1x for players who want the most speed.
     view.dprCap = quality === "low" ? 1 : quality === "high" ? 3 : LOW_END ? 1.25 : 2;
-    PERF.maxParticles = lite ? (quality === "low" ? 160 : 200) : TOUCH ? 380 : 560;
+    view.dprTarget = view.dprCap; // what Auto tries to climb back to when frames are smooth
+    view.partTarget = lite ? (quality === "low" ? 160 : 200) : TOUCH ? 380 : 560;
+    PERF.maxParticles = view.partTarget;
     PERF.glow = !lite;
     PERF.lite = lite;
     art.sector = -1;
     perfMon.acc = 0;
     perfMon.frames = 0;
     perfMon.slow = 0;
+    perfMon.fast = 0;
+    perfMon.warm = 0;
   }
 
   // Extras (extras.js): Captain Nova in flight, the rewind, the real-world
@@ -10973,6 +11000,35 @@
     return h;
   }
 
+  // A copy of a ship's halo sprite at (about) the size it is drawn on screen,
+  // made by halving in high quality: crisp at any screen density. Sizes are
+  // bucketed so a ship has only a few copies, each made once.
+  function crispHalo(hs, dw, dh) {
+    const sw = hs.canvas.width, sh = hs.canvas.height;
+    if (!(dw > 4) || dw >= sw * 0.8) return hs.canvas; // drawn near full size: use it as is
+    const bw = Math.min(sw, Math.ceil(dw / 16) * 16);
+    if (!hs.sized) hs.sized = new Map();
+    let c = hs.sized.get(bw);
+    if (c) return c;
+    const bh = Math.max(1, Math.round(bw * (sh / sw)));
+    let cur = hs.canvas, cw = sw, ch = sh;
+    while (cw / 2 >= bw) {
+      const nw = Math.round(cw / 2), nh = Math.round(ch / 2);
+      const step = makeCanvas(nw, nh);
+      const g = step.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      g.drawImage(cur, 0, 0, nw, nh);
+      cur = step; cw = nw; ch = nh;
+    }
+    c = makeCanvas(bw, bh);
+    const g = c.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.drawImage(cur, 0, 0, bw, bh);
+    if (hs.sized.size > 6) hs.sized.delete(hs.sized.keys().next().value);
+    hs.sized.set(bw, c);
+    return c;
+  }
+
   function drawShipSprite(skin, pal, t) {
     if (skin.evoShip && drawEvoInGame(skin, pal, t)) return;
     const im = shipSpriteImg(skin);
@@ -11005,7 +11061,17 @@
       try { hs = haloSprite(img, skin.tint || ""); } catch { hs = null; }
       if (!hs) { ctx.drawImage(img, -w / 2 + 4, -h / 2, w, h); return; }
       const p = hs.pad * fit;
-      ctx.drawImage(hs.canvas, -w / 2 + 4 - p, -h / 2 - p, w + p * 2, h + p * 2);
+      const lw = w + p * 2, lh = h + p * 2;
+      // SHARP SHIP: shrinking a ~500 px painting to ~200 px in one step every
+      // frame looks soft and jaggy. Use a copy pre-shrunk (in high-quality
+      // halving steps) to the exact size it lands on screen.
+      let src = hs.canvas;
+      try {
+        const m = ctx.getTransform();
+        src = crispHalo(hs, lw * (Math.hypot(m.a, m.b) || 1), lh * (Math.hypot(m.c, m.d) || 1));
+      } catch { src = hs.canvas; }
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, -w / 2 + 4 - p, -h / 2 - p, lw, lh);
     };
     paint(im, 1 - k, 1);
     if (two) paint(im2, k, 1.08);
