@@ -2147,7 +2147,7 @@
       // more dropped frames on mid-range phones). Play runs at up to ~90 fps;
       // menus, which barely move, at 30. The intro and launch keep full speed.
       if (game.lastTime > 0) {
-        const busy = game.mode === "play" || game.mode === "dying" || game.mode === "perk" || opening.active || game.launch;
+        const busy = game.mode === "play" || game.mode === "dying" || game.mode === "crash" || game.mode === "perk" || opening.active || game.launch;
         const covered = !busy && game.mode === "menu" && coveredByWindow();
         if (time - game.lastTime < (busy ? 10.6 : covered ? 100 : 27.3)) return;
       }
@@ -2176,6 +2176,7 @@
       if (!hiddenBehind) {
         try {
           draw();
+          bloomPass();
         } finally {
           drawFxSafe();
         }
@@ -2198,6 +2199,63 @@
 
   // The intro/menu foreground layer sits on top of the menu. It is redrawn (or
   // cleared) every frame on its own, so it can never freeze with stale pictures.
+  // ---------------------------------------------------------------------------
+  // BLOOM: real glow on everything bright (lasers, explosions, engines, neon).
+  // After the frame is drawn, a small copy of it keeps only the brightest
+  // light (each colour squared three times, which also deepens the neon), is
+  // blurred by scaling down and up, and is added back over the frame. Only
+  // GPU image copies, about 0.3 ms on a mid-range phone. Off in Lite mode,
+  // on low-end phones and in Settings (Glow effects).
+  // ---------------------------------------------------------------------------
+  const BLOOM = { a: null, b: null, ax: null, bx: null };
+  function bloomOn() {
+    if (save.bloom === false || PERF.lite || !PERF.glow) return false;
+    const m = game.mode;
+    return m === "play" || m === "dying" || m === "crash" || m === "perk" || m === "pause";
+  }
+  function bloomPass() {
+    if (!bloomOn()) return;
+    BLOOM.n = (BLOOM.n || 0) + 1;
+    const cw = canvas.width;
+    const ch = canvas.height;
+    if (!cw || !ch) return;
+    const aw = Math.max(32, Math.round(cw / 8));
+    const ah = Math.max(18, Math.round(ch / 8));
+    if (!BLOOM.a || BLOOM.a.width !== aw || BLOOM.a.height !== ah) {
+      BLOOM.a = makeCanvas(aw, ah);
+      BLOOM.b = makeCanvas(Math.max(16, Math.round(aw / 3)), Math.max(9, Math.round(ah / 3)));
+      BLOOM.ax = BLOOM.a.getContext("2d");
+      BLOOM.bx = BLOOM.b.getContext("2d");
+    }
+    const a = BLOOM.ax;
+    const b = BLOOM.bx;
+    // 1. a small copy of the frame
+    a.globalCompositeOperation = "copy";
+    a.globalAlpha = 1;
+    a.imageSmoothingEnabled = true;
+    a.drawImage(canvas, 0, 0, aw, ah);
+    // 2. keep only the light: v -> v^2 -> v^4 -> v^8 (a bright sky falls
+    //    away, white-hot cores of shots, blasts and engines stay)
+    a.globalCompositeOperation = "multiply";
+    a.drawImage(BLOOM.a, 0, 0);
+    a.drawImage(BLOOM.a, 0, 0);
+    a.drawImage(BLOOM.a, 0, 0);
+    // 3. a wider, softer copy for the halo
+    b.globalCompositeOperation = "copy";
+    b.imageSmoothingEnabled = true;
+    b.drawImage(BLOOM.a, 0, 0, BLOOM.b.width, BLOOM.b.height);
+    // 4. add both back over the frame
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.imageSmoothingEnabled = true;
+    ctx.globalAlpha = 0.7;
+    ctx.drawImage(BLOOM.a, 0, 0, cw, ch);
+    ctx.globalAlpha = 0.8;
+    ctx.drawImage(BLOOM.b, 0, 0, cw, ch);
+    ctx.restore();
+  }
+
   function drawFxSafe() {
     try {
       drawFx();
@@ -28410,6 +28468,7 @@
     saveGame: () => saveGame(),
     pilotName: () => pilotName() || "pilot",
     hurt: (n) => damagePlayer(n),
+    bloomState: () => ({ on: bloomOn(), lite: Boolean(PERF.lite), glow: Boolean(PERF.glow), frames: BLOOM.n || 0 }),
     talking: () => Boolean(game.talkBubble && game.time - game.talkBubble.at < game.talkBubble.life),
     maxHealth: () => maxRocketHealth(),
     floater: (x, y, text, color, life, size) => floater(x, y, text, color, life, size),

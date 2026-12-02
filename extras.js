@@ -1661,6 +1661,15 @@
   // Settings rows and menu buttons
   // ---------------------------------------------------------------------------
   function wireSettings() {
+    const bl = $("bloomToggle");
+    if (bl) {
+      bl.checked = S().bloom !== false;
+      bl.addEventListener("change", () => {
+        S().bloom = bl.checked;
+        host() && host().saveGame();
+      });
+      $("settingsBtn") && $("settingsBtn").addEventListener("click", () => setTimeout(() => { bl.checked = S().bloom !== false; }, 50));
+    }
     const bg = $("bgSelect");
     if (bg) {
       bg.value = S().bgStyle || "pixel";
