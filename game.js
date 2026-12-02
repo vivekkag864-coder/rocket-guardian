@@ -2842,7 +2842,7 @@
     if (target !== game.sector) {
       game.sector = target;
       game.sectorCard = challengeMod("bossRush") ? 0 : 3.2;
-      buildSectorArt(target);
+      if (!(deepWanted() || riftWanted()) || !art.nebula) buildSectorArt(target);
       game.hazardTimer = 4;
       game.whiteFlash = Math.max(game.whiteFlash, 0.6);
       ring(game.player.x, game.player.y, currentSector().neb[1], 600, 1.1, 10);
@@ -3206,6 +3206,7 @@
   // on the wing at its own height (mid-wing first, then outer, inner, wingtip),
   // drawn in the hull's own tilt, so they bank and move with the ship.
   const WING_DRAWN = 6;
+  const GUN_SCALE = 1.45; // wing pods are drawn this much bigger than their slot length
   const hullMountCache = new WeakMap();
   function hullMounts(img) {
     if (hullMountCache.has(img)) return hullMountCache.get(img);
@@ -3295,7 +3296,7 @@
     const kx = kit ? kit.sx : 1, ky = kit ? kit.sy : 1;
     const lay = wingLayout(n);
     for (const g of lay.pts) {
-      const mx = ship.x + (g.x + lay.len * 0.75) * kx * ps;
+      const mx = ship.x + (g.x + lay.len * GUN_SCALE * 0.8) * kx * ps;
       const my = ship.y + g.y * ky * ps;
       game.bullets.push({ x: mx, y: my, vx: 860, vy: g.side * 14, r: 4 + Math.min(3, boost - 1), damage: dmg, color, life: 1.05 * Math.max(1, W / 960), pierce: 0, splash: 0, freeze: 0 });
       addParticle({ x: mx, y: my, vx: 0, vy: 0, life: 0.05, color, size: 10, type: "flash", alpha: 8 });
@@ -3330,8 +3331,9 @@
 
   // one mounted cannon, drawn in hull space: a sleek gunmetal barrel housing with
   // a mounting plate on the wing, a coloured power line and a glowing muzzle
-  function drawMountedGun(x, y, len, col, hot, alpha) {
+  function drawMountedGun(x, y, len, col, hot, alpha, clamp1 = 1) {
     const hgt = len * 0.3;
+    const rec = hot * len * 0.2; // the barrel kicks back when it fires
     ctx.globalAlpha = alpha;
     // mounting plate seated on the wing
     ctx.fillStyle = "rgba(4,7,14,0.45)";
@@ -3363,15 +3365,38 @@
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // barrel
+    // barrel (recoils)
     ctx.fillStyle = "#1b222e";
-    ctx.fillRect(x + len * 0.42, y - hgt * 0.17, len * 0.36, hgt * 0.34);
+    ctx.fillRect(x + len * 0.42 - rec, y - hgt * 0.17, len * 0.36, hgt * 0.34);
     ctx.fillStyle = "#9aa6ba";
-    ctx.fillRect(x + len * 0.42, y - hgt * 0.17, len * 0.36, hgt * 0.08);
+    ctx.fillRect(x + len * 0.42 - rec, y - hgt * 0.17, len * 0.36, hgt * 0.08);
+    // clamp collar that holds the pod to its arm
+    const cw = len * 0.13 * clamp1;
+    const ch = hgt * 1.25 * clamp1;
+    ctx.fillStyle = "#c9d3e3";
+    ctx.strokeStyle = "#070a12";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - len * 0.12 - cw / 2, y - ch / 2, cw, ch, cw * 0.35);
+    else ctx.rect(x - len * 0.12 - cw / 2, y - ch / 2, cw, ch);
+    ctx.fill();
+    ctx.stroke();
     // power line and muzzle in the weapon's colour
     ctx.fillStyle = col;
     ctx.fillRect(x - len * 0.24, y - hgt * 0.06, len * 0.46, hgt * 0.14);
-    ctx.fillRect(x + len * 0.74, y - hgt * 0.2, len * 0.06, hgt * 0.4);
+    ctx.fillRect(x + len * 0.74 - rec, y - hgt * 0.2, len * 0.06, hgt * 0.4);
+    if (hot > 0.45) {
+      // muzzle flash
+      ctx.fillStyle = col;
+      ctx.globalAlpha = alpha * hot;
+      ctx.beginPath();
+      ctx.moveTo(x + len * 0.8, y - hgt * 0.35);
+      ctx.lineTo(x + len * (0.8 + 0.5 * hot), y);
+      ctx.lineTo(x + len * 0.8, y + hgt * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = alpha;
+    }
     if (hot > 0) {
       ctx.globalCompositeOperation = "lighter";
       glowAt(x + len * 0.8, y, len * 0.45 + hot * len * 0.35, col, hot * 0.85 * alpha);
@@ -3398,6 +3423,42 @@
     ctx.rotate(tilt * 0.45);
     ctx.scale(1, 1 - Math.min(0.3, Math.abs(tilt) * 0.4));
     if (kit) ctx.scale(kit.sx, kit.sy);
+    const L = lay.len * GUN_SCALE;
+    for (let si = 0; si < lay.pts.length; si += 1) {
+      const g = lay.pts[si];
+      let reach = 1;
+      if (join && si === join.slot) reach = clamp((join.t - 0.5) / 0.3, 0, 1);
+      if (reach <= 0) continue;
+      const ax = g.x - L * 0.3, ay = g.y * 0.2;
+      const bx = ax + (g.x - L * 0.12 - ax) * reach, by = ay + (g.y - ay) * reach;
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#1c2330";
+      ctx.lineWidth = L * 0.24;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.strokeStyle = "#5d6a80";
+      ctx.lineWidth = L * 0.12;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(220,232,250,0.55)";
+      ctx.lineWidth = Math.max(0.8, L * 0.03);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay - L * 0.04);
+      ctx.lineTo(bx, by - L * 0.04);
+      ctx.stroke();
+      // hinge on the hull
+      ctx.fillStyle = "#c9d3e3";
+      ctx.beginPath();
+      ctx.arc(ax, ay, L * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1c2330";
+      ctx.beginPath();
+      ctx.arc(ax, ay, L * 0.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineCap = "butt";
+    }
     for (let si = 0; si < lay.pts.length; si += 1) {
       const g = lay.pts[si];
       let x = g.x, y = g.y;
@@ -3415,7 +3476,10 @@
         }
         ctx.globalCompositeOperation = "source-over";
       }
-      drawMountedGun(x, y, lay.len, col, hot, alpha);
+      let clampK = 1;
+      if (join && si === join.slot) clampK = join.t < 0.8 ? 1.5 : 1.5 - 0.5 * clamp((join.t - 0.8) / 0.15, 0, 1);
+      const hotS = clamp(1 - (game.time - (game.wingAt ?? -9) - si * 0.012) / 0.12, 0, 1);
+      drawMountedGun(x, y, L, col, hotS, alpha, clampK);
       if (join && si === join.slot && join.t >= 0.7 && join.t < 1.1) {
         // lock-on flash
         const f = 1 - (join.t - 0.7) / 0.4;
@@ -8058,7 +8122,10 @@
       view.rect = { x: view.ox, y: view.oy, w: span, h: depth };
     }
     // Render scale can drop below 1x on slow phones; the canvas is stretched to the screen.
-    const dpr = clamp(Math.min(window.devicePixelRatio || 1, view.dprCap), 0.6, 3);
+    let dpr = clamp(Math.min(window.devicePixelRatio || 1, view.dprCap), 0.6, 3);
+    // pixel budget: a big monitor at 2x would mean 8+ million pixels to fill every frame
+    const PIX_MAX = (navigator.maxTouchPoints || 0) > 0 && Math.min(cw, ch) < 900 ? 2.2e6 : 3.6e6;
+    if (cw * ch * dpr * dpr > PIX_MAX) dpr = Math.max(0.6, Math.sqrt(PIX_MAX / (cw * ch)));
     const bw = Math.round(cw * dpr);
     const bh = Math.round(ch * dpr);
     if (canvas.width !== bw || canvas.height !== bh) {
@@ -10010,7 +10077,11 @@
   }
 
   function drawSpace() {
-    if (!art.nebula || art.sector !== game.sector || art.w !== W || art.h !== H || art.k !== artRes() || (game.sector < CAMPAIGN_SECTOR && art.vkey !== "e" + Math.max(0, Math.floor((Math.max(1, game.wave) - 1) / 3)))) buildSectorArt(game.sector);
+    if ((deepWanted() || riftWanted()) && art.nebula) {
+      // the painted backdrop covers the sector art; only its star layer is used,
+      // so it is not rebuilt (a costly hitch) every time the sector changes
+      if (art.w !== W || art.h !== H || art.k !== artRes()) buildSectorArt(game.sector);
+    } else if (!art.nebula || art.sector !== game.sector || art.w !== W || art.h !== H || art.k !== artRes() || (game.sector < CAMPAIGN_SECTOR && art.vkey !== "e" + Math.max(0, Math.floor((Math.max(1, game.wave) - 1) / 3)))) buildSectorArt(game.sector);
     if (drawDeepScene()) { drawSpaceStars(); return; }
     if (drawRiftScene()) { drawSpaceStars(); return; }
     if (drawPaintedScene()) { drawSpaceStars(); return; }
