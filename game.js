@@ -17977,10 +17977,13 @@
     fl_transform: { name: "Transform Drone", art: "transform", base: "hunter", r: 21, hp: 1.6, speed: 120, wave: 8, w: 0.8, color: "#ff9628" },
     fl_commander: { name: "Drone Commander", art: "commander", base: "drone", r: 23, hp: 2, speed: 80, wave: 9, w: 0.7, color: "#ff323c" }
   });
+  // BIG SHIPS: fleet ships are a quarter larger than the classic roster
+  // (hit area included, so shots land where the ship looks to be)
+  for (const [id, m] of Object.entries(MONSTERS)) if (id.startsWith("fl_")) m.r = Math.round(m.r * 1.25);
   const FLEET_BOSSES = {
-    mothership: { name: "DARK MOTHERSHIP", color: "#ff3c28", wave: 5, elite: "gunship", r: 54, hp: 1.6 },
-    leviathan: { name: "VOID LEVIATHAN", color: "#be46ff", wave: 8, elite: "warden", r: 58, hp: 1.9 },
-    overlord: { name: "COSMIC OVERLORD", color: "#ff7a1e", wave: 12, elite: "hornet", r: 60, hp: 2.3 }
+    mothership: { name: "DARK MOTHERSHIP", color: "#ff3c28", wave: 5, elite: "gunship", r: 64, hp: 1.6 },
+    leviathan: { name: "VOID LEVIATHAN", color: "#be46ff", wave: 8, elite: "warden", r: 68, hp: 1.9 },
+    overlord: { name: "COSMIC OVERLORD", color: "#ff7a1e", wave: 12, elite: "hornet", r: 70, hp: 2.3 }
   };
   const isFleet = (e) => typeof e.mon === "string" && e.mon.charCodeAt(0) === 102 && e.mon.startsWith("fl_");
 
@@ -18373,7 +18376,7 @@
     if (!isFleet(e)) return false;
     const m = MONSTERS[e.mon];
     const pl = game.player;
-    const size = r * 2.9;
+    const size = r * 3.4;
     ctx.save();
     // afterimages for the fast ones
     if (e.tr && e.tr.length > 1 && (e.mon === "fl_razor" || (e.mon === "fl_slicer" && e.ph === "dash"))) {
@@ -18679,7 +18682,7 @@
   function drawFleetBoss(e, r, color, t) {
     const b = FLEET_BOSSES[e.fleet];
     const pct = e.hp / e.maxHp;
-    const size = r * 2.6;
+    const size = r * 3.1;
     ctx.save();
     ctx.translate(Math.sin(t * 1.1) * 2, Math.sin(t * 0.9) * 3);
     if (e.fleet === "overlord") ctx.rotate(Math.sin(t * 0.7) * 0.04);
