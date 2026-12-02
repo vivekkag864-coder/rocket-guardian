@@ -10011,6 +10011,7 @@
 
   function drawSpace() {
     if (!art.nebula || art.sector !== game.sector || art.w !== W || art.h !== H || art.k !== artRes() || (game.sector < CAMPAIGN_SECTOR && art.vkey !== "e" + Math.max(0, Math.floor((Math.max(1, game.wave) - 1) / 3)))) buildSectorArt(game.sector);
+    if (drawDeepScene()) { drawSpaceStars(); return; }
     if (drawRiftScene()) { drawSpaceStars(); return; }
     if (drawPaintedScene()) { drawSpaceStars(); return; }
     const sector = currentSector();
@@ -10107,7 +10108,50 @@
   const RIFT = { imgs: null, ready: 0, cache: null, key: "", flash: 0, nextFlash: 3, star: null };
   const RIFT_HUES = [0, 38, -42, 150, -95, 200, 70, -150];
   function riftWanted() {
-    return save.bgStyle !== "classic";
+    return save.bgStyle === "rift";
+  }
+  // DEEP SPACE (default): the player's own painted backdrop, used exactly as
+  // given. It is fitted to the screen once (no filters, no recolouring) and
+  // drifts very slowly; the game's star layer moves over it for depth.
+  const DEEP = { img: null, ready: false, cache: null, key: "" };
+  function deepWanted() {
+    return !save.bgStyle || save.bgStyle === "deep";
+  }
+  function deepImg() {
+    if (!DEEP.img) {
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () => { DEEP.ready = true; DEEP.key = ""; };
+      im.src = "menu4/deep-space.webp?v=1";
+      DEEP.img = im;
+    }
+    return DEEP.ready ? DEEP.img : null;
+  }
+  setTimeout(() => { try { if (deepWanted()) deepImg(); } catch { /* loads on first battle */ } }, 800);
+  function drawDeepScene() {
+    if (!deepWanted()) return false;
+    const img = deepImg();
+    if (!img) return false;
+    const k = Math.max(W / img.width, H / img.height) * 1.06; // 6% spare for the drift
+    const dw = img.width * k;
+    const dh = img.height * k;
+    const R = Math.min(artRes(), img.width / dw); // never blow it up past the picture
+    const key = W + "x" + H + ":" + R.toFixed(3);
+    if (DEEP.key !== key) {
+      const c = makeCanvas(dw * R, dh * R);
+      const g = c.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      g.drawImage(img, 0, 0, c.width, c.height);
+      DEEP.cache = c;
+      DEEP.key = key;
+    }
+    const t = game.time || 0;
+    const depth = game.mode === "play" && game.player ? clamp((game.player.y - H / 2) / (H / 2), -1, 1) : 0;
+    skyFx.depth = (skyFx.depth || 0) + (depth - (skyFx.depth || 0)) * 0.05;
+    const ox = -(dw - W) / 2 + Math.sin(t * 0.045) * (dw - W) * 0.45;
+    const oy = -(dh - H) / 2 - skyFx.depth * (dh - H) * 0.4;
+    ctx.drawImage(DEEP.cache, ox, oy, dw, dh);
+    return true;
   }
   function riftImages() {
     if (!RIFT.imgs) {
