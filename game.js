@@ -8200,15 +8200,24 @@
     return { x: (sx - view.ox) / view.scale, y: (sy - view.oy) / view.scale };
   }
 
+  // Text measuring is slow (font parsing + layout), and these titles are drawn
+  // every frame, so the fitted size is remembered per text/size/width.
+  const fitFontMemo = new Map();
   function fitFont(text, weight, px, maxWidth) {
-    ctx.font = `${weight} ${Math.round(px)}px sans-serif-condensed, Roboto Condensed, Arial Narrow, Arial, sans-serif`;
-    const w = ctx.measureText(text).width;
-    if (w > maxWidth) {
-      px = Math.max(8, Math.floor((px * maxWidth) / w));
-      ctx.font = `${weight} ${px}px sans-serif-condensed, Roboto Condensed, Arial Narrow, Arial, sans-serif`;
+    const key = text + "|" + weight + "|" + Math.round(px) + "|" + Math.round(maxWidth);
+    let fit = fitFontMemo.get(key);
+    if (fit === undefined) {
+      ctx.font = `${weight} ${Math.round(px)}px sans-serif-condensed, Roboto Condensed, Arial Narrow, Arial, sans-serif`;
+      const w = ctx.measureText(text).width;
+      fit = w > maxWidth ? Math.max(8, Math.floor((px * maxWidth) / w)) : Math.round(px);
+      if (fitFontMemo.size > 400) fitFontMemo.clear();
+      fitFontMemo.set(key, fit);
     }
-    return px;
+    const font = `${weight} ${fit}px sans-serif-condensed, Roboto Condensed, Arial Narrow, Arial, sans-serif`;
+    if (ctx.font !== font) ctx.font = font;
+    return w0(px, fit);
   }
+  function w0(px, fit) { return fit === Math.round(px) ? px : fit; }
 
   // ---- Device helpers: haptics, wake lock, full screen ----
   function buzz(pattern) {
@@ -9989,8 +9998,24 @@
     screenTransform();
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
+    // The Deep Space picture is opaque and covers the whole play area, so the
+    // clear underneath it is wasted fill (a full screen of pixels per frame).
+    const vr = view.rect;
+    const covered = DEEP.drew && vr;
+    DEEP.drew = false;
     ctx.fillStyle = currentSector().deep;
-    ctx.fillRect(0, 0, view.cw, view.ch);
+    if (!covered) ctx.fillRect(0, 0, view.cw, view.ch);
+    else {
+      // only the bands around the play area (e.g. under the top HUD) need
+      // clearing, plus a thin margin the screen shake can expose
+      const m = game.shake > 0 ? Math.ceil(game.shake * 0.55 * view.scale) + 2 : 0;
+      const x0 = Math.max(0, Math.floor(vr.x) + m), y0 = Math.max(0, Math.floor(vr.y) + m);
+      const x1 = Math.min(view.cw, Math.ceil(vr.x + vr.w) - m), y1 = Math.min(view.ch, Math.ceil(vr.y + vr.h) - m);
+      if (y0 > 0) ctx.fillRect(0, 0, view.cw, y0);
+      if (y1 < view.ch) ctx.fillRect(0, y1, view.cw, view.ch - y1);
+      if (x0 > 0) ctx.fillRect(0, y0, x0, y1 - y0);
+      if (x1 < view.cw) ctx.fillRect(x1, y0, view.cw - x1, y1 - y0);
+    }
     // A smooth rumble (layered sine waves) instead of random jitter each frame.
     const st = game.time;
     const shakeX = game.shake > 0 ? (Math.sin(st * 47.3) * 0.6 + Math.sin(st * 83.1 + 1.7) * 0.4) * game.shake * 0.55 * view.scale : 0;
@@ -10148,7 +10173,9 @@
   }
 
   function drawSpaceStars() {
-    if (!PERF.lite) drawWrapped(art.front, (game.scroll * art.frontSpeed) % W);
+    // the Deep Space picture has its own stars; the extra full-screen star sheet
+    // would cost a whole screen of fill for very little
+    if (!PERF.lite && !DEEP.drew) drawWrapped(art.front, (game.scroll * art.frontSpeed) % W);
     const streak = (1 + Math.min(4, game.combo / 8) + (game.mode === "play" ? 0 : 0.5)) * (1 + react.warp * 0.8);
     ctx.globalCompositeOperation = "lighter";
     for (const star of game.stars) {
@@ -10207,12 +10234,22 @@
     const dw = img.width * k;
     const dh = img.height * k;
     const R = Math.min(artRes(), img.width / dw); // never blow it up past the picture
-    const key = W + "x" + H + ":" + R.toFixed(3);
+    const key = W + "x" + H + ":" + R.toFixed(3) + (PERF.lite ? "L" : "");
     if (DEEP.key !== key) {
       const c = makeCanvas(dw * R, dh * R);
       const g = c.getContext("2d");
       g.imageSmoothingQuality = "high";
       g.drawImage(img, 0, 0, c.width, c.height);
+      // the screen-edge darkening is baked in here once instead of being a
+      // full-screen gradient fill every frame
+      if (!PERF.lite) {
+        const near = Math.min(W, H) * R, far = Math.max(W, H) * R;
+        const v = g.createRadialGradient(c.width / 2, c.height / 2, near * 0.36, c.width / 2, c.height / 2, far * 0.72);
+        v.addColorStop(0, "rgba(0,0,0,0)");
+        v.addColorStop(1, "rgba(0,0,0,0.58)");
+        g.fillStyle = v;
+        g.fillRect(0, 0, c.width, c.height);
+      }
       DEEP.cache = c;
       DEEP.key = key;
     }
@@ -10222,6 +10259,7 @@
     const ox = -(dw - W) / 2 + Math.sin(t * 0.045) * (dw - W) * 0.45;
     const oy = -(dh - H) / 2 - skyFx.depth * (dh - H) * 0.4;
     ctx.drawImage(DEEP.cache, ox, oy, dw, dh);
+    DEEP.drew = true;
     return true;
   }
   function riftImages() {
@@ -22242,7 +22280,7 @@
       ctx.fillStyle = edge;
       ctx.fillRect(r.x, r.y, r.w, r.h);
     }
-    if (!PERF.lite) {
+    if (!PERF.lite && !DEEP.drew) {
       const vignette = ctx.createRadialGradient(cx, cy, near * 0.36, cx, cy, far * 0.72);
       vignette.addColorStop(0, "rgba(0,0,0,0)");
       vignette.addColorStop(1, "rgba(0,0,0,0.58)");
