@@ -383,3 +383,5 @@ body[data-screen="crash"] #game { opacity: 1 !important; transition: opacity 120
 .pl-show .pl-big { margin-top: calc(-1 * min(75px, 15vh)); }
 .pl-avs { margin-bottom: 18px; }
 @media (max-height: 420px) { .pl-show .pl-big { margin-top: calc(-1 * min(60px, 16vh)); } .pl-avs { margin-bottom: 16px; } }
+/* the "MISSION 1 - STAGE 1" plate is hidden during battles (cleaner screen) */
+#bmission { display: none !important; }

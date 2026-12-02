@@ -31787,7 +31787,10 @@
         if (ui.odTouchPct) ui.odTouchPct.textContent = od > 0 ? `${Math.ceil(od)}s` : cd > 0 ? `${Math.ceil(cd)}s` : `${pct}%`;
       }
     }
-    if (!show) {
+    // The beat bar at the bottom of the battle screen is gone (the player asked
+    // for a cleaner screen). Beat charge and Overdrive still work: the OD
+    // button shows the charge, and fills up as you play on the beat.
+    if (!show || !save.beatBarShown) {
       clearFireRing();
       return;
     }
