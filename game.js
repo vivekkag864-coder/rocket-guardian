@@ -2210,7 +2210,7 @@
   // ---------------------------------------------------------------------------
   const BLOOM = { a: null, b: null, ax: null, bx: null };
   function bloomOn() {
-    if (save.bloom === false || PERF.lite || !PERF.glow) return false;
+    if (save.bloom === false || PERF.lite || !PERF.glow || save.quality !== "high") return false;
     const m = game.mode;
     return m === "play" || m === "dying" || m === "crash" || m === "perk" || m === "pause";
   }
@@ -2325,8 +2325,13 @@
       // again (a brief stutter must never leave the game blurry for good).
       perfMon.slow = 0;
       perfMon.fast = (perfMon.fast || 0) + 1;
-      if (perfMon.fast < 2) return;
+      if (perfMon.fast < 3) return;
       perfMon.fast = 0;
+      // no see-sawing: wait 30 s after a cut-back before climbing, and stop
+      // climbing for good once a climb had to be undone (each change of
+      // sharpness resizes the screen, which is a visible hitch)
+      if (performance.now() - (perfMon.downAt || 0) < 30000 || (perfMon.bounces || 0) >= 1) return;
+      perfMon.climbed = true;
       if (view.dprCap < target - 0.01) {
         view.dprCap = Math.min(target, view.dprCap < 1.3 ? 1.5 : view.dprCap < 1.6 ? 1.75 : target);
         layoutView();
@@ -2345,6 +2350,11 @@
     perfMon.slow = (perfMon.slow || 0) + 1;
     if (perfMon.slow < 2) return;
     perfMon.slow = 0;
+    perfMon.downAt = performance.now();
+    if (perfMon.climbed) {
+      perfMon.bounces = (perfMon.bounces || 0) + 1;
+      perfMon.climbed = false;
+    }
     // CLARITY FIRST: effects are trimmed before sharpness is touched, and Auto
     // never drops below 1.75x on a normal phone (lower only on genuinely
     // low-end ones): fewer particles -> Lite effects -> 1.75x (-> 1.5x ...).
@@ -10127,10 +10137,25 @@
   }
   function riftCache(I) {
     const sector = Math.max(0, game.sector || 0);
-    const hue = RIFT_HUES[sector % RIFT_HUES.length];
+    const hue = 0; // one look: re-grading per sector froze the game when a new sector began
     const R = artRes();
     const key = W + "x" + H + ":" + R + ":" + hue + ":" + (PERF.lite ? 1 : 0);
     if (RIFT.key === key && RIFT.cache) return RIFT.cache;
+    if (RIFT.cache && RIFT.cache.H === H && game.mode === "play") {
+      // sharpness changed mid-battle: keep flying on the old copy, rebuild when idle
+      if (!RIFT.pending) {
+        RIFT.pending = true;
+        const go = () => { RIFT.pending = false; RIFT.key = "x"; try { riftCacheBuild(I, key); } catch { /* next time */ } };
+        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 });
+        else setTimeout(go, 1500);
+      }
+      return RIFT.cache;
+    }
+    return riftCacheBuild(I, key);
+  }
+  function riftCacheBuild(I, key) {
+    const hue = 0;
+    const R = artRes();
     const grade = (g) => { if (hue && "filter" in g) g.filter = `hue-rotate(${hue}deg) saturate(1.08)`; };
     // sky: a tile H*1.08 tall (room for the gentle up/down parallax), as wide as its aspect
     const sh = H * 1.08;
@@ -10175,7 +10200,7 @@
     };
     const horizon = mk(I.horizon);
     const aurora = PERF.lite ? null : mk(I.aurora);
-    RIFT.cache = { sky, planet, horizon, aurora };
+    RIFT.cache = { sky, planet, horizon, aurora, H };
     RIFT.key = key;
     return RIFT.cache;
   }

@@ -1,7 +1,7 @@
 // Offline support for Star Defender. Network first, so updates show up right away;
 // the cached copy is used only when the phone is offline. Online multiplayer
 // traffic (/socket.io/) is never cached.
-const CACHE = "star-defender-fleet-1";
+const CACHE = "star-defender-smooth-1";
 const CORE = [
   "./",
   "index.html",
