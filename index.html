@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <!-- Font loads in the background, so a slow or missing network never delays the first screen. -->
-  <link rel="stylesheet" href="styles.css?v=oc-52">
+  <link rel="stylesheet" href="styles.css?v=oc-53">
   <link rel="stylesheet" href="extras.css?v=x-8">
 </head>
 <body>
@@ -119,8 +119,8 @@
             <button class="m3-tab" data-go="passBtn" type="button"><img src="menu3/crown.webp" alt="" draggable="false"><span>VIP</span></button>
             </nav>
             <button class="m3-play" data-launch-go="startBtn" type="button" aria-label="Play"><b class="m4-tri" aria-hidden="true"></b><em class="m4-pt"><span>Play</span><small>Start your journey</small></em><i aria-hidden="true">»</i></button>
-            <button class="m4-daily" data-go="loginChip" type="button"><img src="menu3/gift.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Daily Rewards</b><small class="gold">Log in &amp; claim free rewards</small></span><i class="m3-chev" aria-hidden="true"></i><em class="ax-dot" id="axGiftDot" hidden>!</em></button>
-            <button class="m4-promo" data-go="evoBtn" type="button"><img src="evo/voidemperor.webp" alt="" draggable="false"><span class="m4-promo-txt"><small>New ship</small><b>Void Emperor</b><i>Get now <span aria-hidden="true">»</span></i></span></button>
+            <button class="m4-daily" data-go="loginChip" type="button"><img src="menu3/gift.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Daily Rewards</b><small class="gold" id="m4DailySub">Log in &amp; claim free rewards</small></span><i class="m3-chev" aria-hidden="true"></i><em class="ax-dot" id="axGiftDot" hidden>!</em></button>
+            <button class="m4-promo" data-go="evoBtn" type="button"><img src="evo/voidemperor.webp" alt="" draggable="false"><span class="m4-promo-txt"><small>New ship</small><b>Void Emperor</b><em class="m4-ends" id="m4PromoEnds" data-no-i18n>Ends soon</em><i>Get now <span aria-hidden="true">»</span></i></span></button>
             <b class="m3-online ax-online" id="axOnline" data-no-i18n>Online</b>
             <b class="ax-timer" id="axTimer" data-no-i18n hidden>--</b>
           </div>
@@ -1245,12 +1245,13 @@
   <script src="cyber-core.js?v=cx-1"></script>
   <script src="online-config.js?v=oc-34"></script>
   <script src="multiplayer-client.js?v=oc-37"></script>
-  <script src="game.js?v=oc-66"></script>
+  <script src="game.js?v=oc-67"></script>
   <script src="lobby-icons.js?v=oc-8"></script>
   <script src="lobby.js?v=oc-25"></script>
   <script src="cyber.js?v=cx-1"></script>
   <script src="extras-core.js?v=x-1"></script>
   <script src="extras.js?v=x-15"></script>
+  <script src="menu4.js?v=m4-1"></script>
   <script src="story.js?v=s-3"></script>
   <script src="late-load.js?v=sec-1"></script>
 </body>

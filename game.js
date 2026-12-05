@@ -43267,7 +43267,7 @@
       try { ready = Mission.claimable(save.missionSystem).length + Mission.campaignClaimable(save.missionSystem.campaign).length; } catch { ready = 0; }
       return {
         name: pilotName() || "Pilot",
-        level: lv.level, pct: lv.pct,
+        level: lv.level, pct: lv.pct, xp: lv.into, need: lv.need,
         coins: save.coins || 0, keys: save.keys || 0, diamonds: save.diamonds || 0,
         pass: hasPass(), best: save.best || 0, wave: save.bestWave || 1,
         ship: ship ? ship.name : "", skin: skin ? skin.name : "",
