@@ -8527,3 +8527,39 @@ body.cx-on .toast-stack { position: fixed; z-index: 9600; }
 @keyframes m4InRight { from { opacity: 0; transform: translateX(30%); } }
 @keyframes m4InUp { from { opacity: 0; transform: translateY(40%); } }
 @media (prefers-reduced-motion: reduce) { .art3.m4 .m3-ui *, .art3.m4 .m3-ui { animation: none !important; } }
+
+/* ===========================================================================
+   HANGAR ART (player-supplied art, baked UI removed): the ship's light strips
+   pulse, engines glow, pad lights shimmer, steam vents, a hangar lamp blinks,
+   the sunset breathes. The old launch-pad rocket layers are switched off.
+   =========================================================================== */
+.hg-fx { display: none; }
+.hg .sp-rocket, .hg .sp-robot, .hg .sp-trail, .hg .ax-sheen, .hg .ax-smoke,
+.hg .al-fire, .hg .al-jets, .hg .al-vapor, .hg .al-beacons, .hg .al-pad, .hg .al-sparks, .hg .al-stars, .hg .al-rays { display: none !important; }
+.hg .sp-f1, .hg .sp-f2 { opacity: 0.75; scale: 0.7; }
+.art3.hg .art-fill { background-image: url("menu5/hangar-bg.webp?v=1"); }
+.hg .hg-fx { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.hg .hg-fx i { position: absolute; transform: translate(-50%, -50%); mix-blend-mode: screen; }
+.hg .hs { width: 1.1%; border-radius: 40%; background: radial-gradient(ellipse at 50% 50%, rgba(200, 235, 255, 0.95) 0, rgba(80, 170, 255, 0.6) 35%, rgba(40, 120, 255, 0) 72%); animation: hgPulse 3.2s ease-in-out var(--d) infinite; }
+.hg .hg-b { width: 3.6%; height: 2.4%; border-radius: 50%; background: radial-gradient(ellipse, rgba(170, 220, 255, 0.9) 0, rgba(70, 150, 255, 0.4) 40%, rgba(60, 140, 255, 0) 72%); animation: hgPulse 2.6s ease-in-out var(--d) infinite; }
+@keyframes hgPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.hg .hg-e { width: 6%; height: 7%; border-radius: 50%; background: radial-gradient(ellipse at 50% 60%, rgba(255, 230, 180, 0.85) 0, rgba(255, 150, 60, 0.45) 35%, rgba(255, 110, 30, 0) 70%); animation: hgEngine 1.6s ease-in-out var(--d) infinite alternate; }
+@keyframes hgEngine { from { opacity: 0.45; scale: 0.92; } to { opacity: 0.95; scale: 1.08; } }
+.hg .hg-lamp { width: 0.7%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: normal !important; background: #ffb347; box-shadow: 0 0 1cqh 0.4cqh rgba(255, 170, 60, 0.9), 0 0 4cqh 1.2cqh rgba(255, 140, 40, 0.35); animation: hgLamp 2.2s steps(1) infinite; }
+@keyframes hgLamp { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.15; } }
+.hg .hg-sun { width: 22%; height: 26%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 170, 90, 0.38) 0, rgba(255, 120, 60, 0.12) 45%, rgba(255, 110, 50, 0) 70%); animation: hgSun 9s ease-in-out infinite alternate; }
+@keyframes hgSun { from { opacity: 0.5; scale: 0.95; } to { opacity: 1; scale: 1.06; } }
+.hg .hg-steam { top: 72%; width: 8%; height: 11%; border-radius: 50%; mix-blend-mode: normal !important; opacity: 0;
+  background: radial-gradient(circle, rgba(220, 228, 240, 0.4) 0, rgba(200, 212, 235, 0.16) 45%, rgba(190, 205, 235, 0) 70%); animation: hgSteam 5.4s ease-out var(--d) infinite; }
+@keyframes hgSteam { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); } 25% { opacity: 0.9; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 5cqw), calc(-50% - 9cqh)) scale(2); } }
+/* the promo card grows to cover the old painted card */
+.art3.m4.hg .m4-promo { top: calc(var(--st) + 12 * var(--h)); height: calc(21.6 * var(--h)); }
+.art3.m4.hg .m4-promo img { width: calc(22 * var(--h)); height: calc(17 * var(--h)); }
+.art3.m4.hg .m4-promo-txt b { font-size: calc(2.8 * var(--h)); }
+/* launch: the camera pushes into the ship */
+.art-lobby.launching.hg .art-bg, .art-lobby.launching.hg .hg-fx { transform-origin: 62% 62%; animation: hgPush 1.45s cubic-bezier(0.5, 0, 0.8, 0.4) forwards; }
+@keyframes hgPush { 0% { transform: scale(1); filter: brightness(1); } 70% { filter: brightness(1.35); } 100% { transform: scale(1.35); filter: brightness(2.2); } }
+@media (prefers-reduced-motion: reduce) { .hg .hg-fx i { animation: none; } }
+.art3.m4.hg .m3-rail { top: calc(var(--st) + 35 * var(--h)) !important; gap: calc(0.6 * var(--h)) !important; }
+.art3.m4.hg .m3-side { height: calc(8.8 * var(--h)) !important; }
+.art3.m4.hg .m3-online { top: calc(var(--st) + 84.9 * var(--h)) !important; }

@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <!-- Font loads in the background, so a slow or missing network never delays the first screen. -->
-  <link rel="stylesheet" href="styles.css?v=oc-48">
+  <link rel="stylesheet" href="styles.css?v=oc-52">
   <link rel="stylesheet" href="extras.css?v=x-8">
 </head>
 <body>
@@ -49,10 +49,19 @@
       <!-- LOBBY (main screen). Buttons press the game's original menu buttons, which stay in the page hidden. -->
       <div class="lb-scene" aria-hidden="true"><i class="lb-scene-glow"></i><i class="fx-beam b1"></i><i class="fx-beam b2"></i><i class="fx-beam b3"></i><i class="fx-rail l"></i><i class="fx-rail r"></i><i class="fx-lamp k1"></i><i class="fx-lamp k2"></i><i class="fx-lamp k3"></i><i class="fx-steam s1"></i><i class="fx-steam s2"></i><i class="fx-steam s3"></i><i class="fx-steam s4"></i><span class="fx-dust"><b style="left:37.4%;top:52.7%;--t:12.3s;--d:-10.9s"></b><b style="left:56.0%;top:23.9%;--t:9.1s;--d:-15.1s"></b><b style="left:38.4%;top:34.1%;--t:18.0s;--d:-8.5s"></b><b style="left:66.2%;top:48.6%;--t:14.8s;--d:-2.7s"></b><b style="left:56.5%;top:72.1%;--t:13.7s;--d:-13.3s"></b><b style="left:58.2%;top:23.8%;--t:15.8s;--d:-10.6s"></b><b style="left:40.5%;top:21.9%;--t:16.8s;--d:-8.5s"></b><b style="left:60.5%;top:72.7%;--t:15.4s;--d:-16.6s"></b><b style="left:45.0%;top:68.1%;--t:13.0s;--d:-16.8s"></b><b style="left:68.2%;top:25.8%;--t:10.2s;--d:-3.9s"></b><b style="left:72.3%;top:46.2%;--t:14.6s;--d:-5.4s"></b><b style="left:50.3%;top:43.2%;--t:12.2s;--d:-10.5s"></b><b style="left:54.0%;top:74.3%;--t:15.1s;--d:-16.7s"></b><b style="left:67.1%;top:79.5%;--t:15.0s;--d:-2.9s"></b></span><i class="fx-dark"></i></div>
       <div id="lobby" class="lobby art-on" aria-label="Main lobby">
-        <div class="art-lobby art3 alive m4" id="artLobby">
+        <div class="art-lobby art3 alive m4 hg" id="artLobby">
           <div class="art-fill" aria-hidden="true"></div>
           <div class="art-stage">
-            <img class="art-bg" src="menu3/scene.webp" alt="" draggable="false">
+            <img class="art-bg" src="menu5/hangar-bg.webp?v=1" alt="" draggable="false">
+            <span class="hg-fx" aria-hidden="true">
+              <i class="hs" style="left:58.75%;top:53.5%;height:11%;--d:0s"></i><i class="hs" style="left:64.6%;top:59%;height:9%;--d:0.6s"></i><i class="hs" style="left:55%;top:59%;height:9%;--d:1.1s"></i>
+              <i class="hg-b" style="left:50%;top:60.8%;--d:0.3s"></i><i class="hg-b" style="left:76.5%;top:63.7%;--d:1.4s"></i>
+              <i class="hg-b" style="left:53.75%;top:75.9%;--d:0.2s"></i><i class="hg-b" style="left:60%;top:75.9%;--d:0.9s"></i><i class="hg-b" style="left:69.2%;top:75.9%;--d:1.6s"></i><i class="hg-b" style="left:93.3%;top:80%;--d:0.5s"></i>
+              <i class="hg-e" style="left:66.7%;top:71.1%;--d:0s"></i><i class="hg-e" style="left:52.9%;top:71.1%;--d:0.4s"></i>
+              <i class="hg-lamp" style="left:31.5%;top:52.5%"></i>
+              <i class="hg-sun" style="left:95.8%;top:56.3%"></i>
+              <i class="hg-steam" style="left:57%;--dx:-1;--d:0s"></i><i class="hg-steam" style="left:62%;--dx:1;--d:1.4s"></i><i class="hg-steam" style="left:66%;--dx:1;--d:2.7s"></i><i class="hg-steam" style="left:53%;--dx:-1;--d:3.6s"></i>
+            </span>
             <span class="al-rays" aria-hidden="true"><i style="--r:-14deg;--d:0s"></i><i style="--r:-4deg;--d:2.5s"></i><i style="--r:7deg;--d:1.2s"></i><i style="--r:17deg;--d:3.6s"></i></span>
             <img class="sp sp-f1" src="menu2/f1.webp" alt="" draggable="false" style="left:62.500%;top:25.556%;width:6.562%;height:7.778%">
             <img class="sp sp-f2" src="menu2/f2.webp" alt="" draggable="false" style="left:64.062%;top:37.222%;width:4.188%;height:4.444%">
