@@ -105,7 +105,7 @@
 
   function validateScoreEvent(event, seenEventIds) {
     if (!event || typeof event !== "object") return { ok: false, reason: "missing_event" };
-    if (!["enemy:drone", "enemy:hunter", "enemy:boss", "enemy:elite", "enemy:treasure", "enemy:charger", "enemy:shielder", "enemy:asteroid", "graze", "surge", "multikill"].includes(event.source)) return { ok: false, reason: "invalid_source" };
+    if (!["enemy:drone", "enemy:hunter", "enemy:boss", "enemy:elite", "enemy:treasure", "enemy:charger", "enemy:shielder", "enemy:asteroid", "graze", "surge", "multikill", "dare"].includes(event.source)) return { ok: false, reason: "invalid_source" };
     if (!Number.isInteger(event.amount) || event.amount <= 0 || event.amount > MAX_SCORE_EVENT) return { ok: false, reason: "invalid_amount" };
     if (!event.eventId || typeof event.eventId !== "string") return { ok: false, reason: "missing_event_id" };
     if (seenEventIds && seenEventIds.has(event.eventId)) return { ok: false, reason: "duplicate_event" };

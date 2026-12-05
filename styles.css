@@ -8710,3 +8710,37 @@ body.cx-on .toast-stack { position: fixed; z-index: 9600; }
 .m4-nb-card footer { padding: 1.6vh 2.6vh 2.2vh; }
 .m4-nb-card footer button { height: 5vh; padding: 0 3vh; border: 0; cursor: pointer; font: 900 italic 1.8vh var(--rg-font); text-transform: uppercase; color: #241200; background: linear-gradient(180deg, #ffe07a, #ffb21f); }
 @media (prefers-reduced-motion: reduce) { .art3.m4.hg .art-bg, .art3.m4.hg .hg-fx { transition: none; } }
+
+/* Dares: timed mid-run challenge */
+.dare-hud {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  top: calc(var(--vp-top, 110px) + 104px);
+  z-index: 6; pointer-events: none;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 10px;
+  min-width: 230px; max-width: min(92vw, 380px);
+  padding: 7px 12px 10px;
+  background: rgba(7, 11, 20, 0.88);
+  border-left: 3px solid #72ff9f;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  font-family: var(--rg-font, inherit); color: #eef2f8; font-size: 13px;
+  animation: dareIn 0.35s cubic-bezier(.2,1.4,.4,1);
+}
+.dare-hud[hidden] { display: none; }
+.dare-hud b { color: #72ff9f; font-weight: 900; letter-spacing: 0.08em; font-size: 12px; }
+.dare-hud span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.dare-hud em { font-style: normal; font-weight: 900; color: #ffd56a; font-variant-numeric: tabular-nums; }
+.dare-hud i { position: absolute; left: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #72ff9f, #9ff4ff); transition: width 0.2s; }
+.dare-hud small { grid-column: 1 / -1; font-size: 10px; font-weight: 900; letter-spacing: 0.1em; color: #ff8a5c; }
+.dare-hud.urgent { border-left-color: #ff5c5c; }
+.dare-hud.urgent em { color: #ff5c5c; animation: dareTick 0.5s steps(2) infinite; }
+@keyframes dareIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.9); } }
+@keyframes dareTick { 50% { opacity: 0.35; } }
+.app.killcam .dare-hud { opacity: 0; }
+
+/* Gold Rush: warm golden edge glow while score is doubled */
+body.gold-rush::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5;
+  box-shadow: inset 0 0 60px 10px rgba(255, 213, 106, 0.45);
+  animation: goldPulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes goldPulse { from { opacity: 0.55; } to { opacity: 1; } }

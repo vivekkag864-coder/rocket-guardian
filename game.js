@@ -857,7 +857,10 @@
     { id: "asteroids", name: "Asteroid Storm" },
     { id: "blackhole", name: "Black Hole" },
     { id: "invasion", name: "Alien Invasion" },
-    { id: "treasure", name: "Treasure Ship" }
+    { id: "treasure", name: "Treasure Ship" },
+    { id: "goldrush", name: "GOLD RUSH - double score for 10s!" },
+    { id: "supply", name: "Supply Drop incoming" },
+    { id: "swarm", name: "Kamikaze Swarm!" }
   ];
   // Low-end phone guess: few CPU cores or little RAM. Such phones start in Lite mode.
   const LOW_END = TOUCH && ((navigator.deviceMemory || 4) <= 3 || (navigator.hardwareConcurrency || 8) <= 4);
@@ -1823,6 +1826,12 @@
     game.fuel = maxFuel();
     game.eventTimer = 8;
     game.activeEvent = null;
+    game.dare = null;
+    game.dareTimer = 22;
+    game.dareStreak = 0;
+    game.daresWon = 0;
+    game.dareCount = 0;
+    game.goldRush = 0;
     game.effects = { double: 0, rapid: 0, magnet: 0, missiles: 0, orbit: 0, shield: 0 };
     game.droneS = null;
     game.floaters = [];
@@ -2481,6 +2490,7 @@
     updateEffects(wdt);
     updateSector(wdt);
     updateRandomEvents(wdt);
+    updateDares(wdt);
     updateHazards(wdt);
     updateZoneHazards(wdt);
     updateBlackHole(wdt);
@@ -2743,6 +2753,167 @@
     if (event.id === "invasion") {
       for (let i = 0; i < 4; i += 1) game.enemies.push(enemy(W + i * 70, 55 + Math.random() * (H - 110), 19, 34 + game.wave * 6, i % 2 ? "hunter" : "drone"));
     }
+    if (event.id === "goldrush") {
+      game.goldRush = 10;
+      playSound("power");
+    }
+    if (event.id === "supply") {
+      // Three power-ups drift in from the right edge; grab them.
+      for (let i = 0; i < 3; i += 1) game.pickups.push({ x: W + 30 + i * 60, y: H * (0.3 + i * 0.2), r: 13, type: randomPowerup(), t: Math.random() * 6, supply: true });
+    }
+    if (event.id === "swarm") {
+      // A V of fast, fragile drones: one sweep of fire wipes them for a multi-kill.
+      const cy = 90 + Math.random() * (H - 180);
+      for (let i = 0; i < 9; i += 1) {
+        const d = enemy(W + 40 + Math.abs(i - 4) * 34, clamp(cy + (i - 4) * 30, 30, H - 30), 14, 14 + game.wave * 3, "drone");
+        d.pace = 1.45;
+        d.swarm = true;
+        game.enemies.push(d);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dares: a short timed challenge pops up mid-run. Beat it for a big score
+  // bonus, Surge, a hull patch and a power-up. Chain them for bigger rewards.
+  // ---------------------------------------------------------------------------
+  const DARES = [
+    { id: "slayer", name: "SLAYER", time: 10, need: () => 8 + Math.min(8, Math.floor(game.wave / 3)), text: (d) => `Destroy ${d.need} enemies` },
+    { id: "untouch", name: "UNTOUCHABLE", time: 15, need: () => 1, text: () => "Take no hits" },
+    { id: "bounty", name: "BOUNTY", time: 16, need: () => 1, text: () => "Destroy the marked target" },
+    { id: "combo", name: "COMBO RUSH", time: 12, need: () => Math.min(50, game.combo + 12), text: (d) => `Reach combo x${d.need}` }
+  ];
+
+  function daresAllowed() {
+    return game.mode === "play" && !game.challenge && !online.enabled && !game.multiplayer && !game.launch && !game.bossIntro && !game.bossDeath
+      && !game.enemies.some((e) => e.kind === "boss" && !e.dead);
+  }
+
+  function startDare() {
+    const pool = DARES.filter((d) => d.id !== game.lastDare);
+    const def = pool[Math.floor(Math.random() * pool.length)];
+    const d = { def, t: def.time, need: def.need(), start: game.kills, t0: game.time, n: (game.dareCount || 0) + 1 };
+    if (def.id === "bounty") {
+      const b = enemy(W + 50, 70 + Math.random() * (H - 140), 22, Math.round((60 + game.wave * 9) * 2.2), "hunter");
+      b.bounty = true;
+      b.pace = 0.55; // slow enough to chase down
+      game.enemies.push(b);
+      d.target = b;
+    }
+    game.dare = d;
+    game.lastDare = def.id;
+    game.dareCount = d.n;
+    flashEvent(`DARE: ${def.name} - ${def.text(d)}`);
+    playSound("power");
+    renderDare();
+  }
+
+  function dareProgress(d) {
+    const id = d.def.id;
+    if (id === "slayer") return Math.min(d.need, game.kills - d.start);
+    if (id === "combo") return game.combo >= d.need ? d.need : Math.max(0, game.combo - (d.need - 12));
+    if (id === "bounty") return d.target && d.target.dead ? 1 : 0;
+    return 0;
+  }
+
+  function finishDare(won) {
+    const d = game.dare;
+    game.dare = null;
+    game.dareTimer = 28 + Math.random() * 18;
+    if (!won) {
+      game.dareStreak = 0;
+      if (d.target && !d.target.dead) d.target.bounty = false;
+      floater(game.player.x, game.player.y - 44, "DARE FAILED", "#8a96ad", 1.1, 16);
+      renderDare();
+      return;
+    }
+    game.dareStreak = (game.dareStreak || 0) + 1;
+    game.daresWon = (game.daresWon || 0) + 1;
+    const mul = Math.min(3, 1 + (game.dareStreak - 1) * 0.5);
+    const bonus = Math.min(Board.MAX_SCORE_EVENT || 10000, Math.round((900 + game.wave * 70) * mul));
+    awardScore(bonus, "dare", `dare-${d.n}-${Math.round(game.time * 1000)}`);
+    addSurge(25);
+    game.shield = Math.min(maxRocketHealth(), game.shield + 15);
+    const pl = game.player;
+    game.pickups.push({ x: clamp(pl.x + 80, 40, W - 40), y: pl.y, r: 13, type: randomPowerup(), t: 0 });
+    announce(game.dareStreak >= 2 ? `DARE x${game.dareStreak} CHAIN!` : "DARE COMPLETE!", "#72ff9f", 38, 1.6);
+    floater(pl.x, pl.y - 50, `+${bonus} · HULL +15`, "#72ff9f", 1.4, 18);
+    ring(pl.x, pl.y, "#72ff9f", 140, 0.5, 5);
+    burst(pl.x, pl.y, "#72ff9f", 18);
+    playSound("victory");
+    buzz([20, 30, 40]);
+    renderDare();
+  }
+
+  function updateDares(dt) {
+    if (game.goldRush > 0) game.goldRush = Math.max(0, game.goldRush - dt);
+    document.body.classList.toggle("gold-rush", game.goldRush > 0 && game.mode === "play");
+    const d = game.dare;
+    if (!d) {
+      if (!daresAllowed()) return;
+      game.dareTimer = (game.dareTimer ?? 20) - dt;
+      if (game.dareTimer <= 0) startDare();
+      return;
+    }
+    if (game.mode !== "play") return;
+    d.t -= dt;
+    const id = d.def.id;
+    if (id === "untouch" && (game.lastHitAt || -9) > d.t0) return finishDare(false);
+    if (id === "bounty" && d.target && !d.target.dead && !game.enemies.includes(d.target)) return finishDare(false);
+    if (id !== "untouch" && dareProgress(d) >= d.need) return finishDare(true);
+    if (d.t <= 0) return finishDare(id === "untouch");
+    renderDare();
+  }
+
+  function renderDare() {
+    const el = document.getElementById("dareHud");
+    if (!el) return;
+    const d = game.dare;
+    if (!d || game.mode !== "play") {
+      if (!el.hidden) el.hidden = true;
+      return;
+    }
+    const id = d.def.id;
+    const p = id === "untouch" ? 1 - d.t / d.def.time : dareProgress(d) / d.need;
+    const count = id === "slayer" ? ` · ${dareProgress(d)}/${d.need}` : id === "combo" ? ` · now x${game.combo}` : "";
+    const key = `${d.n}|${Math.ceil(d.t)}|${count}|${Math.round(p * 40)}`;
+    if (el.dataset.k === key && !el.hidden) return;
+    el.dataset.k = key;
+    el.hidden = false;
+    el.classList.toggle("urgent", d.t < 3.5);
+    el.innerHTML = `<b>${d.def.name}</b><span>${d.def.text(d)}${count}</span><em>${Math.max(0, Math.ceil(d.t))}s</em><i style="width:${Math.round(clamp(p, 0, 1) * 100)}%"></i>${game.dareStreak ? `<small>CHAIN x${game.dareStreak}</small>` : ""}`;
+  }
+
+  // Gold marker around the bounty target.
+  function drawDareMarks() {
+    const d = game.dare;
+    const b = d && d.target;
+    if (!b || b.dead) return;
+    const t = game.time;
+    const r = b.r * 1.9 + Math.sin(t * 6) * 3;
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.strokeStyle = "#ffd56a";
+    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = 0.9;
+    ctx.rotate(t * 1.6);
+    for (let i = 0; i < 4; i += 1) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, i * Math.PI / 2 + 0.25, i * Math.PI / 2 + 1.3);
+      ctx.stroke();
+    }
+    ctx.rotate(-t * 1.6);
+    ctx.fillStyle = "#ffd56a";
+    for (let i = 0; i < 4; i += 1) {
+      const a = i * Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (r + 12), Math.sin(a) * (r + 12));
+      ctx.lineTo(Math.cos(a + 0.12) * (r + 2), Math.sin(a + 0.12) * (r + 2));
+      ctx.lineTo(Math.cos(a - 0.12) * (r + 2), Math.sin(a - 0.12) * (r + 2));
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   function spawnAsteroid(x, y, r, vx, vy) {
@@ -6494,6 +6665,12 @@
     beatKill(e);
     if (e.kind !== "boss" && e.r >= 26) impact(6, 0.02);
     trackMultiKill();
+    if (game.goldRush > 0) {
+      for (let i = 0; i < 8; i += 1) {
+        const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 120;
+        addParticle({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.9, color: "#ffd56a", size: 4, type: "coin", spin: 8, rot: 0, alpha: 1.5, grav: 300, drag: 0.6 });
+      }
+    }
     if (e.kind === "asteroid") game.asteroidKills += 1;
     if (e.kind === "treasure" && !game.challenge) findDiscoveries(2, 0.2);
     if (e.kind === "boss" && e.tactic && game.tactics) recordFight(e);
@@ -6666,7 +6843,7 @@
   function awardScore(amount, source, eventId) {
     const surgeBonus = game.surgeTime > 0 ? 2 : 1;
     const voidBonus = currentSector().hazard === "rift" ? 1.5 : 1;
-    const multiplied = Math.min(Board.MAX_SCORE_EVENT, Math.round(amount * comboMultiplier() * surgeBonus * voidBonus * (game.fever ? 2 : 1) * paradoxScoreMul() * grooveMul()));
+    const multiplied = Math.min(Board.MAX_SCORE_EVENT, Math.round(amount * comboMultiplier() * surgeBonus * voidBonus * (game.fever ? 2 : 1) * (game.goldRush > 0 ? 2 : 1) * paradoxScoreMul() * grooveMul()));
     const event = { amount: multiplied, source, eventId, runScore: game.score + multiplied, timestamp: Date.now() };
     if (!Board.validateScoreEvent(event, scoreEvents).ok) return false;
     scoreEvents.add(eventId);
@@ -7198,6 +7375,10 @@
     if (game.shield <= 0 && !game.crash && !online.enabled && !game.multiplayer && startCrash()) return;
     xHook("runEnd");
     game.mode = "gameOver";
+    game.dare = null;
+    game.goldRush = 0;
+    renderDare();
+    document.body.classList.remove("gold-rush");
     adRunEnded();
     game.surgeTime = 0;
     game.bossIntro = 0;
@@ -10094,6 +10275,7 @@
     drawRings();
     drawZoneFront();
     if (game.crash) drawCrash();
+    drawDareMarks();
     drawFloaters();
     drawTalkBubble();
     drawAnnounce();
