@@ -8320,3 +8320,75 @@ body.cx-on { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .cx, .cx-card, .cx-go::after, .cx-feed p { animation: none !important; } }
 body.cx-on .toast-stack { position: fixed; z-index: 9600; }
 .cx-feed { overflow: hidden; }
+
+/* ===========================================================================
+   LIVING MENU: motion layered on the painted launch-pad art.
+   Engine jets flicker, the launch fire breathes, vapour rolls off the pad,
+   tower beacons blink, stars twinkle and the odd meteor crosses the sky.
+   Pure CSS (transform/opacity only) so it stays smooth on phones.
+   =========================================================================== */
+.alive .al-fire, .alive .al-jets, .alive .al-vapor, .alive .al-beacons, .alive .al-pad, .alive .al-stars, .alive .al-meteor { position: absolute; inset: 0; pointer-events: none; }
+.al-fire, .al-jets, .al-vapor, .al-beacons, .al-pad, .al-stars, .al-meteor { display: none; }
+.alive .al-fire, .alive .al-jets, .alive .al-vapor, .alive .al-beacons, .alive .al-pad, .alive .al-stars, .alive .al-meteor { display: block; }
+.alive .al-fire { z-index: 2; }
+.alive .al-fire::before { content: ""; position: absolute; left: 37%; top: 60%; width: 26%; height: 17%;
+  background: radial-gradient(ellipse at 50% 62%, rgba(255, 245, 210, 1) 0, rgba(255, 170, 60, 0.8) 26%, rgba(255, 100, 25, 0.38) 50%, rgba(255, 80, 0, 0) 72%);
+  mix-blend-mode: screen; transform-origin: 50% 80%; animation: alFire 0.9s ease-in-out infinite alternate; }
+.alive .al-fire::after { content: ""; position: absolute; left: 24%; top: 62%; width: 52%; height: 24%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 140, 60, 0.5) 0, rgba(255, 110, 40, 0.15) 45%, rgba(255, 110, 40, 0) 70%);
+  mix-blend-mode: screen; animation: alFire 1.7s ease-in-out infinite alternate-reverse; }
+@keyframes alFire { from { opacity: 0.6; transform: scale(0.9, 0.82); } to { opacity: 1; transform: scale(1.1, 1.2); } }
+.alive .al-jets { z-index: 3; }
+.alive .al-jets i { position: absolute; width: 2.8%; height: 14%; transform: translate(-50%, 0); transform-origin: 50% 0;
+  background: radial-gradient(ellipse at 50% 16%, rgba(255, 255, 255, 1) 0, rgba(150, 215, 255, 0.9) 24%, rgba(70, 150, 255, 0.45) 50%, rgba(40, 120, 255, 0) 75%);
+  mix-blend-mode: screen; animation: alJet 0.16s steps(3) var(--d) infinite alternate; }
+@keyframes alJet { 0% { opacity: 0.75; transform: translate(-50%, 0) scale(0.85, 0.75); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1.15, 1.3); } }
+.alive .al-vapor { z-index: 4; overflow: hidden; }
+.alive .al-vapor i { position: absolute; top: 63%; width: 11%; height: 14%; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(235, 240, 250, 0.8) 0, rgba(210, 222, 245, 0.45) 40%, rgba(190, 205, 235, 0) 70%);
+  opacity: 0; animation: alVapor 3.6s ease-out var(--d) infinite; }
+@keyframes alVapor {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  20% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 13cqw), -4cqh) scale(2.4); } }
+.alive .al-beacons { z-index: 3; }
+.alive .al-beacons i { position: absolute; width: 0.8%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: #ff4a3a; box-shadow: 0 0 1cqh 0.4cqh rgba(255, 70, 50, 0.95), 0 0 3.5cqh 1cqh rgba(255, 60, 40, 0.45);
+  animation: alBeacon 1.6s steps(1) var(--d) infinite; }
+@keyframes alBeacon { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0.12; } }
+.alive .al-pad { z-index: 3; }
+.alive .al-pad i { position: absolute; top: 74.2%; width: 4.6%; height: 2.2%; border-radius: 40%;
+  background: radial-gradient(ellipse, rgba(255, 200, 120, 0.85) 0, rgba(255, 150, 60, 0.3) 50%, rgba(255, 140, 40, 0) 75%);
+  mix-blend-mode: screen; animation: alPad 2.4s ease-in-out infinite; }
+.alive .al-pad i:nth-child(2) { animation-delay: 0.3s; } .alive .al-pad i:nth-child(3) { animation-delay: 0.6s; } .alive .al-pad i:nth-child(4) { animation-delay: 0.9s; }
+@keyframes alPad { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.alive .al-stars { z-index: 1; }
+.alive .al-stars i { position: absolute; width: calc(0.42% * var(--z)); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #fff 0, rgba(200, 225, 255, 0.85) 30%, rgba(160, 200, 255, 0) 70%);
+  animation: alTwinkle var(--t) ease-in-out var(--d) infinite; }
+@keyframes alTwinkle { 0%, 100% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.6); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } }
+.alive .al-meteor { z-index: 1; overflow: hidden; }
+.alive .al-meteor i { position: absolute; top: 6%; left: 72%; width: 12%; height: 0.32%; border-radius: 2px; opacity: 0; box-shadow: 0 0 0.8cqh rgba(170, 215, 255, 0.8);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(160, 210, 255, 0.5) 30%, rgba(160, 210, 255, 0));
+  transform: rotate(-24deg); animation: alMeteor 7s linear infinite; }
+.alive .al-meteor i:nth-child(2) { top: 2%; left: 60%; width: 8%; animation-duration: 10s; animation-delay: 3.5s; }
+.alive .al-meteor i:nth-child(3) { top: 14%; left: 50%; width: 7%; animation-duration: 13s; animation-delay: 8s; }
+@keyframes alMeteor { 0%, 88% { opacity: 0; transform: rotate(-24deg) translateX(0); } 90% { opacity: 1; } 97% { opacity: 0.8; } 100% { opacity: 0; transform: rotate(-24deg) translateX(-28cqw); } }
+/* while the rocket launches, the pad effects flare then clear */
+.art-lobby.launching.alive .al-jets, .art-lobby.launching.alive .al-pad, .art-lobby.launching.alive .al-beacons { opacity: 0; transition: opacity 0.25s; }
+.art-lobby.launching.alive .al-fire::before { animation: alFireBoost 1.3s ease-out forwards; }
+@keyframes alFireBoost { 0% { opacity: 1; transform: scale(1); } 25% { opacity: 1; transform: scale(1.6, 1.8); } 100% { opacity: 0; transform: scale(2.2, 2.4); } }
+@media (prefers-reduced-motion: reduce) { .alive .al-fire::before, .alive .al-fire::after, .alive .al-jets i, .alive .al-vapor i, .alive .al-beacons i, .alive .al-pad i, .alive .al-stars i, .alive .al-meteor i { animation: none; } }
+
+/* embers rising off the launch pad */
+.al-sparks { display: none; }
+.alive .al-sparks { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.alive .al-sparks i { position: absolute; top: 70%; width: 0.4%; aspect-ratio: 1; border-radius: 50%; opacity: 0;
+  background: #ffd38a; box-shadow: 0 0 0.8cqh 0.25cqh rgba(255, 150, 50, 0.9);
+  animation: alSpark var(--t) ease-out var(--d) infinite; }
+@keyframes alSpark {
+  0% { opacity: 0; transform: translate(0, 0) scale(1); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1cqw), -16cqh) scale(0.4); } }
+.art-lobby.launching.alive .al-sparks i { animation-duration: 0.9s; }
+@media (prefers-reduced-motion: reduce) { .alive .al-sparks i { animation: none; } }
