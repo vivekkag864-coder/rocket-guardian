@@ -2842,7 +2842,7 @@
     if (target !== game.sector) {
       game.sector = target;
       game.sectorCard = challengeMod("bossRush") ? 0 : 3.2;
-      if (!(deepWanted() || riftWanted()) || !art.nebula) buildSectorArt(target);
+      if (!(zonesWanted() || deepWanted() || riftWanted()) || !art.nebula) buildSectorArt(target);
       game.hazardTimer = 4;
       game.whiteFlash = Math.max(game.whiteFlash, 0.6);
       ring(game.player.x, game.player.y, currentSector().neb[1], 600, 1.1, 10);
@@ -10102,11 +10102,12 @@
   }
 
   function drawSpace() {
-    if ((deepWanted() || riftWanted()) && art.nebula) {
+    if ((zonesWanted() || deepWanted() || riftWanted()) && art.nebula) {
       // the painted backdrop covers the sector art; only its star layer is used,
       // so it is not rebuilt (a costly hitch) every time the sector changes
       if (art.w !== W || art.h !== H || art.k !== artRes()) buildSectorArt(game.sector);
     } else if (!art.nebula || art.sector !== game.sector || art.w !== W || art.h !== H || art.k !== artRes() || (game.sector < CAMPAIGN_SECTOR && art.vkey !== "e" + Math.max(0, Math.floor((Math.max(1, game.wave) - 1) / 3)))) buildSectorArt(game.sector);
+    if (drawZoneScene()) { drawSpaceStars(); drawZoneProps(); return; }
     if (drawDeepScene()) { drawSpaceStars(); return; }
     if (drawRiftScene()) { drawSpaceStars(); return; }
     if (drawPaintedScene()) { drawSpaceStars(); return; }
@@ -10213,8 +10214,175 @@
   // drifts very slowly; the game's star layer moves over it for depth.
   const DEEP = { img: null, ready: false, cache: null, key: "" };
   function deepWanted() {
-    return !save.bgStyle || save.bgStyle === "deep";
+    return save.bgStyle === "deep";
   }
+  // ---- Cosmic Journey: five zones built in Blender (rg_zones.py) ----
+  // Each zone is a far backdrop + two planet sprites + an atlas of six floating
+  // objects, in three sizes (l/m/h). The zone follows the run (every 3 waves, or
+  // the campaign chapter) and crossfades; floating objects stay in the top and
+  // bottom bands so the middle flight lane is always clear.
+  const ZONE_ART = [
+    { key: "z1", name: "Blue Nebula", tag: "Clear skies - the journey begins", accent: "#86d8ff",
+      pa: [0.2, 0.86, 0.4], pb: [0.5, 0.1, 0.12] },
+    { key: "z2", name: "Crystal Galaxy", tag: "Living crystals light the dark", accent: "#b9a2ff",
+      pa: [0.6, 0.88, 0.42], pb: [0.46, 0.1, 0.13] },
+    { key: "z3", name: "Asteroid Frontier", tag: "Rock fields and drifting dust", accent: "#ffc48a",
+      pa: [0.62, 0.9, 0.34], pb: [0.44, 0.08, 0.12] },
+    { key: "z4", name: "Alien Galaxy", tag: "Ancient gates, unknown worlds", accent: "#7dffd0",
+      pa: [0.2, 0.86, 0.44], pb: [0.5, 0.1, 0.13] },
+    { key: "z5", name: "Cosmic Core", tag: "The heart of the universe", accent: "#ffb36a",
+      pa: [0.62, 0.88, 0.32], pb: [0.5, 0.12, 0.1] }
+  ];
+  const ZONE = { sets: {}, idx: -1, prev: -1, fadeAt: 0, props: [], lastT: 0 };
+  function zonesWanted() {
+    return !save.bgStyle || save.bgStyle === "zones";
+  }
+  function zoneIndex() {
+    if (game.mode === "menu") return 0;
+    const ch = chapterDef();
+    if (ch) return ch.chapter % ZONE_ART.length;
+    return Math.floor((Math.max(1, game.wave) - 1) / 3) % ZONE_ART.length;
+  }
+  function zoneQ() {
+    if (PERF.lite || save.quality === "low") return "l";
+    if (save.quality === "high") return "h";
+    return TOUCH ? "m" : "h";
+  }
+  function zoneSet(i) {
+    const q = zoneQ();
+    const id = i + q;
+    let z = ZONE.sets[id];
+    if (!z) {
+      z = ZONE.sets[id] = { i, ready: {}, key: "", cache: null };
+      for (const f of ["bg", "pa", "pb", "props"]) {
+        const im = new Image();
+        im.decoding = "async";
+        im.onload = () => {
+          z.ready[f] = true;
+          // fit the next zone's backdrop to the screen while the game is idle,
+          // so the zone change itself doesn't stutter
+          if (f === "bg" && i !== ZONE.idx) {
+            const warm = () => { try { if (W && H) zoneBackdrop(z); } catch { /* built when drawn */ } };
+            if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 });
+            else setTimeout(warm, 700);
+          }
+        };
+        im.src = `menu5/zones/${ZONE_ART[i].key}_${f}_${q}.webp?v=1`;
+        z[f] = im;
+      }
+    }
+    return z;
+  }
+  function zoneBackdrop(z) {
+    if (!z.ready.bg) return null;
+    const img = z.bg;
+    const k = Math.max(W / img.width, H / img.height) * 1.06;
+    const dw = img.width * k;
+    const dh = img.height * k;
+    const R = Math.min(artRes(), img.width / dw);
+    const key = W + "x" + H + ":" + R.toFixed(3) + (PERF.lite ? "L" : "");
+    if (z.key !== key) {
+      const c = makeCanvas(dw * R, dh * R);
+      const g = c.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      g.drawImage(img, 0, 0, c.width, c.height);
+      if (!PERF.lite) {
+        const near = Math.min(W, H) * R, far = Math.max(W, H) * R;
+        const v = g.createRadialGradient(c.width / 2, c.height / 2, near * 0.36, c.width / 2, c.height / 2, far * 0.72);
+        v.addColorStop(0, "rgba(0,0,0,0)");
+        v.addColorStop(1, "rgba(0,0,0,0.5)");
+        g.fillStyle = v;
+        g.fillRect(0, 0, c.width, c.height);
+      }
+      z.cache = c;
+      z.dw = dw;
+      z.dh = dh;
+      z.key = key;
+    }
+    return z;
+  }
+  function drawZoneLayer(z, alpha) {
+    const t = game.time || 0;
+    const ox = -(z.dw - W) / 2 + Math.sin(t * 0.045) * (z.dw - W) * 0.45;
+    const oy = -(z.dh - H) / 2 - (skyFx.depth || 0) * (z.dh - H) * 0.4;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(z.cache, ox, oy, z.dw, z.dh);
+    // planets: very slow parallax drift, they re-enter from the right
+    const art = ZONE_ART[z.i];
+    for (const [f, spd] of [["pb", 0.05], ["pa", 0.022]]) {
+      if (!z.ready[f]) continue;
+      const im = z[f];
+      const L = art[f];
+      const h = H * L[2] * (im.height >= im.width ? 1 : im.height / im.width);
+      const w = h * (im.width / im.height);
+      const span = W + w * 2;
+      let x = L[0] * W - (((game.scroll || 0) * spd) % span);
+      if (x < -w) x += span;
+      const y = L[1] * H - (skyFx.depth || 0) * 6 * spd * 20;
+      ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawZoneScene() {
+    if (!zonesWanted()) return false;
+    const i = zoneIndex();
+    if (ZONE.idx < 0) ZONE.idx = i;
+    if (i !== ZONE.idx) {
+      ZONE.prev = ZONE.idx;
+      ZONE.idx = i;
+      ZONE.fadeAt = performance.now();
+    }
+    const cur = zoneBackdrop(zoneSet(ZONE.idx));
+    zoneSet((ZONE.idx + 1) % ZONE_ART.length); // load the next zone early
+    const prev = ZONE.prev >= 0 ? zoneBackdrop(zoneSet(ZONE.prev)) : null;
+    if (!cur && !prev) return false;
+    const depth = game.mode === "play" && game.player ? clamp((game.player.y - H / 2) / (H / 2), -1, 1) : 0;
+    skyFx.depth = (skyFx.depth || 0) + (depth - (skyFx.depth || 0)) * 0.05;
+    const a = cur ? clamp((performance.now() - ZONE.fadeAt) / 2400, 0, 1) : 0;
+    if (prev && a < 1) drawZoneLayer(prev, 1);
+    if (cur && a > 0) drawZoneLayer(cur, a < 1 ? a * a * (3 - 2 * a) : 1);
+    if (a >= 1) ZONE.prev = -1;
+    DEEP.drew = true;
+    return true;
+  }
+  // floating objects in the top and bottom bands (no collisions, just depth)
+  function drawZoneProps() {
+    const t = game.time || 0;
+    let dt = t - ZONE.lastT;
+    ZONE.lastT = t;
+    if (!(dt > 0) || dt > 0.1) dt = 0;
+    const want = PERF.lite ? 2 : zoneQ() === "h" ? 7 : 5;
+    const set = zoneSet(ZONE.idx < 0 ? 0 : ZONE.idx);
+    const list = ZONE.props;
+    const speed = 60 + (game.wave || 1) * 3;
+    while (list.length < want && set.ready.props) {
+      const top = Math.random() < 0.5;
+      const near = Math.random();
+      list.push({
+        set, cell: Math.floor(Math.random() * 6),
+        x: W + 60 + Math.random() * W * (list.length ? 1.2 : 0.2),
+        y: top ? H * (0.04 + Math.random() * 0.17) : H * (0.79 + Math.random() * 0.17),
+        s: 18 + near * 34, v: 0.35 + near * 0.65,
+        r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.6, a: 0.55 + near * 0.35
+      });
+    }
+    for (let k = list.length - 1; k >= 0; k -= 1) {
+      const p = list[k];
+      p.x -= speed * p.v * dt;
+      p.r += p.vr * dt;
+      if (p.x < -80 || (p.set !== set && list.length > want)) { list.splice(k, 1); continue; }
+      const im = p.set.props;
+      if (!p.set.ready.props) continue;
+      const cell = im.height;
+      ctx.save();
+      ctx.globalAlpha = p.a;
+      ctx.translate(p.x, p.y - (skyFx.depth || 0) * 10 * p.v);
+      ctx.rotate(p.r);
+      ctx.drawImage(im, p.cell * cell, 0, cell, cell, -p.s / 2, -p.s / 2, p.s, p.s);
+      ctx.restore();
+    }
+  }
+
   function deepImg() {
     if (!DEEP.img) {
       const im = new Image();
@@ -22569,23 +22737,27 @@
     const k = game.sectorCard;
     const a = clamp(Math.min(k, 3.2 - k) * 2.5, 0, 1);
     const sector = currentSector();
+    const zn = zonesWanted() ? ZONE_ART[zoneIndex()] : null;
+    const accent = zn ? zn.accent : sector.neb[1];
     const u = clamp(Math.min(r.w / 960, r.h / 540) * 1.15, 0.55, 1.4);
     const cx = r.x + r.w / 2;
     const cy = r.y + r.h * 0.3;
     ctx.globalAlpha = a;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = sector.neb[1];
-    fitFont("SECTOR", 800, Math.max(11, 14 * u), r.w);
-    ctx.fillText(`SECTOR ${Math.floor((game.wave - 1) / 3) + 1}`, cx, cy - 34 * u);
+    ctx.fillStyle = accent;
+    const label = zn ? `ZONE ${zoneIndex() + 1}  \u00b7  SECTOR ${Math.floor((game.wave - 1) / 3) + 1}` : `SECTOR ${Math.floor((game.wave - 1) / 3) + 1}`;
+    fitFont(label, 800, Math.max(11, 14 * u), r.w);
+    ctx.fillText(label, cx, cy - 34 * u);
     ctx.fillStyle = "#ffffff";
-    const title = sector.name.toUpperCase();
+    const title = (zn ? zn.name : sector.name).toUpperCase();
     fitFont(title, 900, 44 * u, r.w * 0.92);
     ctx.fillText(title, cx, cy + 4 * u);
     ctx.fillStyle = "#dbe5f8";
-    fitFont(sector.tagline, 700, Math.max(12, 15 * u), r.w * 0.9);
-    ctx.fillText(sector.tagline, cx, cy + 40 * u);
-    ctx.strokeStyle = rgba(sector.neb[1], 0.8);
+    const tagline = zn ? (sector.hazard ? zn.tag + "  \u00b7  " + sector.tagline : zn.tag) : sector.tagline;
+    fitFont(tagline, 700, Math.max(12, 15 * u), r.w * 0.9);
+    ctx.fillText(tagline, cx, cy + 40 * u);
+    ctx.strokeStyle = rgba(accent, 0.8);
     ctx.lineWidth = 2;
     const w = Math.min(180 * u, r.w * 0.4) * a;
     ctx.beginPath();
