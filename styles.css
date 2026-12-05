@@ -8344,8 +8344,8 @@ body.cx-on .toast-stack { position: fixed; z-index: 9600; }
   mix-blend-mode: screen; animation: alJet 0.16s steps(3) var(--d) infinite alternate; }
 @keyframes alJet { 0% { opacity: 0.75; transform: translate(-50%, 0) scale(0.85, 0.75); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1.15, 1.3); } }
 .alive .al-vapor { z-index: 4; overflow: hidden; }
-.alive .al-vapor i { position: absolute; top: 63%; width: 11%; height: 14%; border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(235, 240, 250, 0.8) 0, rgba(210, 222, 245, 0.45) 40%, rgba(190, 205, 235, 0) 70%);
+.alive .al-vapor i { position: absolute; top: 66%; width: 9%; height: 11%; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(235, 240, 250, 0.55) 0, rgba(210, 222, 245, 0.28) 40%, rgba(190, 205, 235, 0) 70%);
   opacity: 0; animation: alVapor 3.6s ease-out var(--d) infinite; }
 @keyframes alVapor {
   0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
@@ -8392,3 +8392,28 @@ body.cx-on .toast-stack { position: fixed; z-index: 9600; }
   100% { opacity: 0; transform: translate(calc(var(--dx) * 1cqw), -16cqh) scale(0.4); } }
 .art-lobby.launching.alive .al-sparks i { animation-duration: 0.9s; }
 @media (prefers-reduced-motion: reduce) { .alive .al-sparks i { animation: none; } }
+
+/* ---- depth: the scene follows the mouse / phone tilt, and slowly breathes ---- */
+.alive .art-stage { translate: calc(var(--px, 0) * -0.9vw) calc(var(--py, 0) * -0.8vh); animation: alBreathe 26s ease-in-out infinite alternate; }
+@keyframes alBreathe { from { scale: 1; } to { scale: 1.028; } }
+.alive .art-fill { translate: calc(var(--px, 0) * -0.4vw) calc(var(--py, 0) * -0.3vh); }
+.alive .sp-robot { translate: calc(var(--px, 0) * -0.9cqw) calc(var(--py, 0) * -0.5cqh); }
+.alive .sp-f1, .alive .sp-f2 { translate: calc(var(--px, 0) * -1.6cqw) calc(var(--py, 0) * -1cqh); }
+.alive .al-bokeh { translate: calc(var(--px, 0) * 2.2cqw) calc(var(--py, 0) * 1.6cqh); }
+/* light beams from above, behind the rocket */
+.al-rays, .al-bokeh { display: none; }
+.alive .al-rays { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.alive .al-rays i { position: absolute; left: 49%; top: -8%; width: 7%; height: 92%; transform-origin: 50% 0; rotate: var(--r);
+  background: linear-gradient(180deg, rgba(190, 220, 255, 0.28), rgba(150, 200, 255, 0.1) 45%, rgba(150, 200, 255, 0) 85%);
+  filter: blur(0.8cqh); mix-blend-mode: screen; animation: alRay 7s ease-in-out var(--d) infinite; }
+@keyframes alRay { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.85; } }
+/* soft glowing dust drifting past the camera */
+.alive .al-bokeh { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.alive .al-bokeh i { position: absolute; width: calc(1% * var(--s)); aspect-ratio: 1; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(var(--c), 0.9) 0, rgba(var(--c), 0.35) 45%, rgba(var(--c), 0) 70%);
+  filter: blur(0.15cqh); animation: alBokeh var(--t) linear var(--d) infinite; }
+@keyframes alBokeh {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: var(--o); } 85% { opacity: var(--o); }
+  100% { opacity: 0; transform: translate(6cqw, -18cqh); } }
+@media (prefers-reduced-motion: reduce) { .alive .art-stage, .alive .al-rays i, .alive .al-bokeh i { animation: none; } }

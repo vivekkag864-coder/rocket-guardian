@@ -2010,3 +2010,38 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+// ---- Living menu: the lobby art leans with the mouse or the phone's tilt ----
+(function menuParallax() {
+  const lobby = document.getElementById("artLobby");
+  if (!lobby || !lobby.classList.contains("alive")) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+  function step() {
+    raf = 0;
+    x += (tx - x) * 0.08;
+    y += (ty - y) * 0.08;
+    lobby.style.setProperty("--px", x.toFixed(3));
+    lobby.style.setProperty("--py", y.toFixed(3));
+    if (Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002) kick();
+  }
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    tx = clamp((e.clientX / innerWidth - 0.5) * 2);
+    ty = clamp((e.clientY / innerHeight - 0.5) * 2);
+    kick();
+  }, { passive: true });
+  window.addEventListener("deviceorientation", (e) => {
+    if (e.beta == null || e.gamma == null) return;
+    const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    let px, py;
+    if (a === 90) { px = e.beta / 18; py = -e.gamma / 18 - 2; }
+    else if (a === 270 || a === -90) { px = -e.beta / 18; py = e.gamma / 18 - 2; }
+    else { px = e.gamma / 18; py = (e.beta - 45) / 18; }
+    tx = clamp(px);
+    ty = clamp(py);
+    kick();
+  }, { passive: true });
+})();
