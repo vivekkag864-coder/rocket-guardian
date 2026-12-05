@@ -2482,6 +2482,7 @@
     updateSector(wdt);
     updateRandomEvents(wdt);
     updateHazards(wdt);
+    updateZoneHazards(wdt);
     updateBlackHole(wdt);
     updateVortexes(wdt);
     updateShockwaves(wdt);
@@ -2843,6 +2844,7 @@
       game.sector = target;
       game.sectorCard = challengeMod("bossRush") ? 0 : 3.2;
       if (!(zonesWanted() || deepWanted() || riftWanted()) || !art.nebula) buildSectorArt(target);
+      if (!chapterDef() && !challengeMod("bossRush")) sectorWarp(target);
       game.hazardTimer = 4;
       game.whiteFlash = Math.max(game.whiteFlash, 0.6);
       ring(game.player.x, game.player.y, currentSector().neb[1], 600, 1.1, 10);
@@ -2851,6 +2853,7 @@
     const storm = Boolean(challengeMod("flares"));
     let hazard = storm ? "flare" : challengeMod("bossRush") ? null : currentSector().hazard;
     if (chapterDef() && chapterDef().chapter === 4 && game.wave % 2 === 0) hazard = "flare";
+    if (zonesWanted() && !chapterDef() && !game.challenge && zoneIndex() === 4) hazard = "flare";
     if (!hazard || (game.boss && !storm) || game.challenge?.done) return;
     game.hazardTimer -= dt;
     if (game.hazardTimer > 0) return;
@@ -6480,6 +6483,7 @@
     if (e.dead || e.scored) return;
     e.dead = true;
     e.scored = true;
+    if (e.crystal) crystalShatter(e);
     xHook("kill", e);
     if (game.mv && e.kind !== "asteroid") game.mv.kills.push(game.time);
     if (e.mon) monsterDeath(e);
@@ -9898,6 +9902,16 @@
       if (vista) {
         try { bakeVistaSky(kg, vista, sector, seeded(vista.travel * 131 + index)); } catch (err) { console.warn("vista sky", err); }
       }
+      // the screen-edge darkening is baked into the sky once (not a full-screen fill every frame)
+      if (!PERF.lite) {
+        const near = Math.min(W, H), far = Math.max(W, H);
+        const vg = kg.createRadialGradient(W / 2, H / 2, near * 0.36, W / 2, H / 2, far * 0.72);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(1, "rgba(0,0,0,0.58)");
+        kg.fillStyle = vg;
+        kg.fillRect(0, 0, W, H);
+        art.vignetted = true;
+      } else art.vignetted = false;
     }
     art.back = makeCanvas(W * K, H * K);
     {
@@ -10001,8 +10015,10 @@
     // The Deep Space picture is opaque and covers the whole play area, so the
     // clear underneath it is wasted fill (a full screen of pixels per frame).
     const vr = view.rect;
-    const covered = DEEP.drew && vr;
+    const covered = (DEEP.drew || DEEP.cover) && vr;
     DEEP.drew = false;
+    DEEP.cover = false;
+    DEEP.vig = false;
     ctx.fillStyle = currentSector().deep;
     if (!covered) ctx.fillRect(0, 0, view.cw, view.ch);
     else {
@@ -10040,6 +10056,8 @@
     }
     game.dance = danceAmount();
     drawSpace();
+    drawZoneLife();
+    drawZoneHalo();
     if (game.mode === "play" || game.mode === "dying" || game.mode === "crash") xHook("drawBack", ctx);
     drawThemeDecor();
     drawBeatArena();
@@ -10074,6 +10092,7 @@
     drawAlly();
     drawParticles();
     drawRings();
+    drawZoneFront();
     if (game.crash) drawCrash();
     drawFloaters();
     drawTalkBubble();
@@ -10116,6 +10135,8 @@
       ctx.drawImage(art.sky, 0, 0, W, H);
       drawWrapped(liteLayer(), (game.scroll * art.backSpeed) % W);
     } else ctx.drawImage(art.sky, 0, 0, W, H);
+    DEEP.cover = true; // the sky is opaque and fills the play area: the clear under it is skipped
+    DEEP.vig = Boolean(art.vignetted);
     const nOff = (game.scroll * art.backSpeed) % W;
     // only the visible part of each copy is drawn (no work spent on off-screen pixels)
     const depth = game.mode === "play" && game.player ? clamp((game.player.y - H / 2) / (H / 2), -1, 1) : 0;
@@ -10235,7 +10256,7 @@
   ];
   const ZONE = { sets: {}, idx: -1, prev: -1, fadeAt: 0, props: [], lastT: 0 };
   function zonesWanted() {
-    return !save.bgStyle || save.bgStyle === "zones";
+    return save.bgStyle === "zones";
   }
   function zoneIndex() {
     if (game.mode === "menu") return 0;
@@ -10331,6 +10352,15 @@
       ZONE.prev = ZONE.idx;
       ZONE.idx = i;
       ZONE.fadeAt = performance.now();
+      ZONE.fadeDur = 2400;
+      if (game.mode === "play") {
+        // warp jump: the swap happens under the flash
+        ZFX.warpAt = performance.now();
+        ZONE.fadeAt = ZFX.warpAt + 520;
+        ZONE.fadeDur = 420;
+        zoneSting(i);
+        impact(5, 0.05);
+      }
     }
     const cur = zoneBackdrop(zoneSet(ZONE.idx));
     zoneSet((ZONE.idx + 1) % ZONE_ART.length); // load the next zone early
@@ -10338,7 +10368,7 @@
     if (!cur && !prev) return false;
     const depth = game.mode === "play" && game.player ? clamp((game.player.y - H / 2) / (H / 2), -1, 1) : 0;
     skyFx.depth = (skyFx.depth || 0) + (depth - (skyFx.depth || 0)) * 0.05;
-    const a = cur ? clamp((performance.now() - ZONE.fadeAt) / 2400, 0, 1) : 0;
+    const a = cur ? clamp((performance.now() - ZONE.fadeAt) / (ZONE.fadeDur || 2400), 0, 1) : 0;
     if (prev && a < 1) drawZoneLayer(prev, 1);
     if (cur && a > 0) drawZoneLayer(cur, a < 1 ? a * a * (3 - 2 * a) : 1);
     if (a >= 1) ZONE.prev = -1;
@@ -10382,6 +10412,376 @@
       ctx.restore();
     }
   }
+  // ---- Zone FX: warp jumps, boss arena, background life, foreground debris,
+  // zone hazards and the journey bar (all cheap canvas draws; Lite skips extras) ----
+  const ZFX = { warpAt: -1e9, arena: 0, fg: [], fgNext: 4, dt: 0, lastT: 0, hzNext: 16, fog: null, meteor: null, blur: new Map(), streaks: null,
+    life: { flashes: [], battle: null, battleNext: 6, comet: null, cometNext: 8, cap: null, capNext: 20, bolt: null, boltNext: 9 } };
+  const ZONE_STING = [[[523, 659, 784], "sine"], [[587, 740, 880, 1175], "triangle"], [[392, 466, 587], "square"], [[440, 554, 659, 831], "sine"], [[523, 698, 880, 1046], "triangle"]];
+  function zoneSting(i) {
+    if (!save.sound) return;
+    const st = ZONE_STING[i % ZONE_STING.length];
+    try { st[0].forEach((f, k) => beep(f, 0.022, 0.24, st[1], 0.12 + k * 0.11)); } catch { /* audio not ready */ }
+  }
+  function zoneArt() { return ZONE_ART[Math.max(0, ZONE.idx) % ZONE_ART.length]; }
+  // what the effects key off: the zone on the Cosmic Journey background,
+  // otherwise the classic sector (Azure Nebula, Crimson Expanse, Emerald Drift, Void Rift)
+  const SECTOR_FX = [0, 2, 1, 3]; // sector -> hazard/props kind (ion, meteor, crystal, gravity)
+  function fxTheme() {
+    if (zonesWanted()) {
+      const i = Math.max(0, ZONE.idx) % ZONE_ART.length;
+      return { kind: i, props: i, name: ZONE_ART[i].name, accent: ZONE_ART[i].accent, next: ZONE_ART[(i + 1) % ZONE_ART.length] };
+    }
+    const sec = currentSector();
+    const si = game.sector < CAMPAIGN_SECTOR ? game.sector % SECTORS.length : 0;
+    const nx = SECTORS[(si + 1) % SECTORS.length];
+    return { kind: SECTOR_FX[si] ?? 0, props: SECTOR_FX[si] ?? 0, name: sec.name, accent: sec.neb[1], next: { name: nx.name, accent: nx.neb[1] } };
+  }
+  // warp jump for a new sector (the classic background)
+  function sectorWarp(target) {
+    if (zonesWanted() || game.mode !== "play") return;
+    ZFX.warpAt = performance.now();
+    zoneSting(target);
+    impact(5, 0.05);
+  }
+  // background life: distant battles, a capital ship, comets, nebula lightning,
+  // and the boss arena (darker sky + a giant silhouette far behind)
+  function drawZoneLife() {
+    const t = game.time || 0;
+    let dt = t - ZFX.lastT;
+    ZFX.lastT = t;
+    if (!(dt > 0) || dt > 0.1) dt = 0;
+    ZFX.dt = dt;
+    const L = ZFX.life, lite = PERF.lite;
+    const bossOn = Boolean(game.boss && !game.boss.dead && game.mode === "play");
+    ZFX.arena += ((bossOn ? 1 : 0) - ZFX.arena) * Math.min(1, dt * 1.1);
+    if (ZFX.arena > 0.02) {
+      ctx.fillStyle = `rgba(14,0,10,${(0.4 * ZFX.arena).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      const key = ["mothership", "leviathan", "overlord"][(Math.max(1, game.wave) / 3 | 0) % 3];
+      const sil = fleetTinted(key, "brightness(0.17) saturate(0.35)");
+      if (sil) {
+        const h = H * 1.08, w = (h * sil.width) / sil.height;
+        const x = W * 0.76 + Math.sin(t * 0.13) * W * 0.012, y = H * 0.5 + Math.sin(t * 0.21) * H * 0.014;
+        ctx.globalAlpha = 0.62 * ZFX.arena;
+        ctx.drawImage(sil, x - w / 2, y - h / 2, w, h);
+        ctx.globalAlpha = 1;
+        if (!lite) {
+          ctx.globalCompositeOperation = "lighter";
+          const pul = 0.55 + 0.45 * Math.sin(t * 3.1);
+          glowAt(x - w * 0.18, y - h * 0.06, H * 0.035, "#ff3040", 0.7 * ZFX.arena * pul);
+          glowAt(x - w * 0.18, y + h * 0.06, H * 0.035, "#ff3040", 0.7 * ZFX.arena * pul);
+          glowAt(x + w * 0.3, y, H * 0.06, "#ff6a30", 0.35 * ZFX.arena);
+          ctx.globalCompositeOperation = "source-over";
+        }
+      }
+    }
+    if (lite || game.mode === "menu") return;
+    ctx.globalCompositeOperation = "lighter";
+    // distant battle: flashes and tracers in the far sky
+    L.battleNext -= dt;
+    if (!L.battle && L.battleNext <= 0) {
+      L.battle = { x: W * (0.25 + Math.random() * 0.6), y: Math.random() < 0.5 ? H * (0.07 + Math.random() * 0.14) : H * (0.8 + Math.random() * 0.12), t: 0, dur: 2.5 + Math.random() * 2 };
+      L.battleNext = 7 + Math.random() * 9;
+    }
+    if (L.battle) {
+      const b = L.battle;
+      b.t += dt;
+      if (Math.random() < dt * 16) L.flashes.push({ x: b.x + (Math.random() - 0.5) * 90, y: b.y + (Math.random() - 0.5) * 30, r: 4 + Math.random() * 9, c: Math.random() < 0.5 ? "#ffb060" : "#7fc8ff", life: 0.18 + Math.random() * 0.2, max: 0.3, tr: Math.random() < 0.6 });
+      if (b.t > b.dur) L.battle = null;
+    }
+    for (let k = L.flashes.length - 1; k >= 0; k -= 1) {
+      const f = L.flashes[k];
+      f.life -= dt;
+      if (f.life <= 0) { L.flashes.splice(k, 1); continue; }
+      const a = Math.min(1, f.life / 0.15) * 0.75;
+      glowAt(f.x, f.y, f.r, f.c, a);
+      if (f.tr) {
+        ctx.strokeStyle = f.c;
+        ctx.globalAlpha = a * 0.6;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(f.x, f.y);
+        ctx.lineTo(f.x - 26, f.y + (f.c === "#ffb060" ? 4 : -4));
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+    // comet
+    L.cometNext -= dt;
+    if (!L.comet && L.cometNext <= 0) {
+      L.comet = { x: W * (0.6 + Math.random() * 0.5), y: H * (0.02 + Math.random() * 0.18), vx: -W * (0.55 + Math.random() * 0.3), vy: H * (0.12 + Math.random() * 0.12), life: 1.8 };
+      L.cometNext = 11 + Math.random() * 10;
+    }
+    if (L.comet) {
+      const c = L.comet;
+      c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt;
+      const a = Math.min(1, c.life / 0.4);
+      const len = Math.hypot(c.vx, c.vy) * 0.22;
+      const nx = c.vx / Math.hypot(c.vx, c.vy), ny = c.vy / Math.hypot(c.vx, c.vy);
+      const g = ctx.createLinearGradient(c.x, c.y, c.x - nx * len, c.y - ny * len);
+      g.addColorStop(0, `rgba(230,245,255,${(0.9 * a).toFixed(3)})`);
+      g.addColorStop(1, "rgba(120,190,255,0)");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x - nx * len, c.y - ny * len);
+      ctx.stroke();
+      ctx.lineCap = "butt";
+      glowAt(c.x, c.y, 9, "#cfe8ff", a);
+      if (c.life <= 0 || c.x < -100) L.comet = null;
+    }
+    // nebula lightning (Blue Nebula and Alien Galaxy)
+    const zi = fxTheme().kind;
+    if (zi === 0 || zi === 3) {
+      L.boltNext -= dt;
+      if (!L.bolt && L.boltNext <= 0) { L.bolt = { x: W * (0.3 + Math.random() * 0.6), y: H * (0.1 + Math.random() * 0.3), life: 0.5 }; L.boltNext = 6 + Math.random() * 8; }
+      if (L.bolt) {
+        L.bolt.life -= dt;
+        const fl = L.bolt.life > 0.35 || (L.bolt.life > 0.12 && L.bolt.life < 0.22) ? 1 : 0.25;
+        glowAt(L.bolt.x, L.bolt.y, H * 0.22, zi === 0 ? "#9fd2ff" : "#d38cff", 0.22 * fl);
+        if (L.bolt.life <= 0) L.bolt = null;
+      }
+    }
+    ctx.globalCompositeOperation = "source-over";
+    // capital ship crossing the far sky
+    L.capNext -= dt;
+    if (!L.cap && L.capNext <= 0 && !bossOn) {
+      L.cap = { key: Math.random() < 0.5 ? "fortress" : "carrier", x: W + H * 0.2, y: H * (0.09 + Math.random() * 0.1), size: H * (0.13 + Math.random() * 0.05) };
+      L.capNext = 40 + Math.random() * 25;
+    }
+    if (L.cap) {
+      const c = L.cap;
+      c.x -= 24 * dt;
+      const im = fleetTinted(c.key, "brightness(0.42) saturate(0.45)");
+      if (im) {
+        const h = c.size, w = (h * im.width) / im.height;
+        ctx.globalAlpha = 0.75;
+        ctx.drawImage(im, c.x - w / 2, c.y - h / 2, w, h);
+        ctx.globalAlpha = 1;
+        if (Math.sin(t * 4) > 0.6) { ctx.globalCompositeOperation = "lighter"; glowAt(c.x + w * 0.3, c.y, 4, "#ff5050", 0.9); glowAt(c.x - w * 0.3, c.y, 3, "#7fd0ff", 0.9); ctx.globalCompositeOperation = "source-over"; }
+        if (c.x < -w) L.cap = null;
+      } else L.cap = null;
+    }
+  }
+  // the player's ship picks up the zone's light colour
+  function drawZoneHalo() {
+    if (PERF.lite || game.mode !== "play" || !game.player) return;
+    ctx.globalCompositeOperation = "lighter";
+    glowAt(game.player.x, game.player.y, 74, fxTheme().accent, 0.2);
+    ctx.globalCompositeOperation = "source-over";
+  }
+  function blurredProps(set) {
+    let c = ZFX.blur.get(set);
+    if (c || !set.ready.props) return c || null;
+    c = makeCanvas(set.props.width, set.props.height);
+    const g = c.getContext("2d");
+    try { g.filter = "blur(5px)"; } catch { /* plain copy */ }
+    g.drawImage(set.props, 0, 0);
+    ZFX.blur.set(set, c);
+    return c;
+  }
+  // in front of everything: fast blurred debris, ion fog, meteor warnings,
+  // boss red alert, the warp jump and the journey bar
+  function drawZoneFront() {
+    if (game.mode !== "play" && game.mode !== "dying") return;
+    const dt = ZFX.dt, t = game.time || 0, lite = PERF.lite;
+    const set = zoneSet(fxTheme().props);
+    if (!lite && zoneQ() !== "l" && game.mode === "play") {
+      ZFX.fgNext -= dt;
+      if (ZFX.fgNext <= 0 && set.ready.props) {
+        const top = Math.random() < 0.5;
+        ZFX.fg.push({ set, cell: Math.floor(Math.random() * 6), x: W + 160, y: top ? H * (0.01 + Math.random() * 0.1) : H * (0.9 + Math.random() * 0.1), s: 95 + Math.random() * 85, vx: -(1100 + Math.random() * 500), r: Math.random() * 6, vr: (Math.random() - 0.5) * 3 });
+        ZFX.fgNext = 2.6 + Math.random() * 3.5;
+      }
+      for (let k = ZFX.fg.length - 1; k >= 0; k -= 1) {
+        const f = ZFX.fg[k];
+        f.x += f.vx * dt; f.r += f.vr * dt;
+        if (f.x < -200) { ZFX.fg.splice(k, 1); continue; }
+        const im = blurredProps(f.set);
+        if (!im) continue;
+        const cell = im.height;
+        ctx.save();
+        ctx.globalAlpha = 0.6;
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.r);
+        ctx.drawImage(im, f.cell * cell, 0, cell, cell, -f.s / 2, -f.s / 2, f.s, f.s);
+        ctx.restore();
+      }
+    }
+    // ion storm fog (Blue Nebula hazard)
+    if (ZFX.fog) {
+      const f = ZFX.fog;
+      const a = Math.min(1, Math.min(f.age / 1.2, (f.x + f.w) / (W * 0.25)));
+      const g = ctx.createLinearGradient(f.x, 0, f.x + f.w, 0);
+      g.addColorStop(0, "rgba(120,170,230,0)");
+      g.addColorStop(0.2, `rgba(150,190,240,${(0.62 * a).toFixed(3)})`);
+      g.addColorStop(0.8, `rgba(120,165,230,${(0.62 * a).toFixed(3)})`);
+      g.addColorStop(1, "rgba(80,130,200,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(f.x, 0, f.w, H);
+      if (Math.random() < dt * 3) f.bolt = 0.12;
+      if (f.bolt > 0) {
+        f.bolt -= dt;
+        ctx.globalCompositeOperation = "lighter";
+        glowAt(f.x + f.w * (0.3 + Math.random() * 0.4), H * Math.random(), H * 0.3, "#e6f2ff", 0.85);
+        ctx.globalCompositeOperation = "source-over";
+      }
+    }
+    // meteor shower warning lanes
+    if (ZFX.meteor && ZFX.meteor.t < 1.1) {
+      const m = ZFX.meteor;
+      ctx.strokeStyle = `rgba(255,90,60,${(0.35 + 0.35 * Math.sin(t * 18)).toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      for (const y0 of m.lanes) { ctx.moveTo(W, y0); ctx.lineTo(W - W * 0.9, y0 + W * 0.9 * 0.32); }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // boss: red alert along the top and bottom edges
+    if (ZFX.arena > 0.02) {
+      const a = 0.3 * ZFX.arena * (0.6 + 0.4 * Math.sin(t * 5));
+      let g = ctx.createLinearGradient(0, 0, 0, H * 0.14);
+      g.addColorStop(0, `rgba(255,30,40,${a.toFixed(3)})`); g.addColorStop(1, "rgba(255,30,40,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.14);
+      g = ctx.createLinearGradient(0, H, 0, H * 0.86);
+      g.addColorStop(0, `rgba(255,30,40,${a.toFixed(3)})`); g.addColorStop(1, "rgba(255,30,40,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, H * 0.86, W, H * 0.14);
+    }
+    drawJourneyBar();
+    // warp jump: star streaks, then a flash that hides the zone swap
+    const wt = (performance.now() - ZFX.warpAt) / 1000;
+    if (wt >= 0 && wt < 1.25) {
+      if (!ZFX.streaks) ZFX.streaks = Array.from({ length: 56 }, () => ({ y: Math.random(), sp: 0.7 + Math.random() * 0.9, o: Math.random(), w: 1 + Math.random() * 2 }));
+      const ease = Math.min(1, wt / 0.75);
+      const fadeOut = wt < 0.8 ? 1 : Math.max(0, 1 - (wt - 0.8) / 0.3);
+      ctx.strokeStyle = "#d6e8ff";
+      ctx.lineCap = "round";
+      const n = lite ? 22 : ZFX.streaks.length;
+      for (let k = 0; k < n; k += 1) {
+        const s2 = ZFX.streaks[k];
+        const len = 30 + ease * ease * W * 0.55 * s2.sp;
+        const x = W * 1.2 - (((wt * s2.sp * 2.4 + s2.o) * W * 1.4) % (W * 1.6));
+        ctx.globalAlpha = Math.min(1, wt / 0.12) * fadeOut * (0.35 + 0.5 * s2.sp / 1.6);
+        ctx.lineWidth = s2.w;
+        ctx.beginPath();
+        ctx.moveTo(x, s2.y * H);
+        ctx.lineTo(x + len, s2.y * H);
+        ctx.stroke();
+      }
+      ctx.lineCap = "butt";
+      ctx.globalAlpha = 1;
+      if (wt > 0.48 && wt < 1.2) {
+        const fa = wt < 0.66 ? (wt - 0.48) / 0.18 : 1 - (wt - 0.66) / 0.54;
+        ctx.fillStyle = `rgba(235,245,255,${(0.85 * Math.max(0, fa)).toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+  }
+  // where you are on the journey: this zone -> the next one
+  function drawJourneyBar() {
+    if (game.mode !== "play" || game.challenge || chapterDef() || online.enabled) return;
+    const th = fxTheme(), nx = th.next, cur = th;
+    const since = game.flightTime - (game.waveAt || 0);
+    const frac = clamp(Math.max((game.score - (game.wave - 1) * 520) / 520, since / WAVE_MAX), 0, 1);
+    const p = clamp((((Math.max(1, game.wave) - 1) % 3) + frac) / 3, 0, 1);
+    const bw = Math.min(300, W * 0.32), x = W / 2 - bw / 2, y = H - 30;
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = "rgba(4,8,22,0.55)";
+    ctx.fillRect(x - 8, y - 15, bw + 16, 23);
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillRect(x, y, bw, 3);
+    const g = ctx.createLinearGradient(x, 0, x + bw, 0);
+    g.addColorStop(0, cur.accent); g.addColorStop(1, nx.accent);
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, bw * p, 3);
+    ctx.globalCompositeOperation = "lighter";
+    glowAt(x + bw * p, y + 1.5, 7, "#ffffff", 0.9);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.font = "800 9px sans-serif-condensed, Roboto Condensed, Arial Narrow, Arial, sans-serif";
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    ctx.fillStyle = cur.accent;
+    ctx.fillText(cur.name.toUpperCase(), x, y - 4);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#c8d6ee";
+    ctx.fillText("NEXT: " + nx.name.toUpperCase(), x + bw, y - 4);
+    ctx.globalAlpha = 1;
+  }
+  // zone hazards (endless runs only): ion fog, crystal shards, meteor showers,
+  // gravity pulses from the gate; Cosmic Core uses the solar-flare hazard
+  function updateZoneHazards(dt) {
+    if (ZFX.fog) {
+      ZFX.fog.x -= 85 * dt;
+      ZFX.fog.age += dt;
+      if (ZFX.fog.x + ZFX.fog.w < 0) ZFX.fog = null;
+    }
+    if (ZFX.meteor) {
+      const m = ZFX.meteor;
+      m.t += dt;
+      if (m.t > 1.1) {
+        m.acc += dt;
+        while (m.acc > 0.22 && m.done < m.n) {
+          m.acc -= 0.22;
+          const lane = m.lanes[m.done % m.lanes.length];
+          const a = spawnAsteroid(W + 30, lane + (Math.random() - 0.5) * 30, 10 + Math.random() * 6, -(440 + Math.random() * 120), 150 + Math.random() * 60);
+          a.meteor = true;
+          m.done += 1;
+        }
+        if (m.done >= m.n) ZFX.meteor = null;
+      }
+    }
+    if (online.enabled || game.challenge || game.px || chapterDef() || game.mode !== "play" || game.boss) return;
+    ZFX.hzNext -= dt;
+    if (ZFX.hzNext > 0) return;
+    ZFX.hzNext = 24 + Math.random() * 10;
+    const zi = fxTheme().kind;
+    if (zi === 0) {
+      ZFX.fog = { x: W * 1.02, w: W * 0.5, age: 0, bolt: 0 };
+      flashEvent("Ion storm - visibility dropping");
+    } else if (zi === 1) {
+      for (let k = 0; k < 3; k += 1) {
+        const a = spawnAsteroid(W + 40 + k * 110, H * (0.22 + Math.random() * 0.56), 22, -(50 + Math.random() * 30), (Math.random() - 0.5) * 24);
+        a.crystal = true;
+      }
+      flashEvent("Crystal shards - shoot them to shatter");
+    } else if (zi === 2) {
+      ZFX.meteor = { t: 0, acc: 0, done: 0, n: 7 + Math.floor(Math.random() * 3), lanes: [H * (0.0 + Math.random() * 0.1), H * (0.15 + Math.random() * 0.1), H * (0.3 + Math.random() * 0.1)] };
+      flashEvent("Meteor shower incoming!");
+      playSound("warp");
+    } else if (zi === 3) {
+      if (!game.blackHole) spawnBlackHole(undefined, undefined, true);
+    }
+  }
+  // a crystal shard bursts and cuts the enemies around it
+  function crystalShatter(e) {
+    ring(e.x, e.y, "#b9a2ff", 170, 0.5, 6);
+    burst(e.x, e.y, "#d2c4ff", 26);
+    floater(e.x, e.y - 24, "SHATTER!", "#d2c4ff", 0.8, 15);
+    const dmg = 45 + game.wave * 6;
+    for (const en of game.enemies) {
+      if (en === e || en.dead) continue;
+      if (Math.hypot(en.x - e.x, en.y - e.y) > 165) continue;
+      dealDamage(en, dmg, "#d2c4ff", en.x, en.y);
+      if (en.hp <= 0 && !en.dead) killEnemy(en);
+    }
+  }
+  function drawCrystalShard(e) {
+    const set = zoneSet(1);
+    if (!set.ready.props) return false;
+    const im = set.props, cell = im.height, s = e.r * 2.8;
+    ctx.save();
+    ctx.rotate(e.rot || 0);
+    ctx.globalCompositeOperation = "lighter";
+    glowAt(0, 0, e.r * 1.6, "#a98bff", 0.55 + 0.25 * Math.sin((game.time || 0) * 4 + e.id));
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(im, (e.id % 3) * cell, 0, cell, cell, -s / 2, -s / 2, s, s);
+    ctx.restore();
+    return true;
+  }
+
 
   function deepImg() {
     if (!DEEP.img) {
@@ -15303,7 +15703,23 @@
   }
 
   function drawAsteroid(e) {
+    if (e.crystal && drawCrystalShard(e)) return;
     const r = e.r;
+    if (e.meteor) {
+      const sp = Math.hypot(e.vx || 0, e.vy || 0) || 1;
+      const tx = -(e.vx || 0) / sp, ty = -(e.vy || 0) / sp;
+      const tg = ctx.createLinearGradient(0, 0, tx * r * 7, ty * r * 7);
+      tg.addColorStop(0, "rgba(255,190,90,0.85)");
+      tg.addColorStop(1, "rgba(255,80,30,0)");
+      ctx.strokeStyle = tg;
+      ctx.lineWidth = r * 1.3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(tx * r * 7, ty * r * 7);
+      ctx.stroke();
+      ctx.lineCap = "butt";
+    }
     ctx.rotate(e.rot || 0);
     const rock = ctx.createRadialGradient(-r * 0.4, -r * 0.4, r * 0.1, 0, 0, r * 1.1);
     rock.addColorStop(0, "#d8c3a8");
@@ -22448,7 +22864,7 @@
       ctx.fillStyle = edge;
       ctx.fillRect(r.x, r.y, r.w, r.h);
     }
-    if (!PERF.lite && !DEEP.drew) {
+    if (!PERF.lite && !DEEP.drew && !DEEP.vig) {
       const vignette = ctx.createRadialGradient(cx, cy, near * 0.36, cx, cy, far * 0.72);
       vignette.addColorStop(0, "rgba(0,0,0,0)");
       vignette.addColorStop(1, "rgba(0,0,0,0.58)");

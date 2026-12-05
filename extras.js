@@ -1673,10 +1673,10 @@
     const bg = $("bgSelect");
     if (bg) {
       const STYLES = ["zones", "deep", "rift", "classic"];
-      const val = () => (STYLES.includes(S().bgStyle) ? S().bgStyle : "zones");
+      const val = () => (STYLES.includes(S().bgStyle) ? S().bgStyle : "classic");
       bg.value = val();
       bg.addEventListener("change", () => {
-        S().bgStyle = STYLES.includes(bg.value) ? bg.value : "zones";
+        S().bgStyle = STYLES.includes(bg.value) ? bg.value : "classic";
         host() && host().saveGame();
       });
       $("settingsBtn") && $("settingsBtn").addEventListener("click", () => setTimeout(() => { bg.value = val(); }, 50));
