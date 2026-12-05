@@ -8320,3 +8320,35 @@ body.cx-on { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .cx, .cx-card, .cx-go::after, .cx-feed p { animation: none !important; } }
 body.cx-on .toast-stack { position: fixed; z-index: 9600; }
 .cx-feed { overflow: hidden; }
+
+/* ===========================================================================
+   3D MENU: "Orbital Launch Bay" rendered in Blender (rg_menu.py).
+   Backdrop and rocket come from the same camera, so the launch animation
+   still lifts the real rocket off its pad. Pad rings pulse, the pilot flame
+   flickers and a light sweep crosses the bay.
+   =========================================================================== */
+.art3.m3d .art-fill { background-image: url("menu5/menu-fill.webp?v=1"); filter: blur(10px) brightness(0.7) saturate(1.2); }
+.m3d .sp-robot, .m3d .sp-f1, .m3d .sp-f2 { display: none; }
+.m3d .sp-rocket { animation: m3dHover 5s ease-in-out infinite; filter: drop-shadow(0 0 1.2cqh rgba(120, 200, 255, 0.18)); }
+@keyframes m3dHover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.35cqh); } }
+.m3d-pad { position: absolute; left: 29%; top: 76.5%; width: 42%; height: 9.5%; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse at 50% 50%, rgba(120, 225, 255, 0.55) 0, rgba(80, 190, 255, 0.22) 35%, rgba(60, 160, 255, 0) 70%);
+  mix-blend-mode: screen; animation: m3dPad 2.8s ease-in-out infinite; }
+@keyframes m3dPad { 0%, 100% { opacity: 0.35; transform: scale(0.97); } 50% { opacity: 0.95; transform: scale(1.03); } }
+.m3d-flame { position: absolute; left: 48.4%; top: 80.6%; width: 3.2%; height: 5%; pointer-events: none; z-index: 3;
+  background: radial-gradient(ellipse at 50% 30%, rgba(210, 240, 255, 0.95) 0, rgba(90, 180, 255, 0.55) 35%, rgba(60, 140, 255, 0) 70%);
+  mix-blend-mode: screen; animation: m3dFlame 0.18s steps(2) infinite alternate; }
+@keyframes m3dFlame { from { opacity: 0.55; transform: scaleY(0.9); } to { opacity: 1; transform: scaleY(1.12); } }
+.m3d-beam { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
+.m3d-beam::before { content: ""; position: absolute; top: -10%; left: -30%; width: 22%; height: 120%;
+  background: linear-gradient(90deg, rgba(160, 210, 255, 0), rgba(160, 210, 255, 0.07), rgba(160, 210, 255, 0));
+  transform: skewX(-18deg); animation: m3dSweep 9s ease-in-out infinite; mix-blend-mode: screen; }
+@keyframes m3dSweep { 0%, 55% { left: -30%; } 100% { left: 115%; } }
+.art-lobby.launching.m3d .m3d-flame { opacity: 0; transition: opacity 0.2s; }
+.art-lobby.launching.m3d .m3d-pad { animation: m3dPadLaunch 1.4s ease-out forwards; }
+@keyframes m3dPadLaunch { 0% { opacity: 1; transform: scale(1); } 30% { opacity: 1; transform: scale(1.35); filter: brightness(1.8); } 100% { opacity: 0; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .m3d .sp-rocket, .m3d-pad, .m3d-flame, .m3d-beam::before { animation: none; } }
+.m3d-logo { display: none; }
+.m3d .m3d-logo { display: block; z-index: 2; filter: drop-shadow(0 0.6cqh 1.6cqh rgba(0, 0, 0, 0.75)) drop-shadow(0 0 2cqh rgba(255, 150, 60, 0.18)); animation: m3dLogo 6s ease-in-out infinite; }
+@keyframes m3dLogo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.5cqh); } }
+.m3d .ax-sheen { z-index: 3; }
