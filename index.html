@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <!-- Font loads in the background, so a slow or missing network never delays the first screen. -->
-  <link rel="stylesheet" href="styles.css?v=oc-46">
+  <link rel="stylesheet" href="styles.css?v=oc-48">
   <link rel="stylesheet" href="extras.css?v=x-8">
 </head>
 <body>
@@ -49,7 +49,7 @@
       <!-- LOBBY (main screen). Buttons press the game's original menu buttons, which stay in the page hidden. -->
       <div class="lb-scene" aria-hidden="true"><i class="lb-scene-glow"></i><i class="fx-beam b1"></i><i class="fx-beam b2"></i><i class="fx-beam b3"></i><i class="fx-rail l"></i><i class="fx-rail r"></i><i class="fx-lamp k1"></i><i class="fx-lamp k2"></i><i class="fx-lamp k3"></i><i class="fx-steam s1"></i><i class="fx-steam s2"></i><i class="fx-steam s3"></i><i class="fx-steam s4"></i><span class="fx-dust"><b style="left:37.4%;top:52.7%;--t:12.3s;--d:-10.9s"></b><b style="left:56.0%;top:23.9%;--t:9.1s;--d:-15.1s"></b><b style="left:38.4%;top:34.1%;--t:18.0s;--d:-8.5s"></b><b style="left:66.2%;top:48.6%;--t:14.8s;--d:-2.7s"></b><b style="left:56.5%;top:72.1%;--t:13.7s;--d:-13.3s"></b><b style="left:58.2%;top:23.8%;--t:15.8s;--d:-10.6s"></b><b style="left:40.5%;top:21.9%;--t:16.8s;--d:-8.5s"></b><b style="left:60.5%;top:72.7%;--t:15.4s;--d:-16.6s"></b><b style="left:45.0%;top:68.1%;--t:13.0s;--d:-16.8s"></b><b style="left:68.2%;top:25.8%;--t:10.2s;--d:-3.9s"></b><b style="left:72.3%;top:46.2%;--t:14.6s;--d:-5.4s"></b><b style="left:50.3%;top:43.2%;--t:12.2s;--d:-10.5s"></b><b style="left:54.0%;top:74.3%;--t:15.1s;--d:-16.7s"></b><b style="left:67.1%;top:79.5%;--t:15.0s;--d:-2.9s"></b></span><i class="fx-dark"></i></div>
       <div id="lobby" class="lobby art-on" aria-label="Main lobby">
-        <div class="art-lobby art3 alive" id="artLobby">
+        <div class="art-lobby art3 alive m4" id="artLobby">
           <div class="art-fill" aria-hidden="true"></div>
           <div class="art-stage">
             <img class="art-bg" src="menu3/scene.webp" alt="" draggable="false">
@@ -87,10 +87,10 @@
             </header>
             <nav class="m3-rail" aria-label="Rewards and tasks">
               <button class="m3-side m3-story" id="storyBtn" type="button"><img src="pilot.svg" alt="" draggable="false"><span>Story</span><em class="ax-dot" id="storyDot" hidden>!</em></button>
-              <button class="m3-side" data-go="loginChip" type="button"><img src="menu3/gift.webp" alt="" draggable="false"><span>Rewards</span><em class="ax-dot" id="axGiftDot" hidden>!</em></button>
-              <button class="m3-side" data-go="missionsBtn" type="button"><img src="menu3/daily.webp" alt="" draggable="false"><span>Daily Tasks</span><em class="ax-dot" id="axMisDot" hidden>!</em></button>
               <button class="m3-side" data-go="royaleChip" type="button"><img src="menu3/events.webp" alt="" draggable="false"><span>Events</span></button>
               <button class="m3-side m3-evo" data-go="evoBtn" type="button"><img src="evo/voidemperor.webp" alt="" draggable="false"><span>EVO Ships</span></button>
+              <button class="m3-side m4-chal" data-go="challengesBtn" type="button"><img src="menu3/challenge.webp" alt="" draggable="false"><span>Challenges</span></button>
+              <button class="m3-side m4-how" data-go="howBtn" type="button"><img src="menu3/t-how.webp" alt="" draggable="false"><span>How To Play</span></button>
             </nav>
             <nav class="m3-modes" aria-label="Game modes">
             <button class="m3-mode" data-go="campaignBtn" type="button"><img class="m3-thumb" src="menu3/t-campaign.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Campaign</b><small class="gold">Embark on a journey</small></span><i class="m3-chev" aria-hidden="true"></i></button>
@@ -99,16 +99,19 @@
             <button class="m3-mode" data-go="paradoxBtn" type="button"><img class="m3-thumb" src="menu3/t-paradox.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Paradox</b><small class="">Enter the unknown</small></span><i class="m3-chev" aria-hidden="true"></i></button>
             <button class="m3-mode m3-cyber" data-go="cyberBtn" type="button"><img class="m3-thumb" src="menu3/t-cyber.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Cyber Ops</b><small class="cyan">Breach OMEGA</small></span><i class="m3-chev" aria-hidden="true"></i></button>
             <button class="m3-mode m3-forge" data-go="forgeBtn" type="button"><img class="m3-thumb" src="menu3/t-forge.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Boss Forge</b><small class="gold">Dare your friends</small></span><i class="m3-chev" aria-hidden="true"></i></button>
-            <button class="m3-mode" data-go="howBtn" type="button"><img class="m3-thumb" src="menu3/t-how.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>How To Play</b><small class="">Learn &amp; master</small></span><i class="m3-chev" aria-hidden="true"></i></button>
             </nav>
-            <button class="m3-challenges" data-go="challengesBtn" type="button"><img src="menu3/challenge.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Challenges</b><small class="gold">Test your skills</small></span><i class="m3-chev" aria-hidden="true"></i></button>
             <nav class="m3-bar" aria-label="Hangar">
-            <button class="m3-tab" data-go="shopBtn" type="button"><img src="menu3/garage.webp" alt="" draggable="false"><span>Garage</span></button>
+            <button class="m3-tab" data-go="shopBtn" type="button"><img src="menu3/garage.webp" alt="" draggable="false"><span>Hangar</span></button>
             <button class="m3-tab" data-go="upgradesBtn" type="button"><img src="menu3/upgrades.webp" alt="" draggable="false"><span>Upgrades</span></button>
+            <button class="m3-tab" data-go="missionsBtn" type="button"><img src="menu3/daily.webp" alt="" draggable="false"><span>Missions</span><em class="ax-dot" id="axMisDot" hidden>!</em></button>
             <button class="m3-tab" data-go="achievementsBtn" type="button"><img src="menu3/achievements.webp" alt="" draggable="false"><span>Achievements</span></button>
             <button class="m3-tab" data-go="scoreBoardBtn" type="button"><img src="menu3/leaderboard.webp" alt="" draggable="false"><span>Leaderboard</span></button>
+            <button class="m3-tab" data-go="storeChip" type="button"><img src="menu3/gem.webp" alt="" draggable="false"><span>Store</span></button>
+            <button class="m3-tab" data-go="passBtn" type="button"><img src="menu3/crown.webp" alt="" draggable="false"><span>VIP</span></button>
             </nav>
-            <button class="m3-play" data-launch-go="startBtn" type="button" aria-label="Play"><span>Play</span><i aria-hidden="true">»</i></button>
+            <button class="m3-play" data-launch-go="startBtn" type="button" aria-label="Play"><b class="m4-tri" aria-hidden="true"></b><em class="m4-pt"><span>Play</span><small>Start your journey</small></em><i aria-hidden="true">»</i></button>
+            <button class="m4-daily" data-go="loginChip" type="button"><img src="menu3/gift.webp" alt="" draggable="false"><span class="m3-mode-txt"><b>Daily Rewards</b><small class="gold">Log in &amp; claim free rewards</small></span><i class="m3-chev" aria-hidden="true"></i><em class="ax-dot" id="axGiftDot" hidden>!</em></button>
+            <button class="m4-promo" data-go="evoBtn" type="button"><img src="evo/voidemperor.webp" alt="" draggable="false"><span class="m4-promo-txt"><small>New ship</small><b>Void Emperor</b><i>Get now <span aria-hidden="true">»</span></i></span></button>
             <b class="m3-online ax-online" id="axOnline" data-no-i18n>Online</b>
             <b class="ax-timer" id="axTimer" data-no-i18n hidden>--</b>
           </div>
