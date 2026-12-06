@@ -8744,3 +8744,10 @@ body.gold-rush::after {
   animation: goldPulse 0.8s ease-in-out infinite alternate;
 }
 @keyframes goldPulse { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* Crash sequence: the touch controls step aside so the crash fills the screen */
+body.crashing #touchControls, body.crashing #stickZone, body.crashing #joystick, body.crashing #autoFireToggle,
+body.crashing #odTouch, body.crashing #surgeTouch, body.crashing #weaponTouch, body.crashing #touchUiToggle,
+body.crashing .dare-hud, body.crashing #missionHud, body.crashing .nova-comm {
+  opacity: 0 !important; pointer-events: none !important; transition: opacity 0.25s;
+}

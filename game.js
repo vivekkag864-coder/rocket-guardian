@@ -1764,6 +1764,7 @@
     game.petT = 0.6;
     game.dying = null;
     game.crash = null;
+    document.body.classList.remove("crashing");
     game.keyFx = null;
     game.fever = null;
     game.feverReadyAt = 0;
@@ -10267,6 +10268,7 @@
     drawAfterimages();
     if (game.px) drawParadoxBack();
     if (game.sigil && sigilsOn()) drawSigilTrail();
+    if (game.crash) drawCrashDim();
     drawPlayer();
     drawEvoFx();
     if (game.px) drawParadoxFront();
@@ -11460,7 +11462,7 @@
   function drawPlayer() {
     if (online.enabled) return;
     if (game.mode !== "play" && game.mode !== "pause" && game.mode !== "gameOver" && game.mode !== "perk" && game.mode !== "dying" && game.mode !== "crash") return;
-    if (game.crash && (game.crash.blown || game.crash.film)) return; // in pieces, or the crash film is playing
+    if (game.crash && game.crash.blown) return; // in pieces now (the explosion film takes over)
     const p = game.player;
     const skin = masterySkin(currentSkin());
     drawGhost();
@@ -28477,7 +28479,7 @@
   // short dark band, with a coloured rule under it. No glow, no italics.
   function drawAnnounce() {
     const a = game.announce;
-    if (!a || a.life <= 0 || (game.mode !== "play" && game.mode !== "perk" && game.mode !== "pause")) return;
+    if (!a || a.life <= 0 || (game.mode !== "play" && game.mode !== "perk" && game.mode !== "pause" && game.mode !== "crash")) return;
     const k = a.life / a.max;
     const inK = easeOutCubic(clamp((1 - k) / 0.18, 0, 1));
     const alpha = Math.min(1, k * 4) * inK;
@@ -32172,8 +32174,8 @@
   // own colours) tumble away trailing fire and smoke. About 2 seconds, then
   // the results screen.
   // ---------------------------------------------------------------------------
-  const CRASH_BLOW = 0.42;
-  const CRASH_END = 1.35;
+  const CRASH_BLOW = 1.25; // falling, on fire
+  const CRASH_END = 3.0; // fireball, then the smoke column hangs before Game Over
   // The crash film: 6 frames (ship shakes, catches fire, blows up into a
   // fireball and a smoke column). Frames 0-3 are the burning ship, turned
   // to face the way the rocket flies; 4-5 are the blast, upright so the
@@ -32197,7 +32199,8 @@
     game.mode = "crash";
     releaseAllInput();
     for (const q of game.particles) if (q.type === "smoke") q.life = Math.min(q.life, 0.35);
-    game.crash = { t: 0, x: p.x, y: p.y, film: !!crashFilm(), spin: game.dying ? game.dying.spin || 0 : 0, blown: false, pops: 0, pieces: [], colors: [skin.body || "#c9d3e4", skin.body2 || skin.dark || "#59637a", skin.accent || "#ff7a2f", skin.highlight || "#ffffff"] };
+    document.body.classList.add("crashing");
+    game.crash = { t: 0, x: p.x, y: p.y, x0: p.x, y0: p.y, vy: 40, film: !!crashFilm(), spin: game.dying ? game.dying.spin || 0 : 0, blown: false, pops: 0, pieces: [], announced: false, colors: [skin.body || "#c9d3e4", skin.body2 || skin.dark || "#59637a", skin.accent || "#ff7a2f", skin.highlight || "#ffffff"] };
     playSound("alarm");
     buzz([40, 30, 40]);
     return true;
@@ -32258,7 +32261,35 @@
     updateEnemies(wdt);
     updateParticles(dt);
     updateFloaters(dt);
-    if (!C.blown) {
+    if (!C.blown && C.film) {
+      // Like a shot-down jet: it shudders, tips nose-down and falls in an arc
+      // (pulled away from the screen edge so you can see it), engines on fire,
+      // a black smoke trail thickening behind it, bits breaking off.
+      const k = Math.min(1, C.t / CRASH_BLOW);
+      const S = shipScale();
+      const tx = Math.max(C.x0, W * 0.3);
+      p.x = C.x0 + (tx - C.x0) * (1 - Math.pow(1 - k, 2)) + Math.sin(C.t * 40) * 2 * (1 - k);
+      C.vy += dt * 520;
+      p.y = Math.min(H * 0.8, p.y + C.vy * dt);
+      C.spin = Math.sin(C.t * 30) * 0.05 * (1 - k) + 0.25 * k + 1.0 * k * k; // shudder, then the nose drops
+      const back = -Math.cos(C.spin) * 26 * S, backY = -Math.sin(C.spin) * 26 * S;
+      // engine fire streaming back
+      for (let i = 0; i < (PERF.lite ? 1 : 2); i += 1) addParticle({ x: p.x + back + (Math.random() - 0.5) * 10, y: p.y + backY + (Math.random() - 0.5) * 10, vx: -80 - Math.random() * 60, vy: -40 - Math.random() * 50, life: 0.35 + Math.random() * 0.2, color: Math.random() < 0.5 ? "#ff7a2e" : "#ffd56a", size: 4 + 4 * k, glow: 14, type: "spark", drag: 2 });
+      // smoke trail, thicker the longer it burns
+      if (Math.random() < 0.55 + 0.4 * k) addParticle({ x: p.x + back * 0.6, y: p.y + backY * 0.6, vx: -50 - Math.random() * 40, vy: -50 - Math.random() * 40, life: 1.1 + k * 0.6, color: "rgba(26,22,28,0.8)", size: 12 + 12 * k, type: "smoke", alpha: 0.95, grow: 30 + 24 * k, drag: 1.1 });
+      if (!PERF.lite && Math.random() < 0.5) addParticle({ x: p.x + back * 0.8, y: p.y + backY * 0.8, vx: -40 - Math.random() * 30, vy: -60 - Math.random() * 30, life: 1.4, color: "rgba(70,62,66,0.55)", size: 8, type: "smoke", alpha: 0.7, grow: 34, drag: 1 });
+      // pieces of hull breaking off
+      C.pops -= dt;
+      if (C.pops <= 0) {
+        C.pops = 0.16 - 0.08 * k;
+        const ox = (Math.random() - 0.5) * 34 * S, oy = (Math.random() - 0.5) * 20 * S;
+        burst(p.x + ox, p.y + oy, Math.random() < 0.5 ? "#ffd56a" : "#ff7a2f", 8);
+        addParticle({ x: p.x + ox, y: p.y + oy, vx: (Math.random() - 0.5) * 200, vy: -80 - Math.random() * 120, life: 0.9, color: "#3a3f4c", size: 3 + Math.random() * 3, type: "spark", grav: 400, drag: 0.4 });
+        if (save.shake) game.shake = Math.max(game.shake || 0, 3 + 5 * k);
+        playSound("hitHeavy");
+      }
+      if (C.t >= CRASH_BLOW) crashBlow(C);
+    } else if (!C.blown) {
       // spinning out, breaches popping along the hull
       if (!C.film) C.spin += dt * (6 + C.t * 14);
       p.y = Math.min(H - 24, p.y + dt * 60);
@@ -32299,8 +32330,14 @@
         }
       }
     }
+    if (game.announce && game.announce.life > 0) game.announce.life -= dt;
+    if (C.blown && !C.announced && C.t > CRASH_BLOW + 0.35) {
+      C.announced = true;
+      announce("ROCKET DESTROYED", "#ff5c3a", 40, 1.3);
+    }
     game.shake = Math.max(0, (game.shake || 0) - dt * 20);
     if (C.t >= CRASH_END) {
+      document.body.classList.remove("crashing");
       game.mode = "play";
       endRun();
     }
@@ -32325,24 +32362,47 @@
       ctx.restore();
     };
     if (!C.blown) {
-      // frames 0-3 across the run-up, each fading into the next
-      const u = Math.min(3, (C.t / CRASH_BLOW) * 3.2);
-      const i = Math.floor(u);
-      const f = u - i;
-      const wob = Math.sin(C.t * 46) * 0.06 + C.t * 0.35; // shudder, nose dipping
-      const sx = (Math.random() - 0.5) * 3 * S;
-      frame(i, 1, p.x + sx, p.y, Math.PI / 2 + wob, 0.5 * S, 0.42);
-      if (i < 3) frame(i + 1, f, p.x + sx, p.y, Math.PI / 2 + wob, 0.5 * S, 0.42);
+      // a fire glow wrapped round the falling ship (the ship itself is drawn by drawPlayer)
+      const k = Math.min(1, C.t / CRASH_BLOW);
+      const R = (30 + 34 * k) * S;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+      g.addColorStop(0, `rgba(255,190,90,${(0.35 + 0.3 * k).toFixed(2)})`);
+      g.addColorStop(0.5, `rgba(255,90,30,${(0.22 + 0.2 * k).toFixed(2)})`);
+      g.addColorStop(1, "rgba(160,20,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
       return;
     }
-    // the blast: frame 4, then 5 (smoke column), then it thins away
+    // the blast: the fireball (frame 4) blooms big, turns into the smoke column
+    // (frame 5) that rises and hangs, then thins away just before Game Over
     const age = C.t - CRASH_BLOW;
     const span = CRASH_END - CRASH_BLOW;
-    const k = 0.62 * S * (1 + 0.12 * Math.min(1, age / span));
-    const fade = age > span * 0.7 ? 1 - (age - span * 0.7) / (span * 0.3) : 1;
-    const f = Math.min(1, Math.max(0, (age - span * 0.25) / (span * 0.3)));
-    frame(4, fade * (1 - f * 0.6), C.x, C.y, 0, k, 0.68);
-    frame(5, fade * f, C.x, C.y, 0, k, 0.68);
+    const big = Math.min(H * 0.7 / fh, W * 0.5 / fw); // about two-thirds of the screen tall
+    const pop = Math.min(1, age / 0.18);
+    const k = big * (0.55 + 0.45 * (1 - Math.pow(1 - pop, 3))) * (1 + 0.1 * Math.min(1, age / span));
+    const fade = age > span * 0.78 ? 1 - (age - span * 0.78) / (span * 0.22) : 1;
+    const f = Math.min(1, Math.max(0, (age - span * 0.18) / (span * 0.3)));
+    const rise = Math.min(1, age / span) * 18 * S;
+    frame(4, fade * (1 - f * 0.7), C.x, C.y, 0, k, 0.72);
+    frame(5, fade * f, C.x, C.y - rise, 0, k * 1.05, 0.72);
+  }
+  function drawCrashDim() {
+    const C = game.crash;
+    if (C) {
+      const d = Math.min(0.42, C.t * 0.5) * (C.t > CRASH_END - 0.3 ? (CRASH_END - C.t) / 0.3 : 1);
+      if (d > 0) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = `rgba(6,4,10,${Math.max(0, d).toFixed(3)})`;
+        ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        ctx.restore();
+      }
+    }
   }
   function drawCrash() {
     const C = game.crash;
