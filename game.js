@@ -84,7 +84,7 @@
     Owner: { color: "#ffe082", order: 7 }
   };
   const SKINS = [
-    { id: "nova", name: "Nova Wing", price: 0, rarity: "Common", model: "wing", sprite: "ships/guardian.webp", engines: [[-40, 0, 0.95]], body: "#c8d2e6", body2: "#7d8aa6", accent: "#ffb648", trail: "#7fd8ff", highlight: "#ffffff", dark: "#1a2030", trailFx: "stars", killFx: "stars", desc: "The Guardian's own white-and-red rocket: fast, sleek and built to defend." },
+    { id: "nova", name: "Nova Wing", price: 0, rarity: "Common", model: "wing", sprite: "ships/starnexus.webp", engines: [[-44, 0, 0.9]], body: "#c8d2e6", body2: "#7d8aa6", accent: "#ffb648", trail: "#7fd8ff", highlight: "#ffffff", dark: "#1a2030", trailFx: "stars", killFx: "stars", desc: "The station's standard-issue interceptor, flying inside its own orbital ring." },
     { id: "ember", name: "Ember Falcon", price: 8000, basePrice: 120, rarity: "Common", model: "wing", body: "#ff6d7e", accent: "#ffd56a", trail: "#ff8a5c", desc: "Warm red paint with a gold trim." },
     { id: "toxic", name: "Toxic Pulse", price: 13500, basePrice: 220, rarity: "Common", model: "wing", body: "#72ff9f", accent: "#071024", trail: "#aaff55", desc: "Hazard green that glows in the dark." },
     { id: "sparrow", name: "Steel Sparrow", price: 20000, basePrice: 350, rarity: "Rare", model: "wing", body: "#9fb3c8", body2: "#6f8399", accent: "#63d7ff", trail: "#cfe0ff", highlight: "#e8f2ff", dark: "#2a3a4a", trailFx: "stars", desc: "Light steel scout with a blue cockpit." },
@@ -12279,6 +12279,56 @@
     rocketFlameSprite.c = c;
     return c;
   }
+  // per-picture 3D helpers: a dark copy for the hull's underside, a soft blurred
+  // copy for the floating shadow (made once), and a lit copy (redone each frame)
+  const SHIP3D = new WeakMap();
+  function ship3d(src, tilt, t) {
+    let S = SHIP3D.get(src);
+    if (!S) {
+      const mk = (filter) => {
+        const c = makeCanvas(src.width, src.height);
+        const g = c.getContext("2d");
+        try { g.filter = filter; } catch { /* plain */ }
+        g.drawImage(src, 0, 0);
+        return c;
+      };
+      S = { dark: mk("brightness(0.28) saturate(0.7)"), shadow: mk("brightness(0) blur(" + Math.max(2, Math.round(src.width * 0.025)) + "px)"), lit: makeCanvas(src.width, src.height) };
+      SHIP3D.set(src, S);
+    }
+    const c = S.lit, g = c.getContext("2d");
+    const w = c.width, h = c.height;
+    g.globalCompositeOperation = "copy";
+    g.drawImage(src, 0, 0);
+    g.globalCompositeOperation = "source-atop";
+    const tl = clamp(tilt, -0.45, 0.45);
+    // key light from above: bright top, shaded belly; banking rolls it
+    const sh = g.createLinearGradient(w * (0.5 + tl * 0.5), 0, w * (0.5 - tl * 0.5), h);
+    sh.addColorStop(0, `rgba(255,255,255,${(0.42 - tl * 0.3).toFixed(3)})`);
+    sh.addColorStop(0.38, "rgba(255,255,255,0)");
+    sh.addColorStop(0.55, "rgba(0,0,0,0)");
+    sh.addColorStop(1, `rgba(4,6,20,${(0.68 + tl * 0.3).toFixed(3)})`);
+    g.fillStyle = sh;
+    g.fillRect(0, 0, w, h);
+    // a cool rim light from behind on the lower edge
+    const rim = g.createLinearGradient(0, h, 0, h * 0.7);
+    rim.addColorStop(0, "rgba(120,200,255,0.35)");
+    rim.addColorStop(1, "rgba(120,200,255,0)");
+    g.fillStyle = rim;
+    g.fillRect(0, h * 0.7, w, h * 0.3);
+    // glossy shine sweeping across now and then
+    const cyc = (t % 3.6) / 0.7;
+    if (cyc < 1) {
+      const sx = -w * 0.4 + cyc * w * 1.8;
+      const gl = g.createLinearGradient(sx, 0, sx + w * 0.35, h);
+      gl.addColorStop(0, "rgba(255,255,255,0)");
+      gl.addColorStop(0.5, "rgba(255,255,255,0.55)");
+      gl.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gl;
+      g.fillRect(0, 0, w, h);
+    }
+    g.globalCompositeOperation = "source-over";
+    return S;
+  }
   function drawShipSprite(skin, pal, t) {
     if (skin.evoShip && drawEvoInGame(skin, pal, t)) return;
     const im = shipSpriteImg(skin);
@@ -12321,6 +12371,23 @@
         src = crispHalo(hs, lw * (Math.hypot(m.a, m.b) || 1), lh * (Math.hypot(m.c, m.d) || 1));
       } catch { src = hs.canvas; }
       ctx.imageSmoothingQuality = "high";
+      if (drawShip.player && !PERF.lite) {
+        // 3D LOOK: floating shadow, a solid underside (thickness), light and
+        // shade that roll with the bank, and a glossy shine sweeping the hull
+        try {
+          const L = ship3d(src, drawShip.tilt || 0, t);
+          const x0 = -w / 2 + 4 - p, y0 = -h / 2 - p;
+          const tl = clamp(drawShip.tilt || 0, -0.45, 0.45);
+          const ga = ctx.globalAlpha;
+          ctx.globalAlpha = ga * 0.55;
+          ctx.drawImage(L.shadow, x0 + 9, y0 + 18 + tl * 8, lw * 0.96, lh * 0.96);
+          ctx.globalAlpha = ga;
+          const thick = clamp(5 + tl * 8, 1.5, 9);
+          for (let i = 4; i >= 1; i -= 1) ctx.drawImage(L.dark, x0 + i * 0.4, y0 + (thick * i) / 4, lw, lh);
+          ctx.drawImage(L.lit, x0, y0, lw, lh);
+          return;
+        } catch { /* fall back to the flat ship */ }
+      }
       ctx.drawImage(src, -w / 2 + 4 - p, -h / 2 - p, lw, lh);
     };
     paint(im, 1 - k, 1);
@@ -12340,6 +12407,7 @@
   }, 300);
 
   function drawShip(x, y, scale, skin, inv = 0, angle = 0, tilt = 0, kit = null) {
+    if (drawShip.player) drawShip.tilt = tilt;
     if (skin.afterimage && !drawShip.ghost) {
       // speed ghosts: fading copies of the ship trailing behind it
       drawShip.ghost = true;
