@@ -84,7 +84,7 @@
     Owner: { color: "#ffe082", order: 7 }
   };
   const SKINS = [
-    { id: "nova", name: "Nova Wing", price: 0, rarity: "Common", model: "wing", sprite: "ships/starnexus.webp", engines: [[-44, 0, 0.9]], body: "#c8d2e6", body2: "#7d8aa6", accent: "#ffb648", trail: "#7fd8ff", highlight: "#ffffff", dark: "#1a2030", trailFx: "stars", killFx: "stars", desc: "The station's standard-issue interceptor, flying inside its own orbital ring." },
+    { id: "nova", name: "Nova Wing", price: 0, rarity: "Common", model: "wing", sprite: "ships/guardian.webp", engines: [[-40, 0, 0.95]], body: "#c8d2e6", body2: "#7d8aa6", accent: "#ffb648", trail: "#7fd8ff", highlight: "#ffffff", dark: "#1a2030", trailFx: "stars", killFx: "stars", desc: "The Guardian's own white-and-red rocket: fast, sleek and built to defend." },
     { id: "ember", name: "Ember Falcon", price: 8000, basePrice: 120, rarity: "Common", model: "wing", body: "#ff6d7e", accent: "#ffd56a", trail: "#ff8a5c", desc: "Warm red paint with a gold trim." },
     { id: "toxic", name: "Toxic Pulse", price: 13500, basePrice: 220, rarity: "Common", model: "wing", body: "#72ff9f", accent: "#071024", trail: "#aaff55", desc: "Hazard green that glows in the dark." },
     { id: "sparrow", name: "Steel Sparrow", price: 20000, basePrice: 350, rarity: "Rare", model: "wing", body: "#9fb3c8", body2: "#6f8399", accent: "#63d7ff", trail: "#cfe0ff", highlight: "#e8f2ff", dark: "#2a3a4a", trailFx: "stars", desc: "Light steel scout with a blue cockpit." },
