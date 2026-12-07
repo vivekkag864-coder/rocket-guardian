@@ -1153,6 +1153,7 @@
     fsToggle: $("fsToggle"),
     fsToggleRow: $("fsToggleRow"),
     qualitySelect: $("qualitySelect"),
+    smoothSelect: $("smoothSelect"),
     musicStyle: $("musicStyleSelect"),
     surgeFill: $("surgeFill"),
     surgeText: $("surgeText"),
@@ -2152,6 +2153,11 @@
     ];
   }
 
+  // SMOOTHNESS setting: "high" (full refresh, motion blur, touch prediction) or
+  // "low" (60 fps, no blur). Unset = high, except on low-end phones.
+  function smoothMode() {
+    return save.smooth === "high" || save.smooth === "low" ? save.smooth : LOW_END ? "low" : "high";
+  }
   function loop(time) {
     if (document.body.dataset.screen !== game.mode) document.body.dataset.screen = game.mode;
     // The next frame is booked first, so nothing that goes wrong in this one can
@@ -2168,8 +2174,10 @@
         // EXTRA SMOOTH: phones and PCs with 120/144 Hz screens get every frame
         // during play when they keep up (Lite mode and low-end phones stay at
         // up to ~90 fps to save heat and battery)
-        const fast = busy && !PERF.lite && !LOW_END;
-        if (time - game.lastTime < (fast ? 6.2 : busy ? 10.6 : covered ? 100 : 27.3)) return;
+        const sm = smoothMode();
+        const fast = busy && sm === "high" && (save.smooth === "high" || (!PERF.lite && !LOW_END));
+        // Low: a steady 60 fps on every screen (cooler, longer battery)
+        if (time - game.lastTime < (fast ? 6.2 : busy ? (sm === "low" ? 15.2 : 10.6) : covered ? 100 : 27.3)) return;
       }
       const raw = (time - game.lastTime) / 1000;
       if (game.lastTime > 0 && raw > 1.5) handleResume();
@@ -12294,7 +12302,7 @@
   // frame and one frame ago) give a 60 Hz screen that same continuous glide.
   function shipBlur(img, x0, y0, lw, lh) {
     const B = drawShip.blur;
-    if (!B || save.motionBlur === false) return;
+    if (!B || save.motionBlur === false || smoothMode() !== "high") return;
     const sp = Math.hypot(B.vx, B.vy);
     if (sp < 140) return;
     const k = Math.min(1, (sp - 140) / 400);
@@ -41442,7 +41450,7 @@
     // point (where the finger will be next frame), half-way, so it never overshoots
     let ax = last.clientX, ay = last.clientY;
     try {
-      const pr = typeof event.getPredictedEvents === "function" ? event.getPredictedEvents() : null;
+      const pr = smoothMode() === "high" && typeof event.getPredictedEvents === "function" ? event.getPredictedEvents() : null;
       const nx = pr && pr.length ? pr[pr.length - 1] : null;
       if (nx && Math.hypot(nx.clientX - ax, nx.clientY - ay) < 60) { ax += (nx.clientX - ax) * 0.5; ay += (nx.clientY - ay) * 0.5; }
     } catch { /* no prediction on this browser */ }
@@ -41725,6 +41733,7 @@
     ui.leftyToggle.checked = Boolean(save.lefty);
     ui.fsToggle.checked = save.autoFullscreen !== false;
     ui.qualitySelect.value = save.quality || "auto";
+    if (ui.smoothSelect) ui.smoothSelect.value = smoothMode();
     if (ui.musicStyle) ui.musicStyle.value = save.musicStyle === "classic" ? "classic" : "fun";
     ui.introToggle.checked = save.intro !== false;
   }
@@ -42526,6 +42535,10 @@
       ui.rocketSizeOut.textContent = `${Math.round(save.rocketSize * 100)}%`;
     });
     ui.rocketSizeRange?.addEventListener("change", () => saveGame());
+    ui.smoothSelect?.addEventListener("change", () => {
+      save.smooth = ui.smoothSelect.value === "low" ? "low" : "high";
+      saveGame();
+    });
     ui.qualitySelect.addEventListener("change", () => {
       save.quality = ui.qualitySelect.value;
       saveGame();
