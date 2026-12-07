@@ -11529,6 +11529,20 @@
     ctx.restore();
   }
 
+  // orange sparks streaming off the rocket fire (as in the video)
+  function spawnRocketSparks(p, skin, ps) {
+    if (game.mode !== "play" || game.launch) return;
+    if (spawnRocketSparks.t === game.time) return; // paused: no new sparks
+    spawnRocketSparks.t = game.time;
+    const engs = skin.sprite && shipSpriteReady(skin) ? skin.engines || [[-42, 0, 1]] : [[-42, 0, 1]];
+    const n = PERF.lite ? 1 : 3;
+    for (const [ex, ey, es] of engs) {
+      for (let i = 0; i < n; i += 1) {
+        const x = p.x + (ex - Math.random() * 26 * es) * ps, y = p.y + (ey + (Math.random() - 0.5) * 10 * es) * ps;
+        addParticle({ x, y, vx: -280 - Math.random() * 180, vy: (Math.random() - 0.5) * 80, life: 0.25 + Math.random() * 0.25, color: Math.random() < 0.6 ? "#ffb15c" : "#ff8a3a", size: (2.4 + Math.random() * 1.4) * es * ps, type: "ember", alpha: 3, drag: 0.6 });
+      }
+    }
+  }
   function drawPlayer() {
     if (online.enabled) return;
     if (game.mode !== "play" && game.mode !== "pause" && game.mode !== "gameOver" && game.mode !== "perk" && game.mode !== "dying" && game.mode !== "crash") return;
@@ -11555,7 +11569,9 @@
     const partAlpha = shipInv > 0 && Math.floor(shipInv * 12) % 2 === 0 ? 0.78 : 1;
     if (game.parts) drawPartsBack(p, partAlpha);
     drawMythicAura(p);
-    drawShip(p.x - recoilPx(p), p.y, 1, skin, shipInv, 0, p.tilt || 0, shipKit(currentShip()));
+    drawShip.player = true;
+    try { drawShip(p.x - recoilPx(p), p.y, 1, skin, shipInv, 0, p.tilt || 0, shipKit(currentShip())); } finally { drawShip.player = false; }
+    spawnRocketSparks(p, skin, ps);
     if (!skin.sprite) drawRig(p, p.x - recoilPx(p), p.y, p.tilt || 0, shipKit(currentShip()), partAlpha); // painted ships carry their own guns
     if (game.mode === "play" || game.mode === "pause" || game.mode === "perk") drawWingGuns(p, partAlpha);
     drawHoloScan(p);
@@ -11985,11 +12001,10 @@
     g.imageSmoothingQuality = "high";
     g.shadowOffsetX = 0;
     g.shadowOffsetY = 0;
-    g.shadowColor = "rgba(0,0,0,1)";
-    g.shadowBlur = pad * 0.8;
-    for (let i = 0; i < 3; i += 1) g.drawImage(img, pad, pad);
-    g.shadowColor = "rgba(150,225,255,0.95)";
-    g.shadowBlur = Math.max(2, pad * 0.22);
+    // CRYSTAL CLEAR: only a thin dark edge to lift the rocket off the sky
+    // (the old wide black blur and blue rim glow made it look hazy)
+    g.shadowColor = "rgba(0,0,0,0.75)";
+    g.shadowBlur = Math.max(2, pad * 0.18);
     g.drawImage(img, pad, pad);
     g.shadowColor = "transparent";
     g.shadowBlur = 0;
@@ -12012,10 +12027,31 @@
   // A copy of a ship's halo sprite at (about) the size it is drawn on screen,
   // made by halving in high quality: crisp at any screen density. Sizes are
   // bucketed so a ship has only a few copies, each made once.
+  // Unsharp mask, done once per size when the shrunk copy is made (never per frame).
+  function sharpenCanvas(c, amt) {
+    const g = c.getContext("2d");
+    const w = c.width, h = c.height;
+    const im = g.getImageData(0, 0, w, h);
+    const d = im.data;
+    const src = new Uint8ClampedArray(d);
+    const row = w * 4;
+    for (let y = 1; y < h - 1; y += 1) {
+      for (let x = 1; x < w - 1; x += 1) {
+        const i = y * row + x * 4;
+        if (src[i + 3] < 8) continue;
+        for (let ch = 0; ch < 3; ch += 1) {
+          const j = i + ch;
+          const blur = (src[j - 4] + src[j + 4] + src[j - row] + src[j + row]) * 0.25;
+          d[j] = src[j] + amt * (src[j] - blur);
+        }
+      }
+    }
+    g.putImageData(im, 0, 0);
+  }
   function crispHalo(hs, dw, dh) {
     const sw = hs.canvas.width, sh = hs.canvas.height;
     if (!(dw > 4) || dw >= sw * 0.8) return hs.canvas; // drawn near full size: use it as is
-    const bw = Math.min(sw, Math.ceil(dw / 16) * 16);
+    const bw = Math.min(sw, Math.ceil(dw / 4) * 4); // close to the exact size: no extra softening on the last step
     if (!hs.sized) hs.sized = new Map();
     let c = hs.sized.get(bw);
     if (c) return c;
@@ -12033,11 +12069,42 @@
     const g = c.getContext("2d");
     g.imageSmoothingQuality = "high";
     g.drawImage(cur, 0, 0, bw, bh);
-    if (hs.sized.size > 6) hs.sized.delete(hs.sized.keys().next().value);
+    try { sharpenCanvas(c, 0.55); } catch { /* keep it as is */ }
+    if (hs.sized.size > 8) hs.sized.delete(hs.sized.keys().next().value);
     hs.sized.set(bw, c);
     return c;
   }
 
+  // the flame picture is built once (150 x 70), the same recipe as the video
+  function rocketFlameSprite() {
+    if (rocketFlameSprite.c) return rocketFlameSprite.c;
+    const FW = 150, FH = 70;
+    const c = makeCanvas(FW, FH);
+    const g = c.getContext("2d");
+    const im = g.createImageData(FW, FH);
+    for (let y = 0; y < FH; y += 1) {
+      for (let x = 0; x < FW; x += 1) {
+        const u = x / FW; // 0 at the tip (left) -> 1 at the nozzle (right)
+        const half = (FH / 2) * (0.15 + 0.85 * Math.pow(u, 0.6));
+        const dy = Math.abs(y - FH / 2) / Math.max(half, 1);
+        const body = Math.pow(Math.max(0, 1 - dy), 1.5) * Math.pow(u, 1.2);
+        const core = Math.max(0, 1 - dy * 2.2) * Math.pow(u, 3);
+        const tail = Math.min(1, (1 - u) * 6) * 0.8; // soft at the nozzle end too (it tucks under the hull)
+        const b2 = body * body;
+        const r = body * 1.0 + b2 * 0.16 + core * 0.63;
+        const gg = body * 0.45 + b2 * 0.4 + core * 0.63;
+        const bb = body * 0.12 + b2 * 0.8 + core * 0.7;
+        const i = (y * FW + x) * 4;
+        im.data[i] = Math.min(255, r * tail * 255);
+        im.data[i + 1] = Math.min(255, gg * tail * 255);
+        im.data[i + 2] = Math.min(255, bb * tail * 255);
+        im.data[i + 3] = 255; // drawn with "lighter": black adds nothing
+      }
+    }
+    g.putImageData(im, 0, 0);
+    rocketFlameSprite.c = c;
+    return c;
+  }
   function drawShipSprite(skin, pal, t) {
     if (skin.evoShip && drawEvoInGame(skin, pal, t)) return;
     const im = shipSpriteImg(skin);
@@ -12049,7 +12116,7 @@
     // a soft shadow pool under the rocket lifts it off busy backgrounds
     if (!makeThumb.busy) glowAt(0, 0, 64, "#01030a", 0.5);
     ctx.globalCompositeOperation = "lighter";
-    glowAt(0, 0, 50 + k * 14, pal.trail, 0.16 + Math.sin(t * 2.4) * 0.05 + k * 0.12);
+    if (k > 0.01) glowAt(0, 0, 50 + k * 14, pal.trail, k * 0.12); // only while transforming: the rocket stays crystal clear
     if (two && game.time - shipForm.at < 0.45) glowAt(0, 0, 70, "#ffffff", 0.5 * (1 - (game.time - shipForm.at) / 0.45));
     ctx.globalCompositeOperation = "source-over";
     const smooth = ctx.imageSmoothingEnabled;
@@ -12139,7 +12206,23 @@
     const plumeColor = fx === "neon" ? pal.accent : pal.trail;
     const boost = exhaustBoost || 1;
     const spriteOn = skin.sprite && shipSpriteReady(skin);
-    for (const [ex, ey, es] of spriteOn ? skin.engines || [[-42, 0, 1]] : kit ? m.engines.concat(kit.engines) : m.engines) {
+    const engList = spriteOn ? skin.engines || [[-42, 0, 1]] : kit ? m.engines.concat(kit.engines) : m.engines;
+    if (drawShip.player) {
+      // ROCKET FIRE (as in the Nova Vista video): white-hot core, orange body
+      // with a blue heart, a warm glow at the nozzle; sparks are spawned in drawPlayer.
+      const F = rocketFlameSprite();
+      for (const [ex, ey, es] of engList) {
+        const f2 = 0.85 + Math.random() * 0.25;
+        const len = 74 * es * f2 * (game.surgeTime > 0 ? 1.25 : 1) * Math.min(1.6, boost);
+        const hh = 34 * es * (0.9 + Math.random() * 0.15) * Math.min(1.3, Math.sqrt(boost));
+        glowAt(ex - 4, ey, 40 * es * Math.sqrt(boost), "#ff8c4d", 0.38);
+        const ga = ctx.globalAlpha;
+        ctx.globalAlpha = ga * 0.82;
+        ctx.drawImage(F, ex + 18 - len, ey - hh / 2, len, hh);
+        ctx.globalAlpha = ga;
+        if (skin.engine) drawEngineStyle(skin.engine, ex, ey, es, len * 0.6, t, pal);
+      }
+    } else for (const [ex, ey, es] of engList) {
       const len = 48 * flick * es * (game.surgeTime > 0 ? 1.25 : 1) * boost;
       glowAt(ex - 6, ey, 34 * es * Math.sqrt(boost), plumeColor, 0.55);
       // Heat bloom along the exhaust
@@ -22811,6 +22894,14 @@
         continue;
       }
       ctx.globalAlpha = a;
+      if (p.type === "ember") {
+        // round glowing dot that shrinks as it cools (rocket fire sparks)
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0.6, p.size * (0.35 + 0.65 * a)), 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
       if (p.type === "spark") {
         ctx.strokeStyle = p.color;
         ctx.lineWidth = p.size;
