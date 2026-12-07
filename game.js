@@ -25,7 +25,12 @@
   }
 
   const canvas = document.getElementById("game");
-  let ctx = canvas.getContext("2d", { alpha: false });
+  // EXTRA SMOOTH: on touch phones the canvas asks for low-latency output, so a
+  // frame reaches the screen one step sooner (the ship answers your finger faster)
+  let ctx = (() => {
+    const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+    try { return canvas.getContext("2d", coarse ? { alpha: false, desynchronized: true } : { alpha: false }); } catch { return canvas.getContext("2d", { alpha: false }); }
+  })();
   const appEl = document.querySelector(".app");
   // The world is always 540 units tall. Its width follows the screen shape (see layoutView).
   let W = 960;
@@ -2160,7 +2165,11 @@
       if (game.lastTime > 0) {
         const busy = game.mode === "play" || game.mode === "dying" || game.mode === "crash" || game.mode === "perk" || opening.active || game.launch;
         const covered = !busy && game.mode === "menu" && coveredByWindow();
-        if (time - game.lastTime < (busy ? 10.6 : covered ? 100 : 27.3)) return;
+        // EXTRA SMOOTH: phones and PCs with 120/144 Hz screens get every frame
+        // during play when they keep up (Lite mode and low-end phones stay at
+        // up to ~90 fps to save heat and battery)
+        const fast = busy && !PERF.lite && !LOW_END;
+        if (time - game.lastTime < (fast ? 6.2 : busy ? 10.6 : covered ? 100 : 27.3)) return;
       }
       const raw = (time - game.lastTime) / 1000;
       if (game.lastTime > 0 && raw > 1.5) handleResume();
@@ -3138,7 +3147,7 @@
       // FINGER FLIGHT: the rocket glides to the point the finger steers it to.
       // Exponential easing keeps it silky at any frame rate; a speed cap (3.2x the
       // ship's speed) keeps ship speed upgrades meaningful.
-      const ease = 1 - Math.exp(-dt * 24);
+      const ease = 1 - Math.exp(-dt * 32); // EXTRA SMOOTH: tighter follow, still eased
       let vx = ((finger.tx - pl.x) * ease) / dt;
       let vy = ((finger.ty - pl.y) * ease) / dt;
       const cap = speed * 3.2;
@@ -3147,8 +3156,8 @@
       pl.mvx = vx;
       pl.mvy = vy;
     } else {
-      const ex = Math.min(1, dt * (input.dx * (pl.mvx || 0) < 0 ? 32 : 18));
-      const ey = Math.min(1, dt * (input.dy * (pl.mvy || 0) < 0 ? 32 : 18));
+      const ex = Math.min(1, dt * (input.dx * (pl.mvx || 0) < 0 ? 40 : 24));
+      const ey = Math.min(1, dt * (input.dy * (pl.mvy || 0) < 0 ? 40 : 24));
       pl.mvx = (pl.mvx || 0) + (input.dx * speed - (pl.mvx || 0)) * ex;
       pl.mvy = (pl.mvy || 0) + (input.dy * speed - (pl.mvy || 0)) * ey;
     }
@@ -11744,6 +11753,7 @@
     if (game.parts) drawPartsBack(p, partAlpha);
     drawMythicAura(p);
     drawShip.player = true;
+    drawShip.blur = { vx: p.mvx || 0, vy: p.mvy || 0, ps: ps || 1 };
     try { drawShip(p.x - recoilPx(p), p.y, 1, skin, shipInv, 0, p.tilt || 0, shipKit(currentShip())); } finally { drawShip.player = false; }
     spawnRocketSparks(p, skin, ps);
     if (!skin.sprite) drawRig(p, p.x - recoilPx(p), p.y, p.tilt || 0, shipKit(currentShip()), partAlpha); // painted ships carry their own guns
@@ -12279,6 +12289,23 @@
     rocketFlameSprite.c = c;
     return c;
   }
+  // EXTRA SMOOTH: motion blur. A 144 Hz screen shows the ship at more in-between
+  // places each second; two faint copies along its path (where it was half a
+  // frame and one frame ago) give a 60 Hz screen that same continuous glide.
+  function shipBlur(img, x0, y0, lw, lh) {
+    const B = drawShip.blur;
+    if (!B || save.motionBlur === false) return;
+    const sp = Math.hypot(B.vx, B.vy);
+    if (sp < 140) return;
+    const k = Math.min(1, (sp - 140) / 400);
+    const ox = -(B.vx / 60) / B.ps, oy = -(B.vy / 60) / B.ps;
+    const ga = ctx.globalAlpha;
+    ctx.globalAlpha = ga * 0.26 * k;
+    ctx.drawImage(img, x0 + ox * 0.5, y0 + oy * 0.5, lw, lh);
+    ctx.globalAlpha = ga * 0.13 * k;
+    ctx.drawImage(img, x0 + ox, y0 + oy, lw, lh);
+    ctx.globalAlpha = ga;
+  }
   // per-picture 3D helpers: a dark copy for the hull's underside, a soft blurred
   // copy for the floating shadow (made once), and a lit copy (redone each frame)
   const SHIP3D = new WeakMap();
@@ -12382,12 +12409,14 @@
           ctx.globalAlpha = ga * 0.55;
           ctx.drawImage(L.shadow, x0 + 9, y0 + 18 + tl * 8, lw * 0.96, lh * 0.96);
           ctx.globalAlpha = ga;
+          shipBlur(L.lit, x0, y0, lw, lh);
           const thick = clamp(5 + tl * 8, 1.5, 9);
           for (let i = 4; i >= 1; i -= 1) ctx.drawImage(L.dark, x0 + i * 0.4, y0 + (thick * i) / 4, lw, lh);
           ctx.drawImage(L.lit, x0, y0, lw, lh);
           return;
         } catch { /* fall back to the flat ship */ }
       }
+      if (drawShip.player) shipBlur(src, -w / 2 + 4 - p, -h / 2 - p, lw, lh);
       ctx.drawImage(src, -w / 2 + 4 - p, -h / 2 - p, lw, lh);
     };
     paint(im, 1 - k, 1);
@@ -41409,7 +41438,15 @@
     // use the newest of the batched touch samples: no lag behind the finger
     const list = typeof event.getCoalescedEvents === "function" ? event.getCoalescedEvents() : null;
     const last = list && list.length ? list[list.length - 1] : event;
-    const w = clientToWorld(last.clientX, last.clientY);
+    // EXTRA SMOOTH: aim a little ahead using the browser's predicted touch
+    // point (where the finger will be next frame), half-way, so it never overshoots
+    let ax = last.clientX, ay = last.clientY;
+    try {
+      const pr = typeof event.getPredictedEvents === "function" ? event.getPredictedEvents() : null;
+      const nx = pr && pr.length ? pr[pr.length - 1] : null;
+      if (nx && Math.hypot(nx.clientX - ax, nx.clientY - ay) < 60) { ax += (nx.clientX - ax) * 0.5; ay += (nx.clientY - ay) * 0.5; }
+    } catch { /* no prediction on this browser */ }
+    const w = clientToWorld(ax, ay);
     const k = touchSens();
     const tx = finger.ax + (w.x - finger.fx) * k;
     const ty = finger.ay + (w.y - finger.fy) * k;
