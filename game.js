@@ -10305,12 +10305,13 @@
   }
 
   function drawSpace() {
-    if ((zonesWanted() || deepWanted() || riftWanted()) && art.nebula) {
+    if ((zonesWanted() || deepWanted() || riftWanted() || novaWanted()) && art.nebula) {
       // the painted backdrop covers the sector art; only its star layer is used,
       // so it is not rebuilt (a costly hitch) every time the sector changes
       if (art.w !== W || art.h !== H || art.k !== artRes()) buildSectorArt(game.sector);
     } else if (!art.nebula || art.sector !== game.sector || art.w !== W || art.h !== H || art.k !== artRes() || (game.sector < CAMPAIGN_SECTOR && art.vkey !== "e" + Math.max(0, Math.floor((Math.max(1, game.wave) - 1) / 3)))) buildSectorArt(game.sector);
     if (drawZoneScene()) { drawSpaceStars(); drawZoneProps(); return; }
+    if (drawNovaScene()) { drawSpaceStars(); return; }
     if (drawDeepScene()) { drawSpaceStars(); return; }
     if (drawRiftScene()) { drawSpaceStars(); return; }
     if (drawPaintedScene()) { drawSpaceStars(); return; }
@@ -10978,6 +10979,75 @@
     return DEEP.ready ? DEEP.img : null;
   }
   setTimeout(() => { try { if (deepWanted()) deepImg(); } catch { /* loads on first battle */ } }, 800);
+  // ---------------------------------------------------------------------------
+  // NOVA VISTA (default): scrolling nebula sky that loops forever, a sunburst,
+  // a ringed gas giant and a moon drifting at their own slow speeds. The game's
+  // own star layers and all battle effects run on top as usual.
+  // ---------------------------------------------------------------------------
+  const NOVA = { imgs: null, ready: 0, sky: null, key: "" };
+  function novaWanted() {
+    return !save.bgStyle || save.bgStyle === "nova";
+  }
+  function novaImages() {
+    if (!NOVA.imgs) {
+      const big = !PERF.lite && (W > 900 || (window.devicePixelRatio || 1) > 1.25);
+      const srcs = { sky: big ? "menu4/nova-sky.webp" : "menu4/nova-sky-s.webp", planet: "menu4/nova-planet.webp", moon: "menu4/nova-moon.webp", sun: "menu4/nova-sun.webp" };
+      NOVA.imgs = {};
+      for (const [k, src] of Object.entries(srcs)) {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => { NOVA.ready += 1; NOVA.key = ""; };
+        img.src = src + "?v=1";
+        NOVA.imgs[k] = img;
+      }
+    }
+    return NOVA.ready >= 4 ? NOVA.imgs : null;
+  }
+  function drawNovaScene() {
+    if (!novaWanted()) return false;
+    const I = novaImages();
+    if (!I) return false;
+    const R = Math.min(artRes(), I.sky.height / H);
+    const key = W + "x" + H + ":" + R.toFixed(3);
+    if (NOVA.key !== key) {
+      // fit the sky to the screen height once, so each frame is a plain copy
+      const sw = Math.round(I.sky.width * (H / I.sky.height));
+      const c = makeCanvas(sw * R, H * R);
+      const g = c.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      g.drawImage(I.sky, 0, 0, c.width, c.height);
+      c.sw = sw;
+      NOVA.sky = c;
+      NOVA.key = key;
+    }
+    const t = game.time || 0;
+    const sc = game.scroll || 0;
+    const depth = game.mode === "play" && game.player ? clamp((game.player.y - H / 2) / (H / 2), -1, 1) : 0;
+    skyFx.depth = (skyFx.depth || 0) + (depth - (skyFx.depth || 0)) * 0.05;
+    const sw = NOVA.sky.sw;
+    const off = ((sc * 0.05) % sw + sw) % sw;
+    ctx.drawImage(NOVA.sky, -off, 0, sw, H);
+    if (sw - off < W) ctx.drawImage(NOVA.sky, sw - off, 0, sw, H);
+    DEEP.cover = true;
+    const U = H / 720; // layout was designed on a 1280x720 frame
+    // sunburst, top-left, softly pulsing
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.9 + 0.1 * Math.sin(t * 2);
+    const ss = 900 * U;
+    ctx.drawImage(I.sun, 90 * U - ss / 2, 70 * U - ss / 2 - depth * 4, ss, ss);
+    ctx.restore();
+    // moon and ringed planet drift across slowly and come round again
+    const drift = (img, size, x0, y, speed, par) => {
+      const span = W + size * 2;
+      const x = ((x0 - sc * speed) % span + span) % span - size;
+      ctx.drawImage(img, x, y - skyFx.depth * par, size, size);
+    };
+    drift(I.moon, 120 * U, W * 0.25, 140 * U, 0.016, 6);
+    drift(I.planet, 900 * U, W * 0.6 + 900 * U, 150 * U, 0.01, 14);
+    return true;
+  }
+
   function drawDeepScene() {
     if (!deepWanted()) return false;
     const img = deepImg();

@@ -1672,11 +1672,17 @@
     }
     const bg = $("bgSelect");
     if (bg) {
-      const STYLES = ["zones", "deep", "rift", "classic"];
-      const val = () => (STYLES.includes(S().bgStyle) ? S().bgStyle : "classic");
+      const STYLES = ["nova", "zones", "deep", "rift", "classic"];
+      // Nova Vista becomes everyone's background once (classic was only the old default)
+      if (S() && !S().novaVista) {
+        S().novaVista = 1;
+        if (!S().bgStyle || S().bgStyle === "classic") S().bgStyle = "nova";
+        host() && host().saveGame();
+      }
+      const val = () => (STYLES.includes(S().bgStyle) ? S().bgStyle : "nova");
       bg.value = val();
       bg.addEventListener("change", () => {
-        S().bgStyle = STYLES.includes(bg.value) ? bg.value : "classic";
+        S().bgStyle = STYLES.includes(bg.value) ? bg.value : "nova";
         host() && host().saveGame();
       });
       $("settingsBtn") && $("settingsBtn").addEventListener("click", () => setTimeout(() => { bg.value = val(); }, 50));
