@@ -1672,17 +1672,17 @@
     }
     const bg = $("bgSelect");
     if (bg) {
-      const STYLES = ["nova", "zones", "deep", "rift", "classic"];
-      // Nova Vista becomes everyone's background once (classic was only the old default)
-      if (S() && !S().novaVista) {
-        S().novaVista = 1;
-        if (!S().bgStyle || S().bgStyle === "classic") S().bgStyle = "nova";
+      const STYLES = ["horizon", "nova", "zones", "deep", "rift", "classic"];
+      // Crystal Horizon becomes everyone's background once
+      if (S() && !S().hznBg) {
+        S().hznBg = 1;
+        if (!S().bgStyle || S().bgStyle === "classic" || S().bgStyle === "nova") S().bgStyle = "horizon";
         host() && host().saveGame();
       }
-      const val = () => (STYLES.includes(S().bgStyle) ? S().bgStyle : "nova");
+      const val = () => (STYLES.includes(S().bgStyle) ? S().bgStyle : "horizon");
       bg.value = val();
       bg.addEventListener("change", () => {
-        S().bgStyle = STYLES.includes(bg.value) ? bg.value : "nova";
+        S().bgStyle = STYLES.includes(bg.value) ? bg.value : "horizon";
         host() && host().saveGame();
       });
       $("settingsBtn") && $("settingsBtn").addEventListener("click", () => setTimeout(() => { bg.value = val(); }, 50));

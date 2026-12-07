@@ -10305,12 +10305,13 @@
   }
 
   function drawSpace() {
-    if ((zonesWanted() || deepWanted() || riftWanted() || novaWanted()) && art.nebula) {
+    if ((zonesWanted() || deepWanted() || riftWanted() || novaWanted() || horizonWanted()) && art.nebula) {
       // the painted backdrop covers the sector art; only its star layer is used,
       // so it is not rebuilt (a costly hitch) every time the sector changes
       if (art.w !== W || art.h !== H || art.k !== artRes()) buildSectorArt(game.sector);
     } else if (!art.nebula || art.sector !== game.sector || art.w !== W || art.h !== H || art.k !== artRes() || (game.sector < CAMPAIGN_SECTOR && art.vkey !== "e" + Math.max(0, Math.floor((Math.max(1, game.wave) - 1) / 3)))) buildSectorArt(game.sector);
     if (drawZoneScene()) { drawSpaceStars(); drawZoneProps(); return; }
+    if (drawHorizonScene()) { drawSpaceStars(); return; }
     if (drawNovaScene()) { drawSpaceStars(); return; }
     if (drawDeepScene()) { drawSpaceStars(); return; }
     if (drawRiftScene()) { drawSpaceStars(); return; }
@@ -10986,7 +10987,180 @@
   // ---------------------------------------------------------------------------
   const NOVA = { imgs: null, ready: 0, sky: null, key: "" };
   function novaWanted() {
-    return !save.bgStyle || save.bgStyle === "nova";
+    return save.bgStyle === "nova";
+  }
+  // ---------------------------------------------------------------------------
+  // CRYSTAL HORIZON (default): skimming over a huge blue planet under aurora.
+  // Everything sharp is drawn live as shapes at the screen's own resolution
+  // (sky, stars, planet edge, atmosphere line, moon), so it stays crystal clear
+  // on any phone; only the naturally soft parts (aurora, clouds) are cached.
+  // ---------------------------------------------------------------------------
+  const HZN = { key: "", stars: null, aurora: null, clouds: null };
+  function horizonWanted() {
+    return !save.bgStyle || save.bgStyle === "horizon";
+  }
+  function horizonBuild() {
+    const R = artRes();
+    const key = W + "x" + H + ":" + R + (PERF.lite ? "L" : "");
+    if (HZN.key === key) return;
+    HZN.key = key;
+    const rnd = (() => { let a = 1234567; return () => ((a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff); })();
+    // crisp star sheet, twice the screen wide, at the real pixel size (no scaling = sharp)
+    const sw = W * 2;
+    const sc = makeCanvas(sw * R, H * R);
+    const g = sc.getContext("2d");
+    g.scale(R, R);
+    const n = PERF.lite ? 140 : 260;
+    for (let i = 0; i < n; i += 1) {
+      const x = rnd() * sw, y = rnd() * H * 0.8, big = rnd();
+      const c = ["#ffffff", "#cfe3ff", "#ffe6c8"][Math.floor(rnd() * 3)];
+      g.globalAlpha = 0.45 + rnd() * 0.55;
+      g.fillStyle = c;
+      const r = big > 0.93 ? 1.6 : big > 0.7 ? 1.05 : 0.7;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+      if (big > 0.97) {
+        g.globalAlpha = 0.35;
+        g.fillRect(x - 5, y - 0.4, 10, 0.8);
+        g.fillRect(x - 0.4, y - 5, 0.8, 10);
+      }
+    }
+    g.globalAlpha = 1;
+    HZN.stars = sc;
+    // aurora curtains: soft by nature, so a small cache stretched up is fine
+    const aw = 512, ah = 160;
+    const ac = makeCanvas(aw, ah);
+    const ag = ac.getContext("2d");
+    for (let x = 0; x < aw; x += 1) {
+      const u = x / aw * Math.PI * 2;
+      const base = ah * 0.72 + Math.sin(u * 2) * 14 + Math.sin(u * 5 + 1) * 6;
+      const s = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(u * 9 + Math.sin(u * 3) * 2), 2) * (0.6 + 0.4 * Math.sin(u * 23));
+      const gr = ag.createLinearGradient(0, base - ah * 0.7, 0, base + 8);
+      gr.addColorStop(0, "rgba(150,60,255,0)");
+      gr.addColorStop(0.55, `rgba(120,90,255,${(0.25 * s).toFixed(3)})`);
+      gr.addColorStop(0.9, `rgba(60,255,160,${(0.75 * s).toFixed(3)})`);
+      gr.addColorStop(1, "rgba(60,255,160,0)");
+      ag.fillStyle = gr;
+      ag.fillRect(x, 0, 1, ah);
+    }
+    HZN.aurora = ac;
+    // cloud strip for the planet surface (soft, tileable)
+    const cw = 1024, ch = 64;
+    const cc = makeCanvas(cw, ch);
+    const cg = cc.getContext("2d");
+    for (let i = 0; i < 70; i += 1) {
+      const x = rnd() * cw, y = rnd() * ch, rx = 20 + rnd() * 70, ry = 3 + rnd() * 7;
+      for (const dx of [0, -cw, cw]) {
+        const gr = cg.createRadialGradient(x + dx, y, 0, x + dx, y, rx);
+        gr.addColorStop(0, "rgba(235,245,255,0.55)");
+        gr.addColorStop(1, "rgba(235,245,255,0)");
+        cg.fillStyle = gr;
+        cg.save();
+        cg.translate(x + dx, y);
+        cg.scale(1, ry / rx);
+        cg.translate(-(x + dx), -y);
+        cg.beginPath();
+        cg.arc(x + dx, y, rx, 0, Math.PI * 2);
+        cg.fill();
+        cg.restore();
+      }
+    }
+    HZN.clouds = cc;
+  }
+  function drawHorizonScene() {
+    if (!horizonWanted()) return false;
+    horizonBuild();
+    const t = game.time || 0;
+    const sc = game.scroll || 0;
+    const depth = game.mode === "play" && game.player ? clamp((game.player.y - H / 2) / (H / 2), -1, 1) : 0;
+    skyFx.depth = (skyFx.depth || 0) + (depth - (skyFx.depth || 0)) * 0.05;
+    const hy = H * 0.84 - skyFx.depth * 8; // horizon line
+    // sky
+    const sky = ctx.createLinearGradient(0, 0, 0, hy);
+    sky.addColorStop(0, "#030712");
+    sky.addColorStop(0.55, "#071a3a");
+    sky.addColorStop(1, "#0d3f78");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+    DEEP.cover = true;
+    // stars (1:1 pixels, two loops)
+    const st = HZN.stars, sw = W * 2;
+    const so = ((sc * 0.04) % sw + sw) % sw;
+    ctx.drawImage(st, -so, 0, sw, H);
+    if (sw - so < W) ctx.drawImage(st, sw - so, 0, sw, H);
+    // moon, top right: crisp disc with soft shading
+    const mx = W * 0.86, my = H * 0.17, mr = Math.max(16, H * 0.06);
+    const mg = ctx.createRadialGradient(mx - mr * 0.4, my - mr * 0.35, mr * 0.1, mx, my, mr);
+    mg.addColorStop(0, "#f2f5ff");
+    mg.addColorStop(0.7, "#aab3c8");
+    mg.addColorStop(1, "#4b5268");
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.arc(mx, my, mr, 0, Math.PI * 2);
+    ctx.fill();
+    // aurora, gently swaying and breathing
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.75 + 0.2 * Math.sin(t * 0.6);
+    const aw = W * 1.6, ah = H * 0.55, ay = hy - ah * 1.05 + Math.sin(t * 0.4) * 6;
+    const ao = ((sc * 0.02 + t * 12) % aw + aw) % aw;
+    ctx.drawImage(HZN.aurora, -ao, ay, aw, ah);
+    ctx.drawImage(HZN.aurora, aw - ao, ay, aw, ah);
+    ctx.restore();
+    // planet: a huge disc whose top edge is the horizon
+    const PR = W * 2.4;
+    const pcx = W * 0.5, pcy = hy + PR;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pcx, pcy, PR, 0, Math.PI * 2);
+    const pg = ctx.createLinearGradient(0, hy, 0, H);
+    pg.addColorStop(0, "#1f6fc4");
+    pg.addColorStop(0.25, "#0b3a7a");
+    pg.addColorStop(1, "#04142e");
+    ctx.fillStyle = pg;
+    ctx.fill();
+    ctx.clip();
+    // clouds drifting over the surface
+    const cw = W * 1.3, chh = (H - hy) * 0.9;
+    const co = ((sc * 0.18) % cw + cw) % cw;
+    ctx.globalAlpha = 0.8;
+    ctx.drawImage(HZN.clouds, -co, hy + 2, cw, chh);
+    ctx.drawImage(HZN.clouds, cw - co, hy + 2, cw, chh);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    // atmosphere: soft glow + a crisp bright line on the edge
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const [w, a] of [[22, 0.1], [10, 0.22], [4, 0.45]]) {
+      ctx.strokeStyle = `rgba(90,190,255,${a})`;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.arc(pcx, pcy, PR + w * 0.3, Math.PI * 1.25, Math.PI * 1.75);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(200,240,255,0.95)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(pcx, pcy, PR, Math.PI * 1.25, Math.PI * 1.75);
+    ctx.stroke();
+    // sunrise on the horizon, left
+    const fx = W * 0.12, fy = hy - 2;
+    const fl = ctx.createRadialGradient(fx, fy, 0, fx, fy, H * 0.35);
+    fl.addColorStop(0, "rgba(255,250,235,0.95)");
+    fl.addColorStop(0.08, "rgba(255,225,170,0.5)");
+    fl.addColorStop(1, "rgba(255,170,90,0)");
+    ctx.fillStyle = fl;
+    ctx.fillRect(fx - H * 0.35, fy - H * 0.35, H * 0.7, H * 0.7);
+    const ln = ctx.createLinearGradient(0, 0, W, 0);
+    ln.addColorStop(0, "rgba(255,240,210,0)");
+    ln.addColorStop(0.12, "rgba(255,240,210,0.55)");
+    ln.addColorStop(0.6, "rgba(255,240,210,0)");
+    ctx.fillStyle = ln;
+    ctx.fillRect(0, fy - 0.8, W, 1.6);
+    ctx.restore();
+    DEEP.vig = true; // no screen-edge darkening: keeps it bright and clean
+    return true;
   }
   function novaImages() {
     if (!NOVA.imgs) {
