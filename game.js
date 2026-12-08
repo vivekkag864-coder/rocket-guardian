@@ -10399,12 +10399,13 @@
   }
 
   function drawSpace() {
-    if ((zonesWanted() || deepWanted() || riftWanted() || novaWanted() || horizonWanted()) && art.nebula) {
+    if ((zonesWanted() || deepWanted() || riftWanted() || novaWanted() || horizonWanted() || premiumWanted()) && art.nebula) {
       // the painted backdrop covers the sector art; only its star layer is used,
       // so it is not rebuilt (a costly hitch) every time the sector changes
       if (art.w !== W || art.h !== H || art.k !== artRes()) buildSectorArt(game.sector);
     } else if (!art.nebula || art.sector !== game.sector || art.w !== W || art.h !== H || art.k !== artRes() || (game.sector < CAMPAIGN_SECTOR && art.vkey !== "e" + Math.max(0, Math.floor((Math.max(1, game.wave) - 1) / 3)))) buildSectorArt(game.sector);
     if (drawZoneScene()) { drawSpaceStars(); drawZoneProps(); return; }
+    if (drawPremiumScene()) { drawSpaceStars(); return; }
     if (drawHorizonScene()) { drawSpaceStars(); return; }
     if (drawNovaScene()) { drawSpaceStars(); return; }
     if (drawDeepScene()) { drawSpaceStars(); return; }
@@ -11091,7 +11092,7 @@
   // ---------------------------------------------------------------------------
   const HZN = { key: "", stars: null, aurora: null, clouds: null };
   function horizonWanted() {
-    return !save.bgStyle || save.bgStyle === "horizon";
+    return save.bgStyle === "horizon";
   }
   function horizonBuild() {
     const R = artRes();
@@ -11162,6 +11163,344 @@
     }
     HZN.clouds = cc;
   }
+  // ===========================================================================
+  // GUARDIAN DEEP SPACE (default background)
+  // A layered, art-directed space environment. Each sector is its own region
+  // with a restrained palette, its own planet and sky; flying into a new sector
+  // cross-fades the whole environment over a few seconds.
+  // Back to front:  sky gradient -> nebula -> galaxy -> far stars -> planet + moon
+  //                 -> far asteroid belt -> mid stars -> mid asteroid belt
+  //                 -> cosmic dust -> shooting stars  (then the game's own near stars)
+  // Everything soft is cached once per region; everything sharp (stars, planet
+  // rim, rocks) is drawn at the screen's real resolution. Lite mode keeps the
+  // look but draws fewer stars, dust and rocks.
+  // ===========================================================================
+  const PREM_REGIONS = [
+    { // Azure Nebula: cold blue, ice giant
+      sky: ["#0a1830", "#102a4c", "#1c4470"], neb: ["#4a7fbf", "#8a8fd0", "#6fb4d6"], dust: "#bcd6ff", light: "#9cc8ff",
+      planet: { kind: "ice", a: "#a8d4ec", b: "#5f93c2", c: "#e4f4ff", atm: "116,186,255", r: 0.25, y: 0.3, ring: false }, belt: 0.6
+    },
+    { // Crimson Expanse: dusty red desert world, warm light
+      sky: ["#180d16", "#2c1520", "#4d2428"], neb: ["#b5603f", "#d89a62", "#8f4a5a"], dust: "#ffd2b0", light: "#ffb48a",
+      planet: { kind: "desert", a: "#c46a45", b: "#8a3b2c", c: "#e8a070", atm: "255,160,110", r: 0.24, y: 0.34, ring: false }, belt: 1
+    },
+    { // Emerald Drift: ocean world, teal
+      sky: ["#071619", "#0e2a2a", "#18463f"], neb: ["#3f9a8a", "#8cbf8a", "#4f8fa6"], dust: "#c8ffe8", light: "#a8f0d8",
+      planet: { kind: "ocean", a: "#2f8a8a", b: "#1b5a66", c: "#e8fff6", atm: "120,230,200", r: 0.25, y: 0.3, ring: false }, belt: 0.5
+    },
+    { // Void Rift: violet gas giant with rings
+      sky: ["#0c0a1a", "#1a1532", "#2c2452"], neb: ["#6d5bb8", "#ad7aa6", "#5a72c4"], dust: "#ddd0ff", light: "#c9b6ff",
+      planet: { kind: "giant", a: "#8a74b8", b: "#4f3f7a", c: "#d8c8f0", atm: "190,160,255", r: 0.22, y: 0.32, ring: true }, belt: 0.8
+    }
+  ];
+  const PREM = { key: "", reg: [], cur: -1, prev: -1, mix: 1, dust: [], shoot: null, shootT: 4, galaxy: null, farStars: null, midStars: [], rocks: null };
+  function premiumWanted() {
+    return !save.bgStyle || save.bgStyle === "premium";
+  }
+  // draw a horizontally repeating layer, cropping to exactly what is on screen
+  // (no pixels painted off-screen), tileW = how wide one copy is on screen
+  function premTile(img, off, tileW, y, h) {
+    const k = img.width / tileW;
+    let x = -(((off % tileW) + tileW) % tileW);
+    while (x < W) {
+      const vx0 = Math.max(0, x), vx1 = Math.min(W, x + tileW);
+      if (vx1 > vx0) ctx.drawImage(img, (vx0 - x) * k, 0, (vx1 - vx0) * k, img.height, vx0, y, vx1 - vx0, h);
+      x += tileW;
+    }
+  }
+  function premRand(seed) { let a = seed * 9301 + 49297; return () => ((a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff); }
+  function premRegionIndex() {
+    const s = game.sector || 0;
+    return ((s % 4) + 4) % 4;
+  }
+  function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mixHex(a, b, k) { const x = hexRgb(a), y = hexRgb(b); return `rgb(${Math.round(x[0] + (y[0] - x[0]) * k)},${Math.round(x[1] + (y[1] - x[1]) * k)},${Math.round(x[2] + (y[2] - x[2]) * k)})`; }
+  // --- cached art ----------------------------------------------------------
+  function premNebula(R, i) {
+    // soft clouds, tileable left/right; dark dust lanes cut through them
+    const NW = 1024, NH = 400;
+    const c = makeCanvas(NW, NH), g = c.getContext("2d"), rnd = premRand(11 + i * 7);
+    for (let k = 0; k < 70; k += 1) {
+      const x = rnd() * NW, y = NH * (0.15 + rnd() * 0.7), r = 40 + rnd() * 150;
+      const col = hexRgb(R.neb[k % 3]);
+      for (const dx of [-NW, 0, NW]) {
+        const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+        gr.addColorStop(0, `rgba(${col},${(0.08 + rnd() * 0.09).toFixed(3)})`);
+        gr.addColorStop(1, `rgba(${col},0)`);
+        g.fillStyle = gr;
+        g.fillRect(x + dx - r, y - r, r * 2, r * 2);
+      }
+    }
+    g.globalCompositeOperation = "destination-out";
+    for (let k = 0; k < 26; k += 1) {
+      const x = rnd() * NW, y = NH * (0.2 + rnd() * 0.6), r = 30 + rnd() * 90;
+      for (const dx of [-NW, 0, NW]) {
+        const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+        gr.addColorStop(0, "rgba(0,0,0,0.5)");
+        gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gr;
+        g.fillRect(x + dx - r, y - r, r * 2, r * 2);
+      }
+    }
+    return c;
+  }
+  function premPlanetTexture(P, i) {
+    // a wrap-around surface strip; sliding it inside the disc makes the planet turn
+    const TW = 512, TH = 256;
+    const c = makeCanvas(TW, TH), g = c.getContext("2d"), rnd = premRand(31 + i * 13);
+    const band = (y, h, col, a) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, y, TW, h); };
+    g.fillStyle = P.a; g.fillRect(0, 0, TW, TH);
+    if (P.kind === "giant" || P.kind === "ice") {
+      for (let k = 0; k < 26; k += 1) band(rnd() * TH, 4 + rnd() * 22, k % 2 ? P.b : P.c, 0.18 + rnd() * 0.3);
+      g.globalAlpha = 1;
+      for (let k = 0; k < 6; k += 1) { // soft storms
+        const x = rnd() * TW, y = rnd() * TH, r = 6 + rnd() * 16;
+        for (const dx of [-TW, 0, TW]) { const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r * 1.8); gr.addColorStop(0, P.c); gr.addColorStop(1, "rgba(0,0,0,0)"); g.globalAlpha = 0.35; g.fillStyle = gr; g.beginPath(); g.ellipse(x + dx, y, r * 1.8, r * 0.7, 0, 0, Math.PI * 2); g.fill(); }
+      }
+    } else if (P.kind === "desert") {
+      for (let k = 0; k < 14; k += 1) band(rnd() * TH, 8 + rnd() * 30, k % 2 ? P.b : P.c, 0.12 + rnd() * 0.15);
+      for (let k = 0; k < 55; k += 1) { // craters
+        const x = rnd() * TW, y = rnd() * TH, r = 2 + rnd() * 10;
+        for (const dx of [-TW, 0, TW]) { g.globalAlpha = 0.35; g.fillStyle = P.b; g.beginPath(); g.arc(x + dx, y, r, 0, Math.PI * 2); g.fill(); g.globalAlpha = 0.25; g.fillStyle = P.c; g.beginPath(); g.arc(x + dx - r * 0.25, y - r * 0.25, r * 0.7, 0, Math.PI * 2); g.fill(); }
+      }
+    } else { // ocean: continents + cloud streaks
+      for (let k = 0; k < 18; k += 1) {
+        const x = rnd() * TW, y = TH * (0.15 + rnd() * 0.7), r = 10 + rnd() * 34;
+        for (const dx of [-TW, 0, TW]) { g.globalAlpha = 0.55; g.fillStyle = "#3f7a52"; g.beginPath(); g.ellipse(x + dx, y, r * 1.4, r * 0.8, rnd(), 0, Math.PI * 2); g.fill(); }
+      }
+      for (let k = 0; k < 30; k += 1) {
+        const x = rnd() * TW, y = rnd() * TH, w = 30 + rnd() * 90;
+        for (const dx of [-TW, 0, TW]) { g.globalAlpha = 0.28; g.fillStyle = P.c; g.beginPath(); g.ellipse(x + dx, y, w, 2.5 + rnd() * 4, 0, 0, Math.PI * 2); g.fill(); }
+      }
+    }
+    g.globalAlpha = 1;
+    return c;
+  }
+  function premGalaxy() {
+    const S = 220, c = makeCanvas(S, S), g = c.getContext("2d"), rnd = premRand(5);
+    g.translate(S / 2, S / 2);
+    const core = g.createRadialGradient(0, 0, 0, 0, 0, S * 0.22);
+    core.addColorStop(0, "rgba(255,244,225,0.9)"); core.addColorStop(0.3, "rgba(230,210,255,0.35)"); core.addColorStop(1, "rgba(160,170,255,0)");
+    g.fillStyle = core; g.fillRect(-S / 2, -S / 2, S, S);
+    for (let k = 0; k < 900; k += 1) {
+      const arm = k % 2, t = rnd() * 3.2, r = 6 + t * 26 + rnd() * 6;
+      const a = t * 1.9 + arm * Math.PI + (rnd() - 0.5) * 0.5;
+      g.globalAlpha = 0.18 + rnd() * 0.35 * (1 - t / 3.4);
+      g.fillStyle = rnd() < 0.7 ? "#d8dcff" : "#ffe6c8";
+      g.fillRect(Math.cos(a) * r, Math.sin(a) * r * 0.42, 1.2, 1.2);
+    }
+    g.globalAlpha = 1;
+    return c;
+  }
+  function premRock(seed, size) {
+    // a lit, lumpy asteroid: base colour, rim shading toward the light, a few craters
+    const S = Math.ceil(size * 2.4), c = makeCanvas(S, S), g = c.getContext("2d"), rnd = premRand(seed);
+    g.translate(S / 2, S / 2);
+    const pts = 14, rr = [];
+    for (let i = 0; i < pts; i += 1) rr.push(size * (0.78 + rnd() * 0.32));
+    const path = () => { g.beginPath(); for (let i = 0; i <= pts; i += 1) { const a = (i / pts) * Math.PI * 2, r = rr[i % pts]; i ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); };
+    path();
+    const gr = g.createRadialGradient(-size * 0.4, -size * 0.45, size * 0.1, 0, 0, size * 1.1);
+    gr.addColorStop(0, "#9a8f86"); gr.addColorStop(0.55, "#5d5550"); gr.addColorStop(1, "#1f1b1b");
+    g.fillStyle = gr; g.fill();
+    g.save(); path(); g.clip();
+    for (let k = 0; k < 6; k += 1) { const x = (rnd() - 0.5) * size, y = (rnd() - 0.5) * size, r = size * (0.08 + rnd() * 0.16); g.fillStyle = "rgba(20,16,16,0.45)"; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.fillStyle = "rgba(200,190,180,0.18)"; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.6, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+    return c;
+  }
+  function premBuild() {
+    const R = artRes(), lite = PERF.lite;
+    const key = W + "x" + H + ":" + R + (lite ? "L" : "");
+    if (PREM.key === key) return;
+    PREM.key = key;
+    const rnd = premRand(77);
+    // far stars: one crisp sheet, twice the screen wide (1:1 pixels)
+    const sw = W * 2, sc = makeCanvas(sw * R, H * R), g = sc.getContext("2d");
+    g.scale(R, R);
+    for (let i = 0, n = lite ? 160 : 320; i < n; i += 1) {
+      const x = rnd() * sw, y = rnd() * H, b = rnd();
+      g.globalAlpha = 0.25 + b * 0.55;
+      g.fillStyle = b > 0.85 ? "#fff3dc" : b > 0.6 ? "#dfe9ff" : "#c4d4f0";
+      const s = b > 0.92 ? 1.3 : 0.8;
+      g.fillRect(x, y, s, s);
+    }
+    g.globalAlpha = 1;
+    PREM.farStars = sc;
+    // mid stars: drawn one by one (few, brighter, twinkle)
+    PREM.midStars = [];
+    for (let i = 0, n = lite ? 26 : 55; i < n; i += 1) PREM.midStars.push({ x: rnd() * W, y: rnd() * H, s: 0.9 + rnd() * 1.4, tw: rnd() * 6.28, c: rnd() < 0.75 ? "#eef4ff" : "#ffe7c4" });
+    // cosmic dust motes (pooled, reused forever)
+    PREM.dust = [];
+    for (let i = 0, n = lite ? 16 : 42; i < n; i += 1) PREM.dust.push({ x: rnd() * W, y: rnd() * H, z: 0.3 + rnd() * 0.7, ph: rnd() * 6.28, vy: (rnd() - 0.5) * 4 });
+    // dust sprite (soft dot) and rocks
+    const d = makeCanvas(16, 16), dg = d.getContext("2d"), dgr = dg.createRadialGradient(8, 8, 0, 8, 8, 8);
+    dgr.addColorStop(0, "rgba(255,255,255,0.9)"); dgr.addColorStop(1, "rgba(255,255,255,0)"); dg.fillStyle = dgr; dg.fillRect(0, 0, 16, 16);
+    PREM.dot = d;
+    if (!PREM.rocks) PREM.rocks = [0, 1, 2, 3, 4, 5].map((k) => premRock(100 + k * 17, 26 + (k % 3) * 8));
+    PREM.beltFar = []; PREM.beltMid = [];
+    for (let i = 0, n = lite ? 8 : 16; i < n; i += 1) PREM.beltFar.push({ x: rnd() * W * 1.5, y: H * (0.55 + rnd() * 0.4), s: 0.16 + rnd() * 0.16, a: rnd() * 6.28, va: (rnd() - 0.5) * 0.4, k: i % 6 });
+    for (let i = 0, n = lite ? 0 : 6; i < n; i += 1) PREM.beltMid.push({ x: rnd() * W * 2, y: H * (0.08 + rnd() * 0.84), s: 0.38 + rnd() * 0.3, a: rnd() * 6.28, va: (rnd() - 0.5) * 0.6, k: (i + 2) % 6 });
+    if (!PREM.galaxy) PREM.galaxy = premGalaxy();
+  }
+  function premRegion(i) {
+    if (!PREM.reg[i]) { const R = PREM_REGIONS[i]; PREM.reg[i] = { neb: premNebula(R, i), tex: premPlanetTexture(R.planet, i) }; }
+    return PREM.reg[i];
+  }
+  // --- drawing -------------------------------------------------------------
+  function premPlanet(i, alpha, sc, t, depth) {
+    const R = PREM_REGIONS[i], P = R.planet, A = premRegion(i);
+    const pr = H * P.r;
+    const span = W + pr * 4;
+    const px = ((W * 0.78 + pr - sc * 0.006) % span + span) % span - pr * 1.2;
+    const py = H * P.y - depth * 8;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // atmosphere glow behind the disc
+    const halo = ctx.createRadialGradient(px, py, pr * 0.9, px, py, pr * 1.45);
+    halo.addColorStop(0, `rgba(${P.atm},0.32)`); halo.addColorStop(1, `rgba(${P.atm},0)`);
+    ctx.fillStyle = halo; ctx.fillRect(px - pr * 1.5, py - pr * 1.5, pr * 3, pr * 3);
+    if (P.ring) premRing(px, py, pr, P, false);
+    // surface: the texture slides inside the disc, so the planet slowly turns
+    ctx.save();
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.clip();
+    const tw = pr * 4, th = pr * 2, off = ((t * pr * 0.035) % tw + tw) % tw;
+    ctx.translate(px, py); ctx.rotate(-0.28); ctx.translate(-px, -py);
+    ctx.drawImage(A.tex, px - pr - off, py - pr, tw, th);
+    ctx.drawImage(A.tex, px - pr - off + tw, py - pr, tw, th);
+    ctx.restore();
+    // lighting: lit from the upper left, night side falls into shadow
+    ctx.save();
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.clip();
+    const sh = ctx.createRadialGradient(px - pr * 0.45, py - pr * 0.45, pr * 0.1, px + pr * 0.2, py + pr * 0.2, pr * 1.35);
+    sh.addColorStop(0, "rgba(255,255,255,0.10)"); sh.addColorStop(0.45, "rgba(0,0,0,0)"); sh.addColorStop(0.85, "rgba(3,4,12,0.72)"); sh.addColorStop(1, "rgba(3,4,12,0.9)");
+    ctx.fillStyle = sh; ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+    ctx.restore();
+    // crisp lit rim on the sunny edge
+    ctx.strokeStyle = `rgba(${P.atm},0.55)`; ctx.lineWidth = Math.max(1, pr * 0.018);
+    ctx.beginPath(); ctx.arc(px, py, pr - 0.5, Math.PI * 0.95, Math.PI * 1.75); ctx.stroke();
+    if (P.ring) premRing(px, py, pr, P, true);
+    // small moon in a slow orbit
+    const ma = t * 0.05 + i, mx = px + Math.cos(ma) * pr * 1.9, my = py + Math.sin(ma) * pr * 0.45, mr = pr * 0.12;
+    if (Math.sin(ma) > -0.2 || !P.ring) {
+      const mg = ctx.createRadialGradient(mx - mr * 0.4, my - mr * 0.4, mr * 0.1, mx, my, mr);
+      mg.addColorStop(0, "#e6e4ea"); mg.addColorStop(0.7, "#8a8794"); mg.addColorStop(1, "#2a2833");
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function premRing(px, py, pr, P, front) {
+    ctx.save();
+    ctx.translate(px, py); ctx.rotate(-0.28);
+    ctx.beginPath();
+    if (front) ctx.rect(-pr * 2.4, 0, pr * 4.8, pr * 2.4); else ctx.rect(-pr * 2.4, -pr * 2.4, pr * 4.8, pr * 2.4);
+    ctx.clip();
+    for (const [rr, w, a] of [[1.45, 0.1, 0.35], [1.62, 0.06, 0.55], [1.78, 0.12, 0.3], [1.98, 0.05, 0.4]]) {
+      ctx.strokeStyle = `rgba(${P.atm},${a})`; ctx.lineWidth = pr * w;
+      ctx.beginPath(); ctx.ellipse(0, 0, pr * rr, pr * rr * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function premRocks(list, speed, alpha, sc, t, depth, par) {
+    for (const r of list) {
+      const span = W + 260;
+      const x = ((r.x - sc * speed) % span + span) % span - 130;
+      const y = r.y - depth * par;
+      const img = PREM.rocks[r.k], s = r.s * img.width;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y); ctx.rotate(r.a + t * r.va);
+      ctx.drawImage(img, -s / 2, -s / 2, s, s);
+      ctx.restore();
+    }
+  }
+  function drawPremiumScene() {
+    if (!premiumWanted()) return false;
+    premBuild();
+    const t = game.time || 0, sc = game.scroll || 0;
+    const depthT = game.mode === "play" && game.player ? clamp((game.player.y - H / 2) / (H / 2), -1, 1) : 0;
+    skyFx.depth = (skyFx.depth || 0) + (depthT - (skyFx.depth || 0)) * 0.04;
+    const depth = skyFx.depth;
+    // region + smooth cross-fade on sector change
+    const ri = premRegionIndex();
+    if (PREM.cur === -1) PREM.cur = ri;
+    if (ri !== PREM.cur) { PREM.prev = PREM.cur; PREM.cur = ri; PREM.mix = 0; }
+    if (PREM.mix < 1) PREM.mix = Math.min(1, PREM.mix + (ZFX.dt || 1 / 60) / 3.2);
+    const k = PREM.mix * PREM.mix * (3 - 2 * PREM.mix);
+    const A = PREM_REGIONS[PREM.cur], B = PREM.prev >= 0 && k < 1 ? PREM_REGIONS[PREM.prev] : null;
+    const col = (j) => (B ? mixHex(B.sky[j], A.sky[j], k) : A.sky[j]);
+    // 1. sky: deep at the top, a lit haze toward the lower horizon (not pitch black)
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, col(0)); sky.addColorStop(0.6, col(1)); sky.addColorStop(1, col(2));
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    DEEP.cover = true; DEEP.drew = true; DEEP.vig = false;
+    // 2. nebula (soft, slow parallax, breathing slightly)
+    const nebDraw = (i, a) => {
+      if (a <= 0.01) return;
+      const N = premRegion(i).neb;
+      ctx.globalAlpha = a * (0.9 + 0.1 * Math.sin(t * 0.15));
+      premTile(N, sc * 0.012 + t * 2, W * 1.7, -H * 0.02 - depth * 4, H * 1.05);
+      ctx.globalAlpha = 1;
+    };
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    nebDraw(PREM.cur, k); if (B) nebDraw(PREM.prev, 1 - k);
+    // 3. distant galaxy, turning very slowly
+    const gs = H * 0.42, gx = ((W * 0.3 - sc * 0.003) % (W + gs) + W + gs) % (W + gs) - gs / 2, gy = H * 0.2 - depth * 2;
+    ctx.globalAlpha = 0.55; ctx.translate(gx, gy); ctx.rotate(-0.5 + t * 0.004); ctx.drawImage(PREM.galaxy, -gs / 2, -gs / 2, gs, gs); ctx.restore();
+    ctx.globalAlpha = 1;
+    // 4. far stars (1:1 sheet, two wraps)
+    premTile(PREM.farStars, sc * 0.03, W * 2, -depth * 3, H);
+    // 5. planet + moon of this region (cross-fading)
+    premPlanet(PREM.cur, k, sc, t, depth);
+    if (B) premPlanet(PREM.prev, 1 - k, sc, t, depth);
+    // 6. far asteroid belt (small, dim, slow)
+    const belt = (B ? B.belt * (1 - k) : 0) + A.belt * k;
+    if (belt > 0.05) premRocks(PREM.beltFar, 0.09, 0.5 * belt, sc, t, depth, 10);
+    // 7. mid stars: crisp points that twinkle softly
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (const s of PREM.midStars) {
+      const x = ((s.x - sc * 0.07) % W + W) % W, a = 0.55 + 0.45 * Math.sin(t * 1.6 + s.tw);
+      ctx.globalAlpha = a; ctx.fillStyle = s.c; ctx.fillRect(x, s.y - depth * 6, s.s, s.s);
+    }
+    ctx.restore();
+    // 8. mid asteroid belt (bigger, closer, faster)
+    if (belt > 0.05 && PREM.beltMid.length) premRocks(PREM.beltMid, 0.22, 0.85 * belt, sc, t, depth, 18);
+    // 9. cosmic dust: few, soft, drifting with the light of the region
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const dt = ZFX.dt || 1 / 60;
+    for (const m of PREM.dust) {
+      m.x -= (18 + m.z * 60) * dt * (game.mode === "play" ? 1 : 0.4);
+      m.y += m.vy * dt;
+      if (m.x < -10) { m.x = W + 10; m.y = Math.random() * H; }
+      if (m.y < -10) m.y = H + 10; else if (m.y > H + 10) m.y = -10;
+      const s = 2 + m.z * 4, a = (0.08 + m.z * 0.16) * (0.7 + 0.3 * Math.sin(t * 1.3 + m.ph));
+      ctx.globalAlpha = a;
+      ctx.drawImage(PREM.dot, m.x - s / 2, m.y - depth * 12 * m.z - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    // 10. shooting stars, now and then
+    PREM.shootT -= dt;
+    if (!PREM.shoot && PREM.shootT <= 0) { PREM.shoot = { x: W * (0.3 + Math.random() * 0.7), y: H * Math.random() * 0.45, a: 0.35 + Math.random() * 0.35, t: 0 }; PREM.shootT = 6 + Math.random() * 8; }
+    if (PREM.shoot) {
+      const S = PREM.shoot; S.t += dt;
+      const L = 140, p = S.t / 0.7, hx = S.x - Math.cos(S.a) * p * 520, hy = S.y + Math.sin(S.a) * p * 520;
+      const tx = hx + Math.cos(S.a) * L, ty = hy - Math.sin(S.a) * L;
+      const gr = ctx.createLinearGradient(hx, hy, tx, ty);
+      const fade = p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8;
+      gr.addColorStop(0, `rgba(255,250,240,${(0.85 * fade).toFixed(3)})`); gr.addColorStop(1, "rgba(255,250,240,0)");
+      ctx.strokeStyle = gr; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+      if (S.t > 0.7) PREM.shoot = null;
+    }
+    // 11. gentle region light from the top-left, so ships and effects sit in the same light
+    const lc = hexRgb(A.light);
+    if (!PERF.lite) {
+      const lr = H * 0.75, lg = ctx.createRadialGradient(0, 0, 0, 0, 0, lr);
+      lg.addColorStop(0, `rgba(${lc},0.11)`); lg.addColorStop(1, `rgba(${lc},0)`);
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = lg; ctx.fillRect(0, 0, lr, lr); ctx.restore();
+    }
+    return true;
+  }
+
   function drawHorizonScene() {
     if (!horizonWanted()) return false;
     horizonBuild();

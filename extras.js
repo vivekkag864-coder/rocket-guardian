@@ -1672,17 +1672,17 @@
     }
     const bg = $("bgSelect");
     if (bg) {
-      const STYLES = ["horizon", "nova", "zones", "deep", "rift", "classic"];
-      // Crystal Horizon becomes everyone's background once
-      if (S() && !S().hznBg) {
-        S().hznBg = 1;
-        if (!S().bgStyle || S().bgStyle === "classic" || S().bgStyle === "nova") S().bgStyle = "horizon";
+      const STYLES = ["premium", "horizon", "nova", "zones", "deep", "rift", "classic"];
+      // Guardian Deep Space becomes everyone's background once
+      if (S() && !S().premBg) {
+        S().premBg = 1; S().hznBg = 1;
+        if (!S().bgStyle || ["classic", "nova", "horizon"].includes(S().bgStyle)) S().bgStyle = "premium";
         host() && host().saveGame();
       }
-      const val = () => (STYLES.includes(S().bgStyle) ? S().bgStyle : "horizon");
+      const val = () => (STYLES.includes(S().bgStyle) ? S().bgStyle : "premium");
       bg.value = val();
       bg.addEventListener("change", () => {
-        S().bgStyle = STYLES.includes(bg.value) ? bg.value : "horizon";
+        S().bgStyle = STYLES.includes(bg.value) ? bg.value : "premium";
         host() && host().saveGame();
       });
       $("settingsBtn") && $("settingsBtn").addEventListener("click", () => setTimeout(() => { bg.value = val(); }, 50));
