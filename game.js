@@ -1877,6 +1877,9 @@
     game.shake = 0;
     game.dashCooldown = 0;
     game.spawnTimer = 0;
+    game.nextForm = undefined;
+    game.forms = {};
+    game.formCount = 0;
     game.pressureTier = 0;
     game.pVel = null;
     game.runId = (game.runId || 0) + 1;
@@ -5925,6 +5928,14 @@
         if ((game.wave >= 12 || swarmPressure() >= 0.5) && Math.random() < 0.6 + 0.3 * swarmPressure()) spawnElite(1);
       }
     }
+    // FLOW KEEPER: the screen never sits nearly empty. When fewer enemies are on
+    // screen than the wave calls for, the next arrival comes early. (Measured:
+    // waves 1-4 and 10-20 had the screen empty up to 70% of the time.)
+    if (flowOn()) {
+      updateFormations();
+      const onScreen = game.enemies.reduce((n, o) => n + (!o.dead && o.kind !== "asteroid" && o.x < W + 60 ? 1 : 0), 0);
+      if (onScreen < flowTarget() && game.spawnTimer > 0.12) game.spawnTimer = Math.min(game.spawnTimer, 0.12 + onScreen * 0.1);
+    }
     if (game.spawnTimer > 0) return;
     // new enemies arrive on the beat (never more than a moment late)
     if (beatSyncOn() && !beatClock.beatFrame && !beatClock.halfFrame && game.spawnTimer > -0.7) return;
@@ -5959,6 +5970,67 @@
     // waiting for the beat is taken off the next gap, so the arrival rate stays the same
     const owedSpawn = Math.max(-0.7, Math.min(0, game.spawnTimer));
     game.spawnTimer = (challengeMod("ramp") ? Math.max(0.7, 1.15 - game.flightTime * 0.0065) : Math.max(0.22, 1.05 - game.wave * 0.035)) * (1 + 0.3 * earlyEase()) + owedSpawn;
+  }
+
+  function flowOn() {
+    return game.mode === "play" && !game.challenge && !online.enabled && !game.boss && !game.bossDeath && !game.bossIntro && !game.launch && !(game.px && game.px.cross) && save.flowKeeper !== false;
+  }
+  function flowTarget() {
+    return game.wave <= 2 ? 3 : Math.min(7, 3 + Math.floor(game.wave / 4));
+  }
+  // FORMATION WAVES: every ~20 s a squad of light fighters sweeps in as a shape
+  // (V, snake, wall or pincer). They hardly shoot and die fast; wipe out the
+  // whole squad for a FORMATION CLEARED bonus.
+  const FORM_TYPES = ["vee", "snake", "wall", "pincer"];
+  function updateFormations() {
+    if (game.nextForm === undefined) game.nextForm = (game.flightTime || 0) + 7;
+    if ((game.flightTime || 0) < game.nextForm || game.activeEvent === "swarm") return;
+    game.nextForm = game.flightTime + 17 + Math.random() * 7;
+    const type = FORM_TYPES[(game.formCount = (game.formCount || 0) + 1) % FORM_TYPES.length];
+    const n = type === "wall" ? 6 : type === "pincer" ? 8 : 7;
+    const id = "f" + game.formCount;
+    const art = ["fl_razor", "fl_slicer", "fl_phantom", "fl_spider"][game.formCount % 4];
+    const y0 = 90 + Math.random() * (H - 180);
+    const hp = Math.max(4, Math.round((12 + game.wave * 3) * rivalScale().hull));
+    game.forms ||= {};
+    for (const k in game.forms) if (game.flightTime - game.forms[k].at > 30) delete game.forms[k];
+    const F = (game.forms[id] = { n: 0, kills: 0, bonus: 600 + game.wave * 60, at: game.flightTime });
+    for (let i = 0; i < n; i += 1) {
+      let x = W + 40, y = y0;
+      if (type === "vee") { x += Math.abs(i - 3) * 30; y = y0 + (i - 3) * 34; }
+      else if (type === "snake") { x += i * 34; }
+      else if (type === "wall") { x += (i % 2) * 30; y = 60 + (i / (n - 1)) * (H - 120); }
+      else { const top = i < n / 2; x += (i % (n / 2)) * 38; y = top ? 50 : H - 50; }
+      const e = MONSTERS[art] ? spawnMonster(art, x, clamp(y, 30, H - 30), { extra: { quiet: true } }) : null;
+      if (!e) continue;
+      e.hp = e.maxHp = hp;
+      e.form = { id, type, i, y0: clamp(y, 30, H - 30), sp: type === "wall" ? 120 : 175 };
+      e.shot = 99; // formation fighters don't shoot
+      F.n += 1; // the bonus counts the ships that really arrived
+    }
+    if (!F.n) delete game.forms[id];
+    flashEvent(type === "snake" ? "Squadron incoming: SNAKE formation!" : type === "vee" ? "Squadron incoming: V formation!" : type === "wall" ? "Squadron incoming: WALL formation!" : "Squadron incoming: PINCER formation!");
+  }
+  function formMove(e, dt) {
+    const f = e.form;
+    e.x -= f.sp * dt;
+    if (f.type === "snake") e.y = clamp(f.y0 + Math.sin(e.t * 2.6 + f.i * 0.7) * 75, 30, H - 30);
+    else if (f.type === "pincer") e.y += (H / 2 - e.y) * Math.min(1, dt * 0.6);
+    else e.y = f.y0 + Math.sin(e.t * 3 + f.i) * 6;
+    e.shot = 99;
+  }
+  function formKill(e) {
+    const F = game.forms && game.forms[e.form.id];
+    if (!F) return;
+    F.kills += 1;
+    if (F.kills === F.n) {
+      delete game.forms[e.form.id];
+      awardScore(Math.min(Board.MAX_SCORE_EVENT || 10000, F.bonus), "formation", `form-${e.form.id}-${Math.round(game.time * 1000)}`);
+      announce("FORMATION CLEARED!", "#7fd8ff", 36, 1.3);
+      floater(e.x, e.y - 30, `+${F.bonus}`, "#7fd8ff", 1.2, 20);
+      ring(e.x, e.y, "#7fd8ff", 160, 0.5, 5);
+      playSound("power");
+    }
   }
 
   function enemy(x, y, r, hp, kind) {
@@ -6138,6 +6210,7 @@
     }
     updateMonsterShots(dt);
     for (const e of game.enemies) {
+      if (!Number.isFinite(e.x) || !Number.isFinite(e.y)) { e.x = -9999; e.y = H / 2; e.dead = true; continue; } // never let a broken position crash drawing
       e.t += dt;
       if (e.guarded) e.guarded = Math.max(0, e.guarded - dt);
       e.flash = Math.max(0, (e.flash || 0) - dt);
@@ -6162,6 +6235,8 @@
         e.y += e.vy * dt * slowScale;
         e.rot += e.spin * dt;
         if (e.y < e.r || e.y > H - e.r) e.vy *= -1;
+      } else if (e.form) {
+        formMove(e, dt * slowScale * stormScale);
       } else if (e.mon) {
         updateMonster(e, dt * slowScale * stormScale * riftScale * (e.pace || 1));
       } else if (e.kind === "charger") {
@@ -6672,6 +6747,7 @@
     if (e.dead || e.scored) return;
     e.dead = true;
     e.scored = true;
+    if (e.form) formKill(e);
     if (e.crystal) crystalShatter(e);
     xHook("kill", e);
     if (game.mv && e.kind !== "asteroid") game.mv.kills.push(game.time);
@@ -6767,7 +6843,7 @@
     if (Math.random() < dropChance && !game.challenge?.done) {
       // The Salvage Drone upgrade turns some drops into fuel cells.
       const fuelCell = salvage > 0 && !game.challenge && Math.random() < 0.1 + salvage * 0.03;
-      game.pickups.push({ x: e.x, y: e.y, r: 13, type: fuelCell ? "fuel" : randomPowerup(), t: Math.random() * 6 });
+      if (Number.isFinite(e.x) && Number.isFinite(e.y)) game.pickups.push({ x: e.x, y: e.y, r: 13, type: fuelCell ? "fuel" : randomPowerup(), t: Math.random() * 6 });
     }
     if (save.shake) game.shake = Math.max(game.shake, e.kind === "boss" ? 12 : 5);
     maybeDropPart(e);
@@ -6792,7 +6868,8 @@
         playSound(p.type === "shield" || p.type === "health" ? "shield" : "power");
       }
     }
-    game.pickups = game.pickups.filter((p) => p.x > -30 && !p.dead);
+    // (a pickup with a broken position is dropped instead of crashing the frame)
+    game.pickups = game.pickups.filter((p) => p.x > -30 && !p.dead && Number.isFinite(p.x) && Number.isFinite(p.y));
   }
 
   function collectPowerup(type) {
@@ -19328,6 +19405,70 @@
     if (e.tr.length > n) e.tr.length = n;
   }
 
+  // SUNBURST: six laser beams around the boss. Red warning lines first (they
+  // turn slowly so you can read the gaps), then they ignite and sweep round.
+  function sunburstTick(e, dt, allowed) {
+    if (!allowed && !e.sun) return;
+    if (!e.sun) {
+      e.sunT = (e.sunT ?? 2.5) - dt;
+      if (e.sunT <= 0 && e.arrived && !game.player.dead) {
+        e.sun = { warn: 1.15, fire: 2.6, a: Math.random() * Math.PI * 2, dir: Math.random() < 0.5 ? -1 : 1 };
+        floater(e.x, e.y - e.r - 20, "SUNBURST!", "#ffb347", 0.9, 18);
+        playSound("lock");
+      }
+      return;
+    }
+    const S = e.sun;
+    e.lockY = true;
+    S.a += dt * 0.5 * S.dir * (S.warn > 0 ? 0.35 : 1);
+    if (S.warn > 0) {
+      S.warn -= dt;
+      if (S.warn <= 0) { playSound("flareFire"); impact(7, 0.02); }
+      return;
+    }
+    S.fire -= dt;
+    S.hitT = Math.max(0, (S.hitT || 0) - dt);
+    const pl = game.player, ox = e.x - e.r * 0.15, oy = e.y;
+    if (S.hitT <= 0 && pl.inv <= 0 && inPlayerRealm(e)) {
+      for (let i = 0; i < 6; i += 1) {
+        const a = S.a + (i * Math.PI) / 3, dx = Math.cos(a), dy = Math.sin(a);
+        const rx = pl.x - ox, ry = pl.y - oy, along = rx * dx + ry * dy;
+        if (along > e.r * 0.5 && Math.abs(rx * dy - ry * dx) < 15 + (pl.r || 14) * 0.5) { damagePlayer(18); S.hitT = 0.45; break; }
+      }
+    }
+    if (S.fire <= 0) { e.sun = null; e.sunT = 5 + Math.random() * 2; }
+  }
+  function drawSunburst(e, r, t) {
+    const S = e.sun;
+    if (!S) return;
+    const ox = -r * 0.15, L = 2400;
+    ctx.save();
+    ctx.translate(ox, 0);
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 6; i += 1) {
+      const a = S.a + (i * Math.PI) / 3;
+      ctx.save();
+      ctx.rotate(a);
+      if (S.warn > 0) {
+        const k = 1 - S.warn / 1.15;
+        ctx.strokeStyle = `rgba(255,70,50,${(0.35 + 0.45 * k) * (0.6 + 0.4 * Math.sin(t * 30))})`;
+        ctx.lineWidth = 2 + 3 * k;
+        ctx.setLineDash([18, 12]);
+        ctx.beginPath(); ctx.moveTo(r * 0.5, 0); ctx.lineTo(L, 0); ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        const w = 1 + 0.12 * Math.sin(t * 40 + i);
+        const end = Math.min(1, (2.6 - S.fire) / 0.15); // beams shoot out fast when they ignite
+        const g = ctx.createLinearGradient(0, -16 * w, 0, 16 * w);
+        g.addColorStop(0, "rgba(255,90,20,0)"); g.addColorStop(0.5, "rgba(255,150,40,0.85)"); g.addColorStop(1, "rgba(255,90,20,0)");
+        ctx.fillStyle = g; ctx.fillRect(r * 0.4, -16 * w, L * end, 32 * w);
+        ctx.fillStyle = "rgba(255,245,210,0.95)"; ctx.fillRect(r * 0.4, -3.5 * w, L * end, 7 * w);
+      }
+      ctx.restore();
+    }
+    glowAt(0, 0, r * (S.warn > 0 ? 0.8 : 1.4), S.warn > 0 ? "#ff4632" : "#ffb347", S.warn > 0 ? 0.5 : 0.9);
+    ctx.restore();
+  }
   function fleetBeamHit(e, halfW, dmg) {
     const pl = game.player;
     if (!e.beamHit && pl.x < e.x && Math.abs(pl.y - e.y) < halfW && pl.inv <= 0 && inPlayerRealm(e)) {
@@ -19905,6 +20046,7 @@
     const b = FLEET_BOSSES[e.fleet];
     const pct = e.hp / e.maxHp;
     e.lockY = false;
+    sunburstTick(e, dt, (e.fleet === "overlord" && pct < 0.55) || (e.fleet === "mothership" && e.phase === 3));
     if (e.fleet === "mothership") {
       const ph = pct > 0.66 ? 1 : pct > 0.33 ? 2 : 3;
       if (ph > e.phase) {
@@ -19967,6 +20109,7 @@
   }
 
   function fireFleetBoss(e) {
+    if (e.sun) return;
     const pl = game.player;
     const a = Math.atan2(pl.y - e.y, pl.x - e.x);
     const ox = e.x - e.r * 0.85;
@@ -20006,6 +20149,7 @@
     if (e.hangar) glowAt(-r * 0.4, 0, r, "#ff7a3c", e.hangar * 1.5);
     ctx.globalCompositeOperation = "source-over";
     ctx.restore();
+    if (e.sun) drawSunburst(e, r, t);
     if (e.fleet === "leviathan" && e.beam) {
       const len = e.x + 20;
       ctx.save();
