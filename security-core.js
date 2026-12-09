@@ -254,8 +254,12 @@
   // handed out when the run started), so the client can't stretch it.
   // ---------------------------------------------------------------------------
   const MAX_SCORE_PER_SECOND = 4000;
-  const SCORE_GRACE = 20000;
+  const SCORE_GRACE = 6000;
   const WAVE_SECONDS = 12; // a wave takes at least 12 seconds (game.js WAVE_MIN)
+  // An independent ceiling: however long the run, no wave can realistically pour
+  // out more than this. Catches a huge score pinned to a tiny wave count, which
+  // the per-second cap alone lets through on a long idle run.
+  const MAX_SCORE_PER_WAVE = 120000;
 
   function plausibleRun(run, serverSeconds) {
     const score = Math.floor(Number(run && run.score));
@@ -265,6 +269,7 @@
     if (!Number.isFinite(score) || score <= 0) return { ok: false, why: "no score" };
     if (score > seconds * MAX_SCORE_PER_SECOND + SCORE_GRACE) return { ok: false, why: "score too high for the run length" };
     if (wave > 2 + Math.floor(serverSeconds / WAVE_SECONDS)) return { ok: false, why: "wave too high for the run length" };
+    if (score > wave * MAX_SCORE_PER_WAVE + SCORE_GRACE) return { ok: false, why: "score too high for the waves cleared" };
     return { ok: true, seconds };
   }
 
@@ -274,8 +279,18 @@
   // rate for the time between them, and a stretch with no updates (a dropped
   // connection) earns at most BEAT_WINDOW seconds of that. So a big score has
   // to be reported as it grows, in real time, not invented at the end.
-  const BEAT_WINDOW = 60;
-  const BEAT_GRACE = 20000;
+  // The client sends a live update about every 1.5s, so a real run is densely
+  // checkpointed. A silent stretch (a dropped connection) earns at most
+  // BEAT_WINDOW seconds of points no matter how long it lasts, so a score can't
+  // be invented during a gap and posted at the end. Kept wide enough (10s) that
+  // an ordinary mobile hiccup between updates still passes.
+  const BEAT_WINDOW = 10;
+  const BEAT_GRACE = 6000;
+  // Above this, a run has to have been seen climbing live. An honest high score
+  // takes tens of seconds and carries many checkpoints; a forged one posted in a
+  // single shot carries none.
+  const HIGH_SCORE = 50000;
+  const MIN_HIGH_BEATS = 3;
 
   function checkBeats(beats, run, serverSeconds) {
     const score = Math.floor(Number(run && run.score)) || 0;
@@ -283,7 +298,9 @@
     const points = (Array.isArray(beats) ? beats : [])
       .filter((b) => b && Number.isFinite(b.t) && Number.isFinite(b.s) && b.t >= 0 && b.t <= serverSeconds + 5)
       .sort((a, b) => a.t - b.t);
+    const liveBeats = points.length; // real checkpoints, before the final total is added
     points.push({ t: Math.max(0, serverSeconds), s: score, w: wave });
+    if (score > HIGH_SCORE && liveBeats < MIN_HIGH_BEATS) return { ok: false, why: "not enough live updates for this score" };
     let prevT = 0;
     let prevS = 0;
     for (const p of points) {

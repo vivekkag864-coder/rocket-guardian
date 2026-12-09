@@ -113,6 +113,23 @@ async function unit() {
     assert.ok(!Sec.plausibleRun({ score: 1000, wave: 50 }, 60).ok); // more waves than the time allows
     assert.ok(!Sec.plausibleRun({ score: 0 }, 60).ok);
     assert.ok(!Sec.plausibleRun({ score: "NaN" }, 60).ok);
+    // Independent wave ceiling: a huge score pinned to a few waves is refused
+    // even when the run is long enough for the per-second cap to allow it.
+    assert.ok(!Sec.plausibleRun({ score: 2_000_000, wave: 3 }, 600).ok); // 600s*4000 would pass; wave ceiling doesn't
+    assert.ok(Sec.plausibleRun({ score: 300_000, wave: 10 }, 600).ok); // a real long run still passes
+  });
+
+  await test("live checkpoints: a high score must have been seen climbing", () => {
+    // A legit run: a dense trail of live updates climbing ~2000/s.
+    const beats = [];
+    for (let t = 2; t <= 60; t += 2) beats.push({ t, s: t * 2000, w: 1 + Math.floor(t / 12) });
+    assert.ok(Sec.checkBeats(beats, { score: 120000, wave: 6 }, 60).ok);
+    // A forged high score posted in one shot, no live trail: refused.
+    assert.ok(!Sec.checkBeats([], { score: 500000, wave: 6 }, 60).ok);
+    // A score banked during a long silent gap (dropped connection): refused.
+    assert.ok(!Sec.checkBeats([{ t: 2, s: 1000, w: 1 }, { t: 4, s: 2000, w: 1 }, { t: 6, s: 3000, w: 1 }], { score: 400000, wave: 6 }, 90).ok);
+    // A small score with few updates is fine (below the high-score bar).
+    assert.ok(Sec.checkBeats([{ t: 2, s: 2000, w: 1 }], { score: 8000, wave: 1 }, 6).ok);
   });
 
   await test("Google Play states: what turns the Star Pass on and off", () => {
