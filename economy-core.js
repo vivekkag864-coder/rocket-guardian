@@ -66,7 +66,9 @@
     quantumblade: [330000, 5800], starnexus: [190000, 3400],
     celestialwing: [640000, 10900], zerocore: [350000, 6100], dragonfury: [1050000, 17800],
     meteorjelly: [200000, 3600], shadowtriangle: [340000, 5900], scorpionstrike: [660000, 11200],
-    phoenixblaze: [1100000, 18600]
+    phoenixblaze: [1100000, 18600],
+    // Arcade Fleet: three painted ships
+    rgseraph: [48000, 840], rgvanguard: [62000, 1090], rgzenith: [75000, 1310]
   };
   const EARNABLE_SKINS = ["storm", "revenant", "dragon"];
   // Cyber Infiltration skins: the server adds them after replaying a cleared mission
@@ -80,7 +82,9 @@
     cluster: [115000, 340], fractal: [155000, 400], whip: [185000, 450], ricochet: [230000, 520], spiral: [265000, 580],
     pulse: [310000, 650], turret: [360000, 720], hydra: [410000, 800], saw: [460000, 880],
     // Legend Arsenal
-    cometlance: [540000, 1000], teslaweb: [590000, 1050], galaxywheel: [640000, 1100], blacklotus: [700000, 1150], ionmortar: [760000, 1200], cometswarm: [830000, 1300]
+    cometlance: [540000, 1000], teslaweb: [590000, 1050], galaxywheel: [640000, 1100], blacklotus: [700000, 1150], ionmortar: [760000, 1200], cometswarm: [830000, 1300],
+    // Nova Arsenal: six guns with their own models on the rocket
+    gaussrail: [900000, 1400], teslaarc: [980000, 1480], cryolance: [1060000, 1560], blackhole: [1140000, 1640], prismsplit: [1220000, 1720], sawripper: [1300000, 1800]
   };
   // Star Pass guns (no coin price). The 100 Star Armory guns are pass guns too.
   const PASS_WEAPONS = ["singularity", "prism", "starfall", "novabomb", "boomerang", "gatling", "stormcloud"];

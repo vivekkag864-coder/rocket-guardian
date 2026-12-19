@@ -26,6 +26,7 @@
       "stinghornet", "nightlance", "lunacrescent", "tritonheavy", "infernohornet", "solarhalberd", "voidcrescent", "auroratrident",
       "lunarmorph", "voidleviathan", "celestialdragon", "mechaphoenix", "quantumnexus", "alienhive", "gravitycore", "stardustmirage", "thunderwraith", "solarsentinel", "vortexphantom", "infernodragon", "quantumspinner", "stellarwing", "nebulacore", "mechafalcon", "gravition", "turbomatrix", "phoenixx", "galaxyvoyager",
       "quantumblade", "starnexus", "celestialwing", "zerocore", "dragonfury", "meteorjelly", "shadowtriangle", "scorpionstrike", "phoenixblaze",
+      "rgseraph", "rgvanguard", "rgzenith",
       "lovebug", "snowflake", "bubblepop", "robobuddy", "luckycoin", "djbeat", "binaryghost", "speeddemon", "starguard", "dragontamer", "blackholeship", "partyrocket", "thundergod", "cupid", "arcadeking", "nightrider", "spacewhale", "maharaja", "unicorn", "infinitybeat",
       "skybat", "flutter", "ufobuddy", "spooky", "zeus", "portalist", "seraphine", "comboking", "neonwing", "ghostking", "firewing", "galaxyknight", "cherryblossom", "voidreaper", "stormrider", "royalwings", "alienoverlord", "popstar", "legend", "ultimate"],
     earnable: ["storm", "revenant", "dragon"],

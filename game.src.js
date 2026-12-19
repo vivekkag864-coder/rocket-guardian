@@ -629,6 +629,13 @@
     { id: "blacklotus", name: "Black Lotus", price: 700000, basePrice: 1150, color: "#ff5ccf", damage: 30, rate: 0.55, speed: 400, size: 7, range: 1.2, shots: 1, spread: 0, kind: "lotus", desc: "A dark seed that blooms in mid-air into eight curving petal blades, slicing everything around it." },
     { id: "ionmortar", name: "Ion Mortar", price: 760000, basePrice: 1200, color: "#5cffb0", damage: 70, rate: 0.75, speed: 430, size: 9, range: 0.9, shots: 1, spread: 0, kind: "mortar", desc: "Lobs a heavy ion shell in a high arc. It lands in a huge green shockwave that hits everything nearby." },
     { id: "cometswarm", name: "Comet Swarm", price: 830000, basePrice: 1300, color: "#ffb15c", damage: 34, rate: 0.4, speed: 880, size: 5, range: 1.2, shots: 3, spread: 0.12, pierce: 1, kind: "comet", desc: "Three fiery comets at once, each bursting into star shards when it hits." },
+    // Nova Arsenal: six guns that bolt their own model onto the rocket (axFire() and friends)
+    { id: "gaussrail", name: "Gauss Railgun", price: 900000, basePrice: 1400, color: "#5cdcff", damage: 230, rate: 1, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "gauss", desc: "Five copper coils charge a hyper-velocity slug that tears through every enemy in its lane and cuts them in half. Every fourth shot is a mega shot." },
+    { id: "teslaarc", name: "Tesla Arc Cannon", price: 980000, basePrice: 1480, color: "#b48cff", damage: 64, rate: 0.5, speed: 0, size: 5, range: 1, shots: 1, spread: 0, chain: 4, kind: "tarc", desc: "A crackling tesla sphere throws forked lightning that jumps from enemy to enemy. Every sixth strike is a Lightning Storm that hits everything on screen." },
+    { id: "cryolance", name: "Cryo Lance", price: 1060000, basePrice: 1560, color: "#9fe8ff", damage: 12, rate: 0.07, speed: 0, size: 5, range: 1, shots: 1, spread: 0, kind: "cryo", desc: "A twisting ice beam that freezes enemies solid. Frozen enemies can't move or shoot, and shatter into flying ice that hurts their friends. Keep firing for a Flash Freeze." },
+    { id: "blackhole", name: "Black Hole Cannon", price: 1140000, basePrice: 1640, color: "#c27bff", damage: 70, rate: 1.6, speed: 420, size: 9, range: 1, shots: 1, spread: 0, kind: "bhole", desc: "Fires a dark orb that opens a black hole with a burning ring. It drags enemies and their shots in, swallows small ships whole, then collapses in a blinding blast." },
+    { id: "prismsplit", name: "Prism Splitter", price: 1220000, basePrice: 1720, color: "#ffffff", damage: 6, rate: 0.08, speed: 0, size: 4, range: 1, shots: 1, spread: 0, kind: "psplit", desc: "A spinning crystal splits your beam into seven rainbow lasers that fan open and closed. Keep firing and they fuse into a Full Spectrum beam that sweeps the screen." },
+    { id: "sawripper", name: "Saw Ripper", price: 1300000, basePrice: 1800, color: "#ffb347", damage: 58, rate: 0.5, speed: 760, size: 11, range: 2, shots: 1, spread: 0, kind: "ripper", desc: "Spinning saw blades ricochet from enemy to enemy, slicing each one in half. Every fifth throw is a giant Mega Ripper." },
     { id: "singularity", name: "Singularity Cannon", price: null, pass: true, color: "#c27bff", damage: 30, rate: 0.95, speed: 300, size: 9, range: 1.3, shots: 1, spread: 0, kind: "singularity", desc: "Fires a collapsing star that turns into a mini black hole, dragging enemies in before it implodes." },
     { id: "prism", name: "Prism Lance", price: null, pass: true, color: "#ffffff", damage: 26, rate: 0.22, speed: 1100, size: 4, range: 0.9, shots: 1, spread: 0, kind: "prism", desc: "A white-hot lance that splits into four rainbow rays when it hits." },
     { id: "starfall", name: "Starfall", price: null, pass: true, color: "#ffb347", damage: 46, rate: 0.5, speed: 760, size: 10, range: 1.5, shots: 1, spread: 0, splash: 72, kind: "meteor", desc: "Calls burning meteors down onto the nearest enemy. Each one cracks open in a fiery blast." },
@@ -856,7 +863,7 @@
   const WAVE_MIN = 12;
   const WAVE_MAX = 32;
   const AFK_TIME = 20;
-  const WEAPON_SHORT = { laser: "Laser", plasma: "Plasma", rockets: "Rocket", shotgun: "Shotgun", lightning: "Volt", freeze: "Freeze", beam: "Beam", helix: "Helix", flak: "Flak", disc: "Disc", seeker: "Seeker", arc: "Arc", flame: "Flamer", rail: "Rail", singularity: "Vortex", prism: "Prism", starfall: "Meteor", novabomb: "Nova", boomerang: "Blade", gatling: "Gatling", stormcloud: "Storm", crownlance: "Lance", dragonroar: "Dragon", thunderking: "Thunder", royalgatling: "R.Gatling", blacksuncannon: "BlackSun", phoenixswarm: "Phoenix", kingsprism: "K.Prism", royalnova: "R.Nova", crownstorm: "C.Storm", royalboomerang: "C.Boomer", royalfireball: "SunFire", royalhydra: "R.Hydra", royalspiral: "C.Spiral", royalwhip: "C.Whip", royalfractal: "Kaleido", royalquantum: "TwinCrown", royalpulse: "R.Shock", royalhalo: "C.Halo", mythicverdict: "Verdict", mythicserpent: "Serpent", mythicblades: "Blades", cosmicbigbang: "BigBang", cosmicchrono: "Chrono", cosmicphoenix: "Phoenix", crownhelix: "C.Helix", kingsdisc: "K.Saw", royalmeteor: "R.Meteor", frostcrown: "F.Crown", evodragon: "Evo Dragon", evostar: "Evo Star", evovoid: "Evo Void", cometlance: "Comet", teslaweb: "Tesla", galaxywheel: "Wheel", blacklotus: "Lotus", ionmortar: "Mortar", cometswarm: "Swarm" };
+  const WEAPON_SHORT = { laser: "Laser", plasma: "Plasma", rockets: "Rocket", shotgun: "Shotgun", lightning: "Volt", freeze: "Freeze", beam: "Beam", helix: "Helix", flak: "Flak", disc: "Disc", seeker: "Seeker", arc: "Arc", flame: "Flamer", rail: "Rail", singularity: "Vortex", prism: "Prism", starfall: "Meteor", novabomb: "Nova", boomerang: "Blade", gatling: "Gatling", stormcloud: "Storm", crownlance: "Lance", dragonroar: "Dragon", thunderking: "Thunder", royalgatling: "R.Gatling", blacksuncannon: "BlackSun", phoenixswarm: "Phoenix", kingsprism: "K.Prism", royalnova: "R.Nova", crownstorm: "C.Storm", royalboomerang: "C.Boomer", royalfireball: "SunFire", royalhydra: "R.Hydra", royalspiral: "C.Spiral", royalwhip: "C.Whip", royalfractal: "Kaleido", royalquantum: "TwinCrown", royalpulse: "R.Shock", royalhalo: "C.Halo", mythicverdict: "Verdict", mythicserpent: "Serpent", mythicblades: "Blades", cosmicbigbang: "BigBang", cosmicchrono: "Chrono", cosmicphoenix: "Phoenix", crownhelix: "C.Helix", kingsdisc: "K.Saw", royalmeteor: "R.Meteor", frostcrown: "F.Crown", evodragon: "Evo Dragon", evostar: "Evo Star", evovoid: "Evo Void", cometlance: "Comet", teslaweb: "Tesla", galaxywheel: "Wheel", blacklotus: "Lotus", ionmortar: "Mortar", cometswarm: "Swarm", gaussrail: "Gauss", teslaarc: "T.Arc", cryolance: "Cryo", blackhole: "B.Hole", prismsplit: "Splitter", sawripper: "Ripper" };
   for (const gun of ARMORY) WEAPON_SHORT[gun.id] = gun.short;
   const SURGE_SCALE = 0.32;
   const TOUCH = matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && matchMedia("(hover: none)").matches);
@@ -1454,6 +1461,7 @@
     beams: [],
     vortexes: [],
     shockwaves: [],
+    axfx: [],
     hazards: [],
     blackHole: null,
     surge: 0,
@@ -1850,6 +1858,8 @@
     game.beams = [];
     game.vortexes = [];
     game.shockwaves = [];
+    game.axfx = [];
+    if (game.player) game.player.ax = null;
     game.hazards = [];
     game.blackHole = null;
     game.surge = 0;
@@ -2211,6 +2221,7 @@
         try {
           draw();
           bloomPass();
+          axAfterBloom();
         } finally {
           drawFxSafe();
         }
@@ -2520,6 +2531,7 @@
     updateBlackHole(wdt);
     updateVortexes(wdt);
     updateShockwaves(wdt);
+    updateArsenal(wdt, game.player);
     movePlayer(dt);
     updateLaunch(dt);
     emitThrusters();
@@ -3242,6 +3254,8 @@
       fireMythic(ship, weapon, damage, size, level);
     } else if (weapon.kind === "bigbang" || weapon.kind === "chrono" || weapon.kind === "phoenixfire") {
       fireCosmic(ship, weapon, damage, size, level);
+    } else if (isArsenal(weapon)) {
+      axFire(ship, weapon, damage, size, level);
     } else if (weapon.armory) {
       fireArmory(ship, weapon, damage, size, level, extra + twin);
     } else {
@@ -3316,7 +3330,7 @@
       }
       if (weapon.evo) evoMuzzle(ship, weapon);
     }
-    addParticle({ x: ship.x + 30, y: ship.y, vx: 0, vy: 0, life: 0.06, color: weapon.color, size: 16 + size, glow: 1, type: "flash", alpha: 10 });
+    if (!isArsenal(weapon)) addParticle({ x: ship.x + 30, y: ship.y, vx: 0, vy: 0, life: 0.06, color: weapon.color, size: 16 + size, glow: 1, type: "flash", alpha: 10 });
     if (ship === game.player) fireWingGuns(ship, weapon, damage);
     fireFx(ship, weapon, size, firstRound);
     const rapid = (game.effects.rapid > 0 ? 0.55 : 1) * (game.surgeTime > 0 ? 0.7 : 1);
@@ -3404,6 +3418,8 @@
   // on the wing at its own height (mid-wing first, then outer, inner, wingtip),
   // drawn in the hull's own tilt, so they bank and move with the ship.
   const WING_DRAWN = 6;
+  // gun join timeline (seconds): blueprint, fly-in from JOIN_FLY, clamps lock at JOIN_LOCK, done at JOIN_END
+  const JOIN_FLY = 0.25, JOIN_LOCK = 0.7, JOIN_END = 1.45;
   const GUN_SCALE = 1.45; // wing pods are drawn this much bigger than their slot length
   const hullMountCache = new WeakMap();
   function hullMounts(img) {
@@ -3509,11 +3525,15 @@
     if (!next) return;
     const left = next - game.kills;
     const prev = have ? KILL_GUN_AT[have - 1] : 0;
-    if (left > 5 && !(game.gunJoin && game.gunJoin.t > 0.7)) return;
-    const a = game.gunJoin ? clamp((game.gunJoin.t - 0.7) / 0.3, 0, 1) : 1;
+    if (left > 5 && !(game.gunJoin && game.gunJoin.t > JOIN_LOCK + 0.4)) return;
+    const a = game.gunJoin ? clamp((game.gunJoin.t - JOIN_LOCK - 0.4) / 0.3, 0, 1) : 1;
     const w = 74, h = 4, x = p.x - w / 2, y = p.y + 22 * shipScale() + 8;
     const k = clamp((game.kills - prev) / (next - prev), 0, 1);
     ctx.save();
+    // drawn inside the rocket's phone scale-up (see drawPlayer); undo it so the
+    // hint keeps its normal size (its position already allows for the bigger rocket)
+    const ps = shipScale();
+    if (ps !== 1) { ctx.translate(p.x, p.y); ctx.scale(1 / ps, 1 / ps); ctx.translate(-p.x, -p.y); }
     ctx.globalAlpha = 0.85 * a;
     ctx.fillStyle = "rgba(4,8,20,0.7)";
     ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
@@ -3529,6 +3549,21 @@
 
   // one mounted cannon, drawn in hull space: a sleek gunmetal barrel housing with
   // a mounting plate on the wing, a coloured power line and a glowing muzzle
+  // Paint for a wing gun in the weapon's colour: [light, base, shadow, glow].
+  const gunPaintCache = new Map();
+  function gunPaint(col) {
+    let v = gunPaintCache.get(col);
+    if (v) return v;
+    let r = 255, gg = 214, b = 106;
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(col || ""));
+    if (m) { const n = parseInt(m[1], 16); r = n >> 16; gg = (n >> 8) & 255; b = n & 255; }
+    const mix = (t, k) => `rgb(${Math.round(r + (t - r) * k)},${Math.round(gg + (t - gg) * k)},${Math.round(b + (t - b) * k)})`;
+    const dark = (k) => `rgb(${Math.round(r * k)},${Math.round(gg * k)},${Math.round(b * k)})`;
+    v = [mix(255, 0.55), `rgb(${r},${gg},${b})`, dark(0.32), mix(255, 0.7)];
+    gunPaintCache.set(col, v);
+    return v;
+  }
+
   function drawMountedGun(x, y, len, col, hot, alpha, clamp1 = 1) {
     const hgt = len * 0.3;
     const rec = hot * len * 0.2; // the barrel kicks back when it fires
@@ -3543,11 +3578,12 @@
     if (ctx.roundRect) ctx.roundRect(x - len * 0.34, y - hgt * 0.62, len * 0.42, hgt * 1.24, hgt * 0.3);
     else ctx.rect(x - len * 0.34, y - hgt * 0.62, len * 0.42, hgt * 1.24);
     ctx.fill();
-    // housing
+    // housing: glossy paint in the weapon's own colour
+    const pc = gunPaint(col);
     const g = ctx.createLinearGradient(0, y - hgt / 2, 0, y + hgt / 2);
-    g.addColorStop(0, "#e6edf8");
-    g.addColorStop(0.42, "#7d899e");
-    g.addColorStop(1, "#222a38");
+    g.addColorStop(0, pc[0]);
+    g.addColorStop(0.42, pc[1]);
+    g.addColorStop(1, pc[2]);
     ctx.fillStyle = g;
     ctx.strokeStyle = "#070a12";
     ctx.lineWidth = 0.9;
@@ -3563,15 +3599,20 @@
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // barrel (recoils)
-    ctx.fillStyle = "#1b222e";
+    // gloss highlight along the top of the housing
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.fillRect(x - len * 0.4, y - hgt * 0.36, len * 0.68, Math.max(0.8, hgt * 0.1));
+    // chrome barrel (recoils)
+    const bg = ctx.createLinearGradient(0, y - hgt * 0.17, 0, y + hgt * 0.17);
+    bg.addColorStop(0, "#ffffff");
+    bg.addColorStop(0.45, "#b9c4d6");
+    bg.addColorStop(1, "#3c4658");
+    ctx.fillStyle = bg;
     ctx.fillRect(x + len * 0.42 - rec, y - hgt * 0.17, len * 0.36, hgt * 0.34);
-    ctx.fillStyle = "#9aa6ba";
-    ctx.fillRect(x + len * 0.42 - rec, y - hgt * 0.17, len * 0.36, hgt * 0.08);
     // clamp collar that holds the pod to its arm
     const cw = len * 0.13 * clamp1;
     const ch = hgt * 1.25 * clamp1;
-    ctx.fillStyle = "#c9d3e3";
+    ctx.fillStyle = "#f0c15a";
     ctx.strokeStyle = "#070a12";
     ctx.lineWidth = 0.8;
     ctx.beginPath();
@@ -3579,10 +3620,11 @@
     else ctx.rect(x - len * 0.12 - cw / 2, y - ch / 2, cw, ch);
     ctx.fill();
     ctx.stroke();
-    // power line and muzzle in the weapon's colour
-    ctx.fillStyle = col;
+    // glowing power line and a gold muzzle ring
+    ctx.fillStyle = pc[3];
     ctx.fillRect(x - len * 0.24, y - hgt * 0.06, len * 0.46, hgt * 0.14);
-    ctx.fillRect(x + len * 0.74 - rec, y - hgt * 0.2, len * 0.06, hgt * 0.4);
+    ctx.fillStyle = "#f0c15a";
+    ctx.fillRect(x + len * 0.74 - rec, y - hgt * 0.22, len * 0.07, hgt * 0.44);
     if (hot > 0.45) {
       // muzzle flash
       ctx.fillStyle = col;
@@ -3610,7 +3652,7 @@
     const join = game.gunJoin;
     if (join) {
       join.t = game.time - join.start;
-      if (join.t > 1.1) game.gunJoin = null;
+      if (join.t > JOIN_END) game.gunJoin = null;
     }
     const lay = wingLayout(n);
     const kit = shipKit(currentShip());
@@ -3625,7 +3667,7 @@
     for (let si = 0; si < lay.pts.length; si += 1) {
       const g = lay.pts[si];
       let reach = 1;
-      if (join && si === join.slot) reach = clamp((join.t - 0.5) / 0.3, 0, 1);
+      if (join && si === join.slot) reach = clamp((join.t - JOIN_FLY - 0.35) / 0.3, 0, 1);
       if (reach <= 0) continue;
       const ax = g.x - L * 0.3, ay = g.y * 0.2;
       const bx = ax + (g.x - L * 0.12 - ax) * reach, by = ay + (g.y - ay) * reach;
@@ -3660,27 +3702,80 @@
     for (let si = 0; si < lay.pts.length; si += 1) {
       const g = lay.pts[si];
       let x = g.x, y = g.y;
-      if (join && si === join.slot && join.t < 0.7) {
-        // the new gun flies in from behind and locks onto its mount
-        const k = clamp(join.t / 0.7, 0, 1);
-        const e2 = 1 - Math.pow(1 - k, 3);
-        const sx = x - 120, sy = y + g.side * 60;
+      const joining = join && si === join.slot;
+      if (joining && join.t < JOIN_FLY + 0.45) {
+        // 1) a hologram blueprint flickers in where the gun will mount
+        const hk = clamp(join.t / 0.15, 0, 1) * clamp((JOIN_FLY + 0.45 - join.t) / 0.15, 0, 1) * (0.6 + 0.4 * Math.sin(game.time * 45));
+        const hh = L * 0.3;
+        ctx.globalAlpha = alpha * hk;
+        ctx.strokeStyle = "#8ff0ff";
+        ctx.fillStyle = "rgba(90,210,255,0.16)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(g.x - L * 0.5, g.y - hh * 0.5, L * 0.92, hh, hh * 0.35); else ctx.rect(g.x - L * 0.5, g.y - hh * 0.5, L * 0.92, hh);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeRect(g.x + L * 0.42, g.y - hh * 0.17, L * 0.36, hh * 0.34);
+        const scan = g.x - L * 0.5 + ((join.t * 2.6) % 1) * L * 1.3;
+        ctx.strokeStyle = "#e6fbff";
+        ctx.beginPath();
+        ctx.moveTo(scan, g.y - hh * 0.8);
+        ctx.lineTo(scan, g.y + hh * 0.8);
+        ctx.stroke();
+        ctx.globalAlpha = alpha;
+      }
+      let spin = 0;
+      if (joining && join.t < JOIN_FLY + 0.45) {
+        // 2) the real gun spins in from behind on a glowing trail and overshoots onto the mount
+        const k = clamp((join.t - JOIN_FLY) / 0.45, 0, 1);
+        if (k <= 0) continue;
+        const c1 = 1.9, e2 = 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2);
+        const sx = x - 150, sy = y + g.side * 90;
         x = sx + (g.x - sx) * e2;
         y = sy + (g.y - sy) * e2;
+        spin = (1 - k) * (1 - k) * 4.5 * g.side;
         ctx.globalCompositeOperation = "lighter";
-        for (let tr = 1; tr <= 5; tr += 1) {
-          const kk = Math.max(0, e2 - tr * 0.06);
-          glowAt(sx + (g.x - sx) * kk, sy + (g.y - sy) * kk, 7 - tr, "#ffd56a", 0.55 - tr * 0.09);
+        for (let tr = 1; tr <= 6; tr += 1) {
+          const kk = Math.max(0, e2 - tr * 0.07);
+          glowAt(sx + (g.x - sx) * kk, sy + (g.y - sy) * kk, 9 - tr, col, 0.6 - tr * 0.08);
         }
         ctx.globalCompositeOperation = "source-over";
       }
       let clampK = 1;
-      if (join && si === join.slot) clampK = join.t < 0.8 ? 1.5 : 1.5 - 0.5 * clamp((join.t - 0.8) / 0.15, 0, 1);
+      if (joining) clampK = join.t < JOIN_LOCK ? 1.5 : 1.5 - 0.5 * clamp((join.t - JOIN_LOCK) / 0.12, 0, 1);
       const hotS = clamp(1 - (game.time - (game.wingAt ?? -9) - si * 0.012) / 0.12, 0, 1);
+      if (spin) { ctx.save(); ctx.translate(x, y); ctx.rotate(spin); ctx.translate(-x, -y); }
       drawMountedGun(x, y, L, col, hotS, alpha, clampK);
-      if (join && si === join.slot && join.t >= 0.7 && join.t < 1.1) {
+      if (spin) ctx.restore();
+      if (joining && join.t >= JOIN_LOCK && !join.locked) {
+        // 3) clamps slam shut: sparks, a flash and a kick
+        join.locked = true;
+        const wx = p.x + g.x * (kit ? kit.sx : 1), wy = p.y + g.y * (kit ? kit.sy : 1);
+        burst(wx, wy, "#ffe9b0", PERF.lite ? 8 : 16);
+        burst(wx, wy, col, PERF.lite ? 4 : 8);
+        ring(wx, wy, col, 46, 0.3, 3);
+        impact(6, 0.03);
+      }
+      if (joining && join.t >= JOIN_LOCK && join.t < JOIN_LOCK + 0.55) {
+        // 4) power surges from the hull core into the new gun
+        const ek = clamp((join.t - JOIN_LOCK) / 0.35, 0, 1), fade = clamp((JOIN_LOCK + 0.55 - join.t) / 0.2, 0, 1);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = alpha * fade;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        for (let sgm = 1; sgm <= 8; sgm += 1) {
+          const tt = (sgm / 8) * ek;
+          ctx.lineTo(g.x * tt + Math.sin(game.time * 90 + sgm * 2.1) * 3, g.y * tt + Math.cos(game.time * 77 + sgm) * 3);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = alpha;
+        ctx.globalCompositeOperation = "source-over";
+      }
+      if (joining && join.t >= JOIN_LOCK && join.t < JOIN_LOCK + 0.4) {
         // lock-on flash
-        const f = 1 - (join.t - 0.7) / 0.4;
+        const f = 1 - (join.t - JOIN_LOCK) / 0.4;
         ctx.globalCompositeOperation = "lighter";
         glowAt(g.x, g.y, 10 + (1 - f) * 16, "#ffd56a", f);
         ctx.strokeStyle = `rgba(255,214,106,${f})`;
@@ -4102,6 +4197,7 @@
 
   // Lasting effects the ammo leaves on an enemy.
   function tickAmmoStatus(e, dt) {
+    if (e.axFrz > 0 || e.axChill > 0 || e.axIce > 0 || e.axZap > 0) axTickStatus(e, dt);
     if (e.acid > 0) {
       e.acid -= dt;
       e.hp -= (e.acidDps || 8) * dt;
@@ -4385,6 +4481,7 @@
 
   // After a round of these guns hits an enemy. Returns true to keep the round flying.
   function newGunHit(b, e) {
+    if (AX_KINDS.has(b.kind)) return axHit(b, e);
     if (LEGEND_KINDS.includes(b.kind)) return legendHit(b, e);
     if (b.kind === "quantum") return quantumHit(b, e);
     if (b.kind === "cluster") {
@@ -4690,6 +4787,10 @@
 
   function weaponSound(weapon) {
     if (quietShots) return;
+    if (isArsenal(weapon)) {
+      axSound(weapon);
+      return;
+    }
     const now = game.time;
     if (weapon.armory) {
       if (weapon.layout === "barrels" || weapon.rate < 0.1) {
@@ -5652,6 +5753,8 @@
     if (e.mon === "tankdrone") dmg *= 0.6;
     // Star Armory acid: corroded enemies take more damage from everything
     if (e.corrode > 0) dmg *= 1.25;
+    // Cryo Lance: frozen solid, brittle
+    if (e.axFrz > 0) dmg *= 1.35;
     // armour plates take most of the damage until they are broken
     if (e.platesLeft > 0) dmg *= PLATE_ARMOR;
     e.hp -= dmg;
@@ -6226,9 +6329,9 @@
       const riftScale = currentSector().hazard === "rift" ? 1.12 : 1;
       if (e.genome) updateGenome(e, dt);
       // Trap Bubbles hold small enemies in place (bosses are never trapped)
-      const held = e.trap > 0;
+      const held = e.trap > 0 || e.axFrz > 0;
       if (held) {
-        e.y += Math.sin(e.t * 5) * 6 * dt;
+        if (!(e.axFrz > 0)) e.y += Math.sin(e.t * 5) * 6 * dt;
       } else if (e.kind === "boss") {
         updateBoss(e, dt * slowScale * (e.speedMul || 1));
       } else if (e.kind === "elite") {
@@ -6403,7 +6506,7 @@
         ring(bullet.x, bullet.y, bullet.color, bullet.splash, 0.3, 3);
       }
       if (bullet.kind === "arc") chainLightning(e, bullet);
-      if ((bullet.kind === "cluster" || bullet.kind === "bomblet" || bullet.kind === "hydra" || bullet.kind === "ricochet" || bullet.kind === "quantum" || LEGEND_KINDS.includes(bullet.kind)) && newGunHit(bullet, e)) continue;
+      if ((bullet.kind === "cluster" || bullet.kind === "bomblet" || bullet.kind === "hydra" || bullet.kind === "ricochet" || bullet.kind === "quantum" || LEGEND_KINDS.includes(bullet.kind) || AX_KINDS.has(bullet.kind)) && newGunHit(bullet, e)) continue;
       if (bullet.kind === "flak") {
         burstFlak(bullet);
         continue;
@@ -6752,6 +6855,7 @@
     e.scored = true;
     if (e.form) formKill(e);
     if (e.crystal) crystalShatter(e);
+    if (e.axKill || e.axFrz > 0) axOnKill(e);
     xHook("kill", e);
     if (game.mv && e.kind !== "asteroid") game.mv.kills.push(game.time);
     if (e.mon) monsterDeath(e);
@@ -10362,6 +10466,7 @@
     drawBullets();
     drawShockwaves();
     drawArcsAndBeams();
+    if (game.axfx && (game.axfx.length || (game.player.ax && game.time - game.player.ax.beamT < 0.2))) drawArsenalFx(game.multiplayer && game.player2.alive ? [game.player, game.player2] : [game.player]);
     drawAfterimages();
     if (game.px) drawParadoxBack();
     if (game.sigil && sigilsOn()) drawSigilTrail();
@@ -10384,6 +10489,7 @@
     if (game.mode === "menu" && (opening.active || !document.getElementById("lobby"))) drawMenuFlybys();
     drawScreenFx();
     drawBossHealthBar();
+    drawFxHud();
     drawThreatBadge();
     drawBeatHud();
     drawSigilHud();
@@ -12185,6 +12291,7 @@
     spawnRocketSparks(p, skin, ps);
     if (!skin.sprite) drawRig(p, p.x - recoilPx(p), p.y, p.tilt || 0, shipKit(currentShip()), partAlpha); // painted ships carry their own guns
     if (game.mode === "play" || game.mode === "pause" || game.mode === "perk") drawWingGuns(p, partAlpha);
+    if (game.mode !== "crash" && game.mode !== "dying") drawArsenalGun(p, partAlpha);
     drawHoloScan(p);
     if (game.mode === "play") drawNextGunHint(p);
     if (p.kick > 0.05 && p.fxColor && game.mode === "play") {
@@ -15422,6 +15529,10 @@
 
   function fireFx(ship, weapon, size, firstRound = game.bullets.length) {
     if (online.enabled || !ship || ship === game.player2) return;
+    if (isArsenal(weapon)) {
+      axFireFx(ship, weapon);
+      return;
+    }
     const sk = currentSkin();
     if (sk.shot && PERF.glow) rocketShotFx(sk, ship);
     const { heavy, rapid } = gunFeel(weapon);
@@ -16462,6 +16573,13 @@
     const r = e.r;
     ctx.save();
     ctx.translate(e.x, e.y);
+    // Nova Arsenal: stretched toward a black hole, or shaking with electricity
+    if (e.axSqT !== undefined && game.time - e.axSqT < 0.08 && e.axSqK > 1.01) {
+      ctx.rotate(e.axSq);
+      ctx.scale(e.axSqK, 1 / e.axSqK);
+      ctx.rotate(-e.axSq);
+    }
+    if (e.axZap > 0) ctx.translate((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3);
     // monsters dance: a squash on every beat (bosses only a little)
     const dn = game.dance || 0;
     if (dn > 0.02 && e.kind !== "asteroid" && !e.dying) {
@@ -16495,6 +16613,7 @@
     if (e.acid > 0) glowAt(0, 0, r * 1.5, "#a6ff3d", 0.4);
     if (e.jam > 0) glowAt(0, 0, r * 1.3, "#f2ff5c", 0.25);
     ctx.globalCompositeOperation = "source-over";
+    if (e.axIce > 0.02 || e.axZap > 0) axDrawEnemyStatus(e, r);
     if (e.trap > 0) drawTrapBubble(e, r);
     if (e.marks > 0 && e.markT > 0) {
       ctx.fillStyle = "#ff5ca8";
@@ -20928,6 +21047,1686 @@
   }
 
   // ===========================================================================
+  // NOVA ARSENAL: six guns that bolt their own model on top of the rocket and
+  // fire their own way: Gauss Railgun, Tesla Arc Cannon, Cryo Lance, Black
+  // Hole Cannon, Prism Splitter and Saw Ripper. axFire() fires them; their
+  // beams, bolts, black holes and sliced wrecks live in game.axfx (one of the
+  // SIM_KEYS, so the shop preview runs them too). Enemies get a few timers:
+  // axChill/axFrz (frozen solid: can't move or shoot, takes more damage and
+  // shatters when it dies), axZap (electrocuted) and axKill (how the gun that
+  // landed the last hit wants the kill to look: cut in half, swallowed...).
+  // ===========================================================================
+  const AX_KINDS = new Set(["gauss", "tarc", "cryo", "bhole", "psplit", "ripper"]);
+  const AX_SCALE = 0.5; // gun model units -> hull units
+  const AX_MUZZLE = { gauss: 78, tarc: 58, cryo: 74, bhole: 61, psplit: 58, ripper: 57 };
+  const AX_SPEC = ["#ff3c46", "#ff9628", "#ffeb46", "#50ff78", "#3cc8ff", "#5a6eff", "#c85aff"];
+  const AX_EVERY = { gauss: 4, tarc: 6, ripper: 5 }; // every Nth shot is the big one
+  const AX_HOLD = { cryo: 6, psplit: 6 }; // seconds of firing before the big one
+  const AX_TAU = Math.PI * 2;
+
+  function isArsenal(w) {
+    return Boolean(w) && AX_KINDS.has(w.kind);
+  }
+  function axState(ship) {
+    return ship.ax || (ship.ax = { kind: "", n: 0, hold: 0, beamT: -9, beamOn: -9, kick: 0, mountT: -9, mountKind: "", ric: 0 });
+  }
+  // the player's rocket is drawn bigger on phones; the gun grows with it
+  function axShipScale(ship) {
+    return previewGear || ship !== game.player ? 1 : shipScale();
+  }
+  // a point on the gun (model units, x forward) in the world
+  function axPoint(ship, lx, ly) {
+    const ps = axShipScale(ship);
+    const k = ps * AX_SCALE;
+    const tilt = ship.tilt || 0;
+    const a = tilt * 0.45;
+    const sq = 1 - Math.min(0.3, Math.abs(tilt) * 0.4);
+    const x = (lx - (ship.ax ? ship.ax.kick : 0) * 6) * k;
+    const y = ly * k * sq;
+    return { x: ship.x - recoilPx(ship) * ps + x * Math.cos(a) - y * Math.sin(a), y: ship.y + x * Math.sin(a) + y * Math.cos(a), a };
+  }
+  function axMuzzle(ship, kind) {
+    return axPoint(ship, AX_MUZZLE[kind] || 60, 0);
+  }
+  function axReach() {
+    return Math.max(1, W / 960);
+  }
+  function axFxOk() {
+    return !online.enabled && Array.isArray(game.axfx);
+  }
+  function axLive(ship) {
+    return ship === game.player && !previewGear;
+  }
+
+  function axFire(ship, weapon, damage, size, level) {
+    if (!axFxOk()) return;
+    const st = axState(ship);
+    if (st.kind !== weapon.kind) {
+      st.kind = weapon.kind;
+      st.n = 0;
+      st.hold = 0;
+      st.ric = 0;
+    }
+    st.n += 1;
+    const k = weapon.kind;
+    if (k === "gauss") axGauss(ship, st, damage);
+    else if (k === "tarc") axTesla(ship, st, weapon, damage, level);
+    else if (k === "cryo") axCryo(ship, st, weapon, damage, level);
+    else if (k === "bhole") axHoleShot(ship, st, weapon, damage, level);
+    else if (k === "psplit") axPrism(ship, st, weapon, damage, level);
+    else if (k === "ripper") axRipperShot(ship, st, weapon, damage, level);
+  }
+
+  // stands in for fireFx(): recoil, and the shared values the rest of the game reads
+  function axFireFx(ship, weapon) {
+    const heavy = weapon.kind === "gauss" || weapon.kind === "bhole";
+    const beam = weapon.kind === "cryo" || weapon.kind === "psplit";
+    ship.kick = Math.min(1.4, (ship.kick || 0) + (heavy ? 1 : beam ? 0.08 : 0.4));
+    ship.fxRate = weapon.rate || 0.2;
+    ship.fxColor = weapon.color;
+    ship.fxHeavy = false;
+  }
+
+  function axSound(weapon) {
+    const now = game.time;
+    const k = weapon.kind;
+    if (k === "gauss") playSound("rail");
+    else if (k === "tarc") playSound("arc");
+    else if (k === "bhole") playSound("vortex");
+    else if (k === "ripper") playSound("disc");
+    else if (k === "cryo" || k === "psplit") {
+      if (now - (axSound.beam || 0) < 0.16) return;
+      axSound.beam = now;
+      playSound(k === "cryo" ? "phase" : "laser");
+    }
+  }
+
+  // ---- Gauss Railgun: five coils charge, then a slug splits the lane ----
+  function axGauss(ship, st, damage) {
+    const mega = st.n % AX_EVERY.gauss === 0;
+    const m = axMuzzle(ship, "gauss");
+    const y = m.y;
+    const half = mega ? 30 : 14;
+    const dmg = Math.round(damage * (mega ? 1.7 : 1));
+    const hits = [];
+    for (const e of game.enemies) {
+      if (!enemyHittable(e) || e.x + e.r < m.x || Math.abs(e.y - y) > e.r + half) continue;
+      hits.push(e);
+    }
+    hits.sort((a, b) => a.x - b.x);
+    for (const e of hits) {
+      if (e.kind === "shielder" && e.shieldHp > 0) {
+        e.shieldHp = 0;
+        floater(e.x, e.y - 30, "SHIELD BROKEN", "#63d7ff", 0.8, 13);
+      }
+      dealDamage(e, dmg, "#9fe8ff", e.x, y);
+      e.axKill = { t: game.time, cut: "h", vx: 260, vy: 0, edge: "#c8f6ff" };
+      sparks(e.x, y, "#d8f6ff", PERF.lite ? 3 : 7, Math.PI, 1.6);
+    }
+    for (const shot of game.enemyShots) {
+      if (shot.x > m.x && Math.abs(shot.y - y) < half + 8) {
+        shot.dead = true;
+        if (!PERF.lite) sparks(shot.x, shot.y, "#ffffff", 2, 0, Math.PI);
+      }
+    }
+    game.axfx.push({ type: "rail", x0: m.x, y, t: 0, life: mega ? 0.8 : 0.55, big: mega ? 1.5 : 1 });
+    if (hits.length >= 2) floater(Math.min(W - 90, hits[hits.length - 1].x), Math.max(40, y - 44), `PIERCE x${hits.length}!`, "#9fe8ff", 0.9, mega ? 21 : 17);
+    st.kick = 1;
+    addParticle({ x: m.x + 6, y, vx: 0, vy: 0, life: 0.14, color: "#ffffff", size: mega ? 70 : 44, type: "flash", alpha: 6 });
+    ring(m.x, y, "#9fe8ff", mega ? 72 : 44, 0.3, mega ? 4 : 3);
+    const n = PERF.lite ? 5 : mega ? 22 : 12;
+    for (let i = 0; i < n; i += 1) {
+      const a = (Math.random() - 0.5) * 0.7;
+      const sp = 300 + Math.random() * 520;
+      addParticle({ x: m.x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.18 + Math.random() * 0.2, color: Math.random() < 0.5 ? "#ffffff" : "#9fe8ff", size: 1.6, glow: 8, type: "spark", drag: 4 });
+    }
+    if (axLive(ship)) {
+      impact(mega ? 10 : 5, mega ? 0.04 : 0.018);
+      if (mega) {
+        game.hitStop = Math.max(game.hitStop || 0, 0.05);
+        floater(m.x + 120, Math.max(40, y - 72), "MEGA SHOT!", "#ffffff", 0.8, 20);
+        playSound("thunder");
+      }
+    }
+  }
+
+  // ---- Tesla Arc Cannon: forked lightning that jumps enemy to enemy ----
+  function axTesla(ship, st, weapon, damage, level) {
+    const storm = st.n % AX_EVERY.tarc === 0;
+    const s = axPoint(ship, 2, -38);
+    const links = [];
+    const hit = new Set();
+    let dmg = damage * (storm ? 1.25 : 1);
+    const zap = (e, d) => {
+      dealDamage(e, d, "#c8b8ff", e.x, e.y);
+      e.axZap = Math.max(e.axZap || 0, storm ? 0.55 : 0.4);
+      if (e.kind !== "boss") e.slow = Math.max(e.slow || 0, 0.45);
+      e.axKill = { t: game.time, burst: "#b48cff" };
+      hit.add(e);
+      if (!PERF.lite) sparks(e.x, e.y, "#e0d6ff", 4, 0, Math.PI);
+    };
+    if (storm) {
+      const all = game.enemies.filter((e) => enemyHittable(e) && e.x < W + 20 && e.x > -20);
+      all.sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y));
+      for (const e of all.slice(0, PERF.lite ? 10 : 16)) {
+        links.push({ a: null, b: e, bx: e.x, by: e.y });
+        zap(e, dmg);
+      }
+    } else {
+      let best = null;
+      let bestD = 600 * axReach();
+      for (const e of game.enemies) {
+        if (!enemyHittable(e) || e.x < ship.x - 30) continue;
+        const d = Math.hypot(e.x - s.x, e.y - s.y);
+        if (d < bestD) {
+          bestD = d;
+          best = e;
+        }
+      }
+      if (best) {
+        links.push({ a: null, b: best, bx: best.x, by: best.y });
+        zap(best, dmg);
+        let cur = best;
+        const jumps = (weapon.chain || 4) + Math.floor(level / 3);
+        for (let j = 0; j < jumps; j += 1) {
+          let nxt = null;
+          let nd = 230;
+          for (const e of game.enemies) {
+            if (hit.has(e) || !enemyHittable(e)) continue;
+            const d = Math.hypot(e.x - cur.x, e.y - cur.y);
+            if (d < nd) {
+              nd = d;
+              nxt = e;
+            }
+          }
+          if (!nxt) break;
+          dmg *= 0.85;
+          links.push({ a: cur, b: nxt, ax: cur.x, ay: cur.y, bx: nxt.x, by: nxt.y });
+          zap(nxt, dmg);
+          cur = nxt;
+        }
+      }
+    }
+    if (!links.length) {
+      // nothing in reach: the arc lashes out into empty space
+      const a = (Math.random() - 0.5) * 0.9;
+      const L = 120 + Math.random() * 130;
+      game.axfx.push({ type: "arc", src: ship, links: [{ a: null, b: null, bx: s.x + Math.cos(a) * L, by: s.y + Math.sin(a) * L }], t: 0, life: 0.15, w: 0.6, roll: 0 });
+    } else {
+      game.axfx.push({ type: "arc", src: ship, links, t: 0, life: storm ? 0.55 : 0.32, w: storm ? 1.15 : 1, storm, roll: 0 });
+      if (links.length >= 3 && !storm) floater(Math.min(W - 90, links[0].b.x + 30), Math.max(40, links[0].b.y - 46), `CHAIN x${links.length}!`, "#c9b8ff", 0.9, 17);
+    }
+    st.kick = 0.5;
+    addParticle({ x: s.x, y: s.y, vx: 0, vy: 0, life: 0.12, color: "#e0d6ff", size: storm ? 90 : 40, type: "flash", alpha: 5 });
+    if (storm) {
+      game.axfx.push({ type: "tint", color: "#b8a4ff", t: 0, life: 0.45, a: save.reduceFlash ? 0.05 : 0.14 });
+      if (axLive(ship)) {
+        floater(W * 0.5, Math.max(60, H * 0.24), "LIGHTNING STORM", "#d9ccff", 1.2, 30);
+        if (links.length > 1) floater(W * 0.5, Math.max(60, H * 0.24) + 30, `${links.length} ENEMIES FRIED`, "#ffffff", 1.2, 15);
+        impact(10, 0.035);
+        playSound("thunder");
+      }
+    }
+  }
+
+  // ---- Cryo Lance: a weaving ice beam; frozen enemies stop dead ----
+  function axCryo(ship, st, weapon, damage, level) {
+    const now = game.time;
+    if (now - st.beamT > 0.25) st.beamOn = now;
+    st.beamT = now;
+    st.hold += weapon.rate;
+    const m = axMuzzle(ship, "cryo");
+    const reach = 560 * axReach() * (1 + level * 0.03);
+    const ang = m.a + Math.sin((now - st.beamOn) * 3.1) * 0.05;
+    st.cryoA = ang;
+    const ca = Math.cos(ang);
+    const sa = Math.sin(ang);
+    for (const e of game.enemies) {
+      if (!enemyHittable(e)) continue;
+      const dx = e.x - m.x;
+      const dy = e.y - m.y;
+      const along = dx * ca + dy * sa;
+      if (along < -e.r || along > reach + e.r) continue;
+      if (Math.abs(-dx * sa + dy * ca) > e.r + 12) continue;
+      dealDamage(e, damage, "#bff4ff", e.x, e.y);
+      axChill(e, 0.2);
+      e.axKill = { t: now, burst: "#9fe8ff" };
+      if (!PERF.lite && Math.random() < 0.3) sparks(e.x - ca * e.r, e.y - sa * e.r, "#e6fbff", 1, ang + Math.PI, 1.4);
+    }
+    if (Math.random() < (PERF.lite ? 0.35 : 0.9)) {
+      const d = Math.random() * reach;
+      addParticle({ x: m.x + ca * d, y: m.y + sa * d, vx: (Math.random() - 0.5) * 50, vy: (Math.random() - 0.5) * 50 + 15, life: 0.5 + Math.random() * 0.4, color: "#eafcff", size: 1.4 + Math.random() * 1.4, glow: 6, alpha: 1.4 });
+    }
+    if (st.hold >= AX_HOLD.cryo) {
+      st.hold = 0;
+      game.axfx.push({ type: "fwave", x: m.x, y: m.y, r: 10, max: 1.2 * Math.hypot(W, H), hit: new Set(), t: 0, life: 9 });
+      if (axLive(ship)) {
+        floater(Math.min(W - 120, m.x + 150), Math.max(44, m.y - 64), "FLASH FREEZE!", "#d8f6ff", 1.1, 24);
+        impact(7, 0.03);
+        playSound("shieldBreak");
+      }
+    }
+  }
+  function axChill(e, amount) {
+    if (e.axFrz > 0) {
+      e.axFrz = Math.max(e.axFrz, 0.6); // stays frozen while the lance is on it
+      return;
+    }
+    e.axChill = (e.axChill || 0) + amount;
+    if (e.axChill >= 1) axFreeze(e, 1.8);
+  }
+  function axFreeze(e, time) {
+    e.axChill = 0;
+    if (e.kind === "boss" || e.kind === "elite") {
+      // the big ones only slow down under a crust of frost
+      e.slow = Math.max(e.slow || 0, time * 0.8);
+      e.axIce = Math.max(e.axIce || 0, 0.5);
+      return;
+    }
+    if (!(e.axFrz > 0)) {
+      ring(e.x, e.y, "#d8f6ff", e.r * 2.2, 0.3, 2);
+      if (!PERF.lite) {
+        for (let i = 0; i < 6; i += 1) {
+          const a = Math.random() * AX_TAU;
+          addParticle({ x: e.x + Math.cos(a) * e.r, y: e.y + Math.sin(a) * e.r, vx: Math.cos(a) * 60, vy: Math.sin(a) * 60, life: 0.35, color: "#ffffff", size: 1.6, glow: 6, type: "spark", drag: 4 });
+        }
+      }
+    }
+    e.axFrz = Math.max(e.axFrz || 0, time);
+    e.axIce = Math.max(e.axIce || 0, 0.15);
+  }
+  // per frame for every enemy carrying one of these timers (from tickAmmoStatus)
+  function axTickStatus(e, dt) {
+    if (e.axFrz > 0) {
+      e.axFrz -= dt;
+      if (e.axFrz <= 0) {
+        e.axFrz = 0;
+        if (!e.dead && !PERF.lite) {
+          for (let i = 0; i < 5; i += 1) addParticle({ x: e.x + (Math.random() - 0.5) * e.r, y: e.y + (Math.random() - 0.5) * e.r, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, life: 0.35, color: "#d8f6ff", size: 1.5, glow: 6, type: "spark", drag: 4 });
+        }
+      }
+    }
+    if (e.axChill > 0 && !(e.axFrz > 0)) e.axChill = Math.max(0, e.axChill - dt * 0.6);
+    if (e.axIce > 0) e.axIce = e.axFrz > 0 ? Math.min(1, e.axIce + dt * 4) : Math.max(0, e.axIce - dt * 1.6);
+    if (e.axZap > 0) e.axZap = Math.max(0, e.axZap - dt);
+  }
+  // frozen enemies burst into flying ice that hurts and chills their friends
+  function axShatter(e) {
+    const R = Math.max(10, e.r);
+    const shards = [];
+    const n = PERF.lite ? 7 : 14;
+    for (let i = 0; i < n; i += 1) {
+      const a = Math.random() * AX_TAU;
+      const v = 80 + Math.random() * 260;
+      shards.push({ x: e.x + Math.cos(a) * R * 0.4, y: e.y + Math.sin(a) * R * 0.4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, s: (2.5 + Math.random() * 4.5) * Math.min(1.6, R / 18) });
+    }
+    game.axfx.push({ type: "ice", shards, t: 0, life: 1.1 });
+    ring(e.x, e.y, "#e6fbff", R * 3, 0.35, 3);
+    addParticle({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.14, color: "#e6fbff", size: R * 3, type: "flash", alpha: 6 });
+    const dmg = Math.min(260, Math.max(20, (e.maxHp || 60) * 0.35));
+    for (const o of game.enemies) {
+      if (o === e || !enemyHittable(o)) continue;
+      if (Math.hypot(o.x - e.x, o.y - e.y) > 95 + o.r) continue;
+      dealDamage(o, dmg, "#bff4ff", o.x, o.y);
+      axChill(o, 0.5);
+      o.axKill = { t: game.time, burst: "#9fe8ff" };
+    }
+    if (game.time - (axShatter.note || -9) > 0.35) {
+      axShatter.note = game.time;
+      floater(e.x, Math.max(36, e.y - e.r - 22), "SHATTER!", "#e6fbff", 0.7, 16);
+    }
+  }
+
+  // ---- Black Hole Cannon: an orb that opens a black hole ----
+  function axHoleShot(ship, st, weapon, damage, level) {
+    const m = axMuzzle(ship, "bhole");
+    game.bullets.push({ x: m.x, y: m.y, vx: weapon.speed || 420, vy: 0, r: 7, damage, color: "#c27bff", life: 0.55, pierce: 0, splash: 0, freeze: 0, kind: "bhole", t: 0, lv: level });
+    st.kick = 1;
+    addParticle({ x: m.x, y: m.y, vx: 0, vy: 0, life: 0.14, color: "#d8b0ff", size: 50, type: "flash", alpha: 5 });
+    ring(m.x, m.y, "#c27bff", 40, 0.3, 3);
+    if (axLive(ship)) impact(4, 0.015);
+  }
+  function axOpenHole(b) {
+    if (b.opened) return;
+    b.opened = true;
+    b.dead = true;
+    const lv = b.lv || 0;
+    game.axfx.push({ type: "hole", x: b.x, y: b.y, t: 0, life: 2.1, R: 30 + lv * 0.8, r: 0, pull: 230 + lv * 6, dmg: b.damage, eaten: 0, tick: 0, seed: Math.random() * 10 });
+    ring(b.x, b.y, "#e0b3ff", 95, 0.35, 4);
+    addParticle({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.18, color: "#e8c8ff", size: 90, type: "flash", alpha: 5 });
+    playSound("hole");
+  }
+  function axUpdateHole(f, dt) {
+    const grow = 0.35;
+    const close = 0.28;
+    if (f.t < grow) f.r = f.R * (1 - Math.pow(1 - f.t / grow, 3));
+    else if (f.t > f.life - close) {
+      const k = clamp((f.t - (f.life - close)) / close, 0, 1);
+      f.r = f.R * (1 - k * k);
+    } else f.r = f.R;
+    f.tick -= dt;
+    const tick = f.tick <= 0;
+    if (tick) f.tick = 0.1;
+    for (const e of game.enemies) {
+      if (!enemyHittable(e)) continue;
+      const dx = f.x - e.x;
+      const dy = f.y - e.y;
+      const d = Math.max(4, Math.hypot(dx, dy));
+      if (d > f.pull + e.r) continue;
+      const big = e.kind === "boss" || e.kind === "elite";
+      const near = clamp(1 - d / f.pull, 0, 1);
+      if (!big) {
+        const pull = (360 * near + 70) * dt;
+        const swirl = 170 * near * dt;
+        e.x += (dx / d) * Math.min(pull, d) - (dy / d) * swirl;
+        e.y += (dy / d) * Math.min(pull, d) + (dx / d) * swirl;
+        e.axSq = Math.atan2(dy, dx);
+        e.axSqK = 1 + 0.9 * near;
+        e.axSqT = game.time;
+        if (d < f.r * 0.9 + e.r * 0.35 && e.r <= 48 && f.r > 6) {
+          // swallowed whole
+          e.axKill = { t: game.time, consume: true };
+          dealDamage(e, e.hp + 1, "#c27bff", e.x, e.y);
+          if (e.hp > 0) e.hp = 0;
+          f.eaten += 1;
+          addParticle({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.1, color: "#e8c8ff", size: 36, type: "flash", alpha: 5 });
+          if (!PERF.lite) sparks(e.x, e.y, "#e0b3ff", 6, 0, Math.PI);
+          continue;
+        }
+      }
+      if (tick && d < f.r * 2.2 + e.r) {
+        dealDamage(e, f.dmg * (big ? 0.24 : 0.14), "#c27bff", e.x, e.y);
+        e.axKill = { t: game.time, burst: "#c27bff" };
+      }
+    }
+    for (const shot of game.enemyShots) {
+      const dx = f.x - shot.x;
+      const dy = f.y - shot.y;
+      const d = Math.hypot(dx, dy);
+      if (d > f.pull * 0.8) continue;
+      shot.x += dx * Math.min(1, dt * 4);
+      shot.y += dy * Math.min(1, dt * 4);
+      if (d < f.r + 6) shot.dead = true;
+    }
+    if (f.t >= f.life && !f.boom) {
+      f.boom = true;
+      const R = 240;
+      for (const e of game.enemies) {
+        if (!enemyHittable(e)) continue;
+        if (Math.hypot(e.x - f.x, e.y - f.y) > R + e.r) continue;
+        dealDamage(e, f.dmg * 3, "#e0b3ff", e.x, e.y);
+        e.axKill = { t: game.time, burst: "#c27bff" };
+      }
+      game.axfx.push({ type: "rays", x: f.x, y: f.y, t: 0, life: 1.0 });
+      ring(f.x, f.y, "#ffffff", 150, 0.4, 6);
+      ring(f.x, f.y, "#c27bff", 260, 0.6, 5);
+      burst(f.x, f.y, "#d8b0ff", PERF.lite ? 10 : 24);
+      addParticle({ x: f.x, y: f.y, vx: 0, vy: 0, life: 0.22, color: "#ffffff", size: 160, type: "flash", alpha: 6 });
+      if (!previewGear) {
+        game.whiteFlash = Math.max(game.whiteFlash || 0, save.reduceFlash ? 0.08 : 0.22);
+        impact(12, 0.05);
+        if (f.eaten >= 2) floater(f.x, Math.max(44, f.y - 70), `SWALLOWED x${f.eaten}`, "#e8c8ff", 1.1, 22);
+      }
+      playSound("explode");
+    }
+  }
+
+  // ---- Prism Splitter: seven rainbow lasers that fan open and closed ----
+  function axFan(st, now) {
+    const t = now - st.beamOn;
+    return { S: 0.1 + 0.32 * (0.5 - 0.5 * Math.cos(t * 4.2)), C: 0.12 * Math.sin(t * 3) };
+  }
+  function axRay(x, y, a, reach, width, dmg, color, tally) {
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    let hits = 0;
+    for (const e of game.enemies) {
+      if (!enemyHittable(e)) continue;
+      const dx = e.x - x;
+      const dy = e.y - y;
+      const along = dx * ca + dy * sa;
+      if (along < -e.r || along > reach + e.r) continue;
+      if (Math.abs(-dx * sa + dy * ca) > width * 0.5 + e.r) continue;
+      if (tally) tally.set(e, (tally.get(e) || 0) + 1);
+      else dealDamage(e, dmg, color, e.x, e.y);
+      e.axKill = { t: game.time, burst: color };
+      hits += 1;
+      if (!PERF.lite && Math.random() < 0.25) sparks(x + ca * along, y + sa * along, color, 2, a + Math.PI, 1.2);
+    }
+    return hits;
+  }
+  function axPrism(ship, st, weapon, damage, level) {
+    const now = game.time;
+    if (now - st.beamT > 0.25) st.beamOn = now;
+    st.beamT = now;
+    const p = axMuzzle(ship, "psplit");
+    const reach = 680 * axReach();
+    const busy = game.axfx.some((f) => f.type === "spectrum" && f.src === ship);
+    if (!busy) {
+      st.hold += weapon.rate;
+      const { S, C } = axFan(st, now);
+      // a big target caught by several rays at once: the first two count in
+      // full, the rest a third each (so the fan can't melt bosses)
+      const tally = axPrism.tally || (axPrism.tally = new Map());
+      tally.clear();
+      for (let i = 0; i < 7; i += 1) axRay(p.x, p.y, p.a + C + ((i - 3) / 3) * S, reach, 6 + level * 0.3, damage, AX_SPEC[i], tally);
+      for (const [e, n] of tally) dealDamage(e, damage * (n <= 2 ? n : 2 + (n - 2) * 0.35), "#ffffff", e.x, e.y);
+      tally.clear();
+    }
+    if (!busy && st.hold >= AX_HOLD.psplit) {
+      st.hold = 0;
+      game.axfx.push({ type: "spectrum", src: ship, t: 0, life: 1.0, dmg: damage * 4, tick: 0, reach });
+      if (axLive(ship)) {
+        floater(Math.min(W - 130, p.x + 170), Math.max(44, p.y - 66), "FULL SPECTRUM!", "#ffffff", 1.1, 24);
+        impact(8, 0.04);
+        playSound("surge");
+      }
+    }
+  }
+
+  // ---- Saw Ripper: saw blades that ricochet from enemy to enemy ----
+  function axNearest(x, y, skip, maxD, ahead) {
+    let best = null;
+    let bestD = maxD;
+    for (const e of game.enemies) {
+      if (!enemyHittable(e) || (skip && skip.has(e.id)) || (ahead && e.x < x - 40)) continue;
+      const d = Math.hypot(e.x - x, e.y - y);
+      if (d < bestD) {
+        bestD = d;
+        best = e;
+      }
+    }
+    return best;
+  }
+  function axRipperShot(ship, st, weapon, damage, level) {
+    const mega = st.n % AX_EVERY.ripper === 0;
+    const m = axMuzzle(ship, "ripper");
+    const tg = axNearest(m.x, m.y, null, 720 * axReach(), true);
+    const a = tg ? Math.atan2(tg.y - m.y, tg.x - m.x) : m.a;
+    const spd = mega ? 640 : 760;
+    game.bullets.push({ x: m.x, y: m.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: mega ? 19 : 11, damage: Math.round(damage * (mega ? 1.9 : 1)), color: "#ffb347", life: 2.6, pierce: 0, splash: 0, freeze: 0, kind: "ripper", t: 0, spin: 0, spd, bounces: (mega ? 8 : 4) + Math.floor(level / 3), tg, mega, trail: [], hitIds: new Set(), owner: ship });
+    st.kick = mega ? 1 : 0.45;
+    const n = PERF.lite ? 3 : mega ? 16 : 7;
+    for (let i = 0; i < n; i += 1) {
+      const sa = a + (Math.random() - 0.5) * 1.2;
+      const sp = 160 + Math.random() * 260;
+      addParticle({ x: m.x, y: m.y, vx: Math.cos(sa) * sp, vy: Math.sin(sa) * sp, life: 0.2, color: Math.random() < 0.5 ? "#ffd56a" : "#ff9a3c", size: 1.5, glow: 6, type: "spark", drag: 4 });
+    }
+    if (mega && axLive(ship)) {
+      floater(Math.min(W - 110, m.x + 90), Math.max(40, m.y - 62), "MEGA RIPPER!", "#ffd56a", 0.9, 21);
+      impact(6, 0.025);
+      playSound("slam");
+    }
+  }
+
+  // rounds of these guns: update / hit / draw (called from the shared bullet code)
+  function axUpdateRound(b, dt) {
+    if (b.kind === "bhole") {
+      if (b.dead && !b.opened) {
+        // stopped by a shield: the hole opens right there
+        axOpenHole(b);
+        return true;
+      }
+      if (!PERF.lite && Math.random() < 0.8) {
+        const a = Math.random() * AX_TAU;
+        addParticle({ x: b.x + Math.cos(a) * 8, y: b.y + Math.sin(a) * 8, vx: -120 + Math.cos(a) * 40, vy: Math.sin(a) * 40, life: 0.3, color: Math.random() < 0.5 ? "#d8b0ff" : "#ff9ef0", size: 1.8, glow: 8, alpha: 1.6 });
+      }
+      if (b.life <= 0) axOpenHole(b);
+      return true;
+    }
+    if (b.kind === "ripper") {
+      b.spin += dt * 40;
+      b.trail.unshift(b.x, b.y);
+      if (b.trail.length > 14) b.trail.length = 14;
+      if (b.tg && (b.tg.dead || !enemyHittable(b.tg))) b.tg = null;
+      if (!b.tg && b.hitIds.size) b.tg = axNearest(b.x, b.y, b.hitIds, 460, false);
+      if (b.tg) {
+        const want = Math.atan2(b.tg.y - b.y, b.tg.x - b.x);
+        const cur = Math.atan2(b.vy, b.vx);
+        let df = want - cur;
+        while (df > Math.PI) df -= AX_TAU;
+        while (df < -Math.PI) df += AX_TAU;
+        const na = cur + clamp(df, -14 * dt, 14 * dt);
+        b.vx = Math.cos(na) * b.spd;
+        b.vy = Math.sin(na) * b.spd;
+      }
+      if (!PERF.lite && Math.random() < 0.6) addParticle({ x: b.x, y: b.y, vx: -b.vx * 0.2 + (Math.random() - 0.5) * 140, vy: -b.vy * 0.2 + (Math.random() - 0.5) * 140, life: 0.22, color: Math.random() < 0.5 ? "#ffd56a" : "#ff9a3c", size: 1.3, glow: 6, type: "spark", drag: 3 });
+      return true;
+    }
+    return false;
+  }
+  // returns true to keep the round flying (the shared pierce rules are skipped)
+  function axHit(b, e) {
+    if (b.kind === "bhole") {
+      axOpenHole(b);
+      return true;
+    }
+    if (b.kind === "ripper") {
+      b.hitIds.add(e.id);
+      const ang = Math.atan2(b.vy, b.vx);
+      e.axKill = { t: game.time, cut: Math.abs(Math.cos(ang)) >= Math.abs(Math.sin(ang)) ? "h" : "v", vx: b.vx, vy: b.vy, edge: "#ffd9a0" };
+      sparks(e.x, e.y, "#ffd27a", PERF.lite ? 4 : 10, ang, 0.9);
+      const st = b.owner && b.owner.ax;
+      if (st) {
+        st.ric += 1;
+        if (b.hitIds.size >= 3 && game.time - (axHit.note || -9) > 0.25) {
+          axHit.note = game.time;
+          floater(Math.min(W - 80, e.x), Math.max(40, e.y - e.r - 26), `RICOCHET x${b.hitIds.size}`, "#ffd56a", 0.8, b.mega ? 20 : 16);
+        }
+      }
+      if (b.owner === game.player && !previewGear) impact(b.mega ? 4 : 2, b.mega ? 0.015 : 0);
+      b.bounces -= 1;
+      if (b.bounces <= 0) {
+        b.dead = true;
+        return true;
+      }
+      b.tg = axNearest(e.x, e.y, b.hitIds, 460, false);
+      b.life = Math.max(b.life, 0.8);
+      return true;
+    }
+    return false;
+  }
+
+  // ---- kills: cut in half, shattered, swallowed ----
+  const axSlicePool = [];
+  function axSliceCanvas() {
+    const now = performance.now();
+    for (const c of axSlicePool) if (now > c.until) return c;
+    if (axSlicePool.length >= (PERF.lite ? 4 : 10)) return null;
+    const c = makeCanvas(192, 192);
+    c.g = c.getContext("2d");
+    c.until = 0;
+    axSlicePool.push(c);
+    return c;
+  }
+  function axSlice(e, k) {
+    if (e.kind === "boss" || e.kind === "elite" || e.r > 60) return;
+    const c = axSliceCanvas();
+    if (!c) return;
+    const res = Math.min(2, 192 / (Math.max(10, e.r) * 4.4));
+    const g = c.g;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    g.clearRect(0, 0, 192, 192);
+    const clone = Object.assign({}, e, { x: 0, y: 0, flash: 0, slow: 0, acid: 0, jam: 0, trap: 0, marks: 0, tagT: 0, signal: 0, preview: true, axZap: 0, axIce: 0, axFrz: 0, axSqT: -9, dying: false, hp: e.maxHp || 1 });
+    try {
+      withCtx(g, () => {
+        ctx.setTransform(res, 0, 0, res, 96, 96);
+        drawEnemyShip(clone);
+      });
+    } catch {
+      return;
+    }
+    c.until = performance.now() + 1100;
+    const sp = 90 + Math.random() * 70;
+    game.axfx.push({ type: "slice", c, res, x: e.x, y: e.y, cut: k.cut || "h", t: 0, life: 0.9, sp, vx: (k.vx || 0) * 0.22, vy: (k.vy || 0) * 0.22, spin: (Math.random() < 0.5 ? -1 : 1) * (1.4 + Math.random() * 1.8), edge: k.edge || "#ffd9a0" });
+  }
+  function axOnKill(e) {
+    const k = e.axKill;
+    e.axKill = null;
+    if (online.enabled || !Array.isArray(game.axfx)) return;
+    if (e.axFrz > 0) {
+      axShatter(e);
+      return;
+    }
+    if (!k || game.time - k.t > 0.35 || k.consume) return;
+    if (k.cut) axSlice(e, k);
+    else if (k.burst && !PERF.lite) {
+      ring(e.x, e.y, k.burst, e.r * 2.6, 0.3, 3);
+      sparks(e.x, e.y, k.burst, 8, 0, Math.PI);
+    }
+  }
+
+  // ---- per frame ----
+  function updateArsenal(dt, ship = game.player) {
+    if (!Array.isArray(game.axfx)) game.axfx = [];
+    if (ship && ship.ax) {
+      const st = ship.ax;
+      st.kick = st.kick > 0.01 ? st.kick * Math.exp(-dt * 9) : 0;
+    }
+    if (!game.axfx.length) return;
+    for (const f of game.axfx) {
+      f.t += dt;
+      if (f.type === "hole") axUpdateHole(f, dt);
+      else if (f.type === "arc") {
+        f.roll -= dt;
+        for (const L of f.links) {
+          if (L.b && !L.b.dead) {
+            L.bx = L.b.x;
+            L.by = L.b.y;
+          }
+          if (L.a && !L.a.dead) {
+            L.ax = L.a.x;
+            L.ay = L.a.y;
+          }
+        }
+      } else if (f.type === "fwave") {
+        f.r += 1150 * dt;
+        for (const e of game.enemies) {
+          if (f.hit.has(e) || !enemyHittable(e)) continue;
+          if (Math.hypot(e.x - f.x, e.y - f.y) > f.r) continue;
+          f.hit.add(e);
+          axFreeze(e, 1.7);
+        }
+        for (const shot of game.enemyShots) if (Math.abs(Math.hypot(shot.x - f.x, shot.y - f.y) - f.r) < 18) shot.dead = true;
+        if (f.r >= f.max) f.t = f.life;
+      } else if (f.type === "spectrum") {
+        const src = f.src;
+        if (src && src.ax) {
+          const p = axMuzzle(src, "psplit");
+          const u = clamp((f.t - 0.22) / 0.62, 0, 1);
+          f.ang = p.a + (f.t < 0.22 ? 0 : -0.5 + u);
+          f.px = p.x;
+          f.py = p.y;
+          f.tick -= dt;
+          if (f.t >= 0.22 && f.t <= 0.92 && f.tick <= 0) {
+            f.tick = 0.07;
+            axRay(p.x, p.y, f.ang, f.reach, 34, f.dmg, "#ffffff");
+            if (src === game.player && !previewGear) game.shake = Math.max(game.shake || 0, save.shake ? 3 : 0);
+          }
+        }
+      } else if (f.type === "ice") {
+        for (const s of f.shards) {
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.vy += 220 * dt;
+          s.vx *= 1 - dt * 0.8;
+          s.rot += s.vr * dt;
+        }
+      }
+    }
+    game.axfx = game.axfx.filter((f) => f.t < f.life);
+  }
+
+  // ---- drawing: effects ----
+  function axBoltPts(x1, y1, x2, y2, disp, detail) {
+    let pts = [x1, y1, x2, y2];
+    let d = disp;
+    for (let it = 0; it < detail; it += 1) {
+      const np = [pts[0], pts[1]];
+      for (let i = 0; i < pts.length - 2; i += 2) {
+        const ax = pts[i], ay = pts[i + 1], bx = pts[i + 2], by = pts[i + 3];
+        const nx = -(by - ay), ny = bx - ax;
+        const l = Math.hypot(nx, ny) || 1;
+        const o = (Math.random() * 2 - 1) * d;
+        np.push((ax + bx) / 2 + (nx / l) * o, (ay + by) / 2 + (ny / l) * o, bx, by);
+      }
+      pts = np;
+      d *= 0.55;
+    }
+    return pts;
+  }
+  function axStrokePts(pts, width, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+    ctx.stroke();
+  }
+  function axBolt(x1, y1, x2, y2, w, k, branch) {
+    const L = Math.hypot(x2 - x1, y2 - y1);
+    const pts = axBoltPts(x1, y1, x2, y2, L * 0.17, PERF.lite ? 3 : 4);
+    axStrokePts(pts, 7 * w, `rgba(150,110,255,${0.3 * k})`);
+    axStrokePts(pts, 3 * w, `rgba(170,210,255,${0.85 * k})`);
+    axStrokePts(pts, 1.3 * w, `rgba(255,255,255,${k})`);
+    if (branch && !PERF.lite && pts.length > 8) {
+      const i = 2 + 2 * Math.floor(Math.random() * (pts.length / 2 - 3));
+      const a = Math.atan2(y2 - y1, x2 - x1) + (Math.random() - 0.5) * 1.8;
+      const l = 20 + Math.random() * 50;
+      const bp = axBoltPts(pts[i], pts[i + 1], pts[i] + Math.cos(a) * l, pts[i + 1] + Math.sin(a) * l, l * 0.25, 2);
+      axStrokePts(bp, 1.6 * w, `rgba(170,210,255,${0.7 * k})`);
+      axStrokePts(bp, 0.7 * w, `rgba(255,255,255,${0.8 * k})`);
+    }
+  }
+
+  function axDrawRail(f) {
+    const a = f.t;
+    const k = 1 - a / f.life;
+    const x0 = f.x0;
+    const x1 = W + 60;
+    const y = f.y;
+    const big = f.big;
+    ctx.fillStyle = `rgba(60,170,255,${0.26 * k})`;
+    ctx.fillRect(x0, y - 13 * big * k - 2, x1 - x0, 26 * big * k + 4);
+    const step = PERF.lite ? 12 : 6;
+    for (let h = 0; h < 2; h += 1) {
+      ctx.strokeStyle = h ? `rgba(230,250,255,${0.9 * k})` : `rgba(120,230,255,${0.9 * k})`;
+      ctx.lineWidth = 1.8 * big;
+      ctx.beginPath();
+      const rad = (3.5 + a * 30) * big;
+      for (let x = x0; x <= x1; x += step) {
+        const p = (x - x0) * 0.075 - a * 30 + h * Math.PI;
+        const yy = y + Math.sin(p) * rad * Math.min(1, (x - x0) / 30);
+        if (x === x0) ctx.moveTo(x, yy);
+        else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+    ctx.strokeStyle = `rgba(170,235,255,${0.55 * k})`;
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 12; i += 1) {
+      const x = x0 + 46 + i * 90;
+      if (x > W + 30) break;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 2.5 + a * 14, (8 + a * 64) * big, 0, 0, AX_TAU);
+      ctx.stroke();
+    }
+    if (a < 0.2) {
+      const kk = 1 - a / 0.2;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x0, y - (3 * big * kk + 0.6), x1 - x0, 6 * big * kk + 1.2);
+      ctx.fillStyle = `rgba(255,60,90,${0.5 * kk})`;
+      ctx.fillRect(x0, y + 3 * big, x1 - x0, 1.5);
+      ctx.fillStyle = `rgba(60,120,255,${0.5 * kk})`;
+      ctx.fillRect(x0, y - 3 * big - 1.5, x1 - x0, 1.5);
+    }
+    glowAt(x0, y, (26 + 40 * k) * big, "#7fdcff", 0.7 * k);
+  }
+
+  function axDrawArc(f) {
+    const k = (0.65 + 0.35 * Math.random()) * clamp((f.life - f.t) / 0.12, 0, 1);
+    const src = f.src && f.src.ax ? axPoint(f.src, 2, -38) : null;
+    for (const L of f.links) {
+      const x1 = L.a ? L.ax : src ? src.x : L.bx;
+      const y1 = L.a ? L.ay : src ? src.y : L.by;
+      axBolt(x1, y1, L.bx, L.by, f.w, k, true);
+      glowAt(L.bx, L.by, 22 * f.w, "#b48cff", 0.6 * k);
+    }
+    if (f.storm && src && !PERF.lite) {
+      for (let i = 0; i < 3; i += 1) {
+        const an = Math.random() * AX_TAU;
+        const l = 60 + Math.random() * 120;
+        axBolt(src.x, src.y, src.x + Math.cos(an) * l, src.y + Math.sin(an) * l, 0.55, 0.7 * k, false);
+      }
+    }
+  }
+
+  function axDrawBeamCryo(ship) {
+    const st = ship.ax;
+    const now = game.time;
+    const m = axMuzzle(ship, "cryo");
+    const ang = st.cryoA ?? m.a;
+    const reach = 560 * axReach();
+    const fl = 0.85 + 0.15 * Math.sin(now * 60);
+    const on = clamp((now - st.beamOn) / 0.08, 0, 1);
+    const L = reach * on;
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.rotate(ang);
+    ctx.fillStyle = `rgba(90,170,255,${0.13 * fl})`;
+    ctx.fillRect(0, -20, L, 40);
+    ctx.fillStyle = `rgba(150,225,255,${0.2 * fl})`;
+    ctx.fillRect(0, -10, L, 20);
+    const step = PERF.lite ? 16 : 8;
+    for (let s = 0; s < 3; s += 1) {
+      ctx.strokeStyle = s === 1 ? "rgba(255,255,255,0.9)" : "rgba(170,235,255,0.85)";
+      ctx.lineWidth = s === 1 ? 2.2 : 1.5;
+      ctx.beginPath();
+      for (let x = 0; x <= L; x += step) {
+        const yy = Math.sin(x * 0.05 - now * 26 + s * 2.1) * (3.5 + Math.min(1, x / 60) * 3);
+        if (x === 0) ctx.moveTo(x, yy);
+        else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+    glowAt(m.x, m.y, 34, "#aaeeff", 0.9);
+    glowAt(m.x + Math.cos(ang) * L, m.y + Math.sin(ang) * L, 26, "#cff6ff", 0.55 * fl);
+  }
+
+  function axDrawBeamPrism(ship) {
+    const st = ship.ax;
+    const now = game.time;
+    const p = axMuzzle(ship, "psplit");
+    const reach = 680 * axReach();
+    const on = clamp((now - st.beamOn) / 0.1, 0, 1);
+    const { S, C } = axFan(st, now);
+    const lite = PERF.lite;
+    for (let i = 0; i < 7; i += 1) {
+      const a = p.a + C + ((i - 3) / 3) * S;
+      const ex = p.x + Math.cos(a) * reach * on;
+      const ey = p.y + Math.sin(a) * reach * on;
+      const c = AX_SPEC[i];
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(ex, ey);
+      if (!lite) {
+        ctx.strokeStyle = rgba(c, 0.28);
+        ctx.lineWidth = 10;
+        ctx.stroke();
+      }
+      ctx.strokeStyle = rgba(c, 0.95);
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.75)";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+    }
+    glowAt(p.x, p.y, 30, "#ffffff", 0.9);
+  }
+
+  function axDrawSpectrum(f) {
+    if (f.px === undefined) return;
+    const t = f.t;
+    if (t < 0.22) {
+      // the seven rays fold into one
+      const S = 0.32 * (1 - t / 0.22);
+      for (let i = 0; i < 7; i += 1) {
+        const a = f.ang + ((i - 3) / 3) * S;
+        ctx.strokeStyle = rgba(AX_SPEC[i], 0.9);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(f.px, f.py);
+        ctx.lineTo(f.px + Math.cos(a) * f.reach, f.py + Math.sin(a) * f.reach);
+        ctx.stroke();
+      }
+      glowAt(f.px, f.py, 40 + t * 200, "#ffffff", 0.9);
+      return;
+    }
+    const k = clamp((t - 0.22) / 0.06, 0, 1) * clamp((f.life - t) / 0.14, 0, 1);
+    const w = 30 * k * (1 + 0.1 * Math.sin(t * 70));
+    ctx.save();
+    ctx.translate(f.px, f.py);
+    ctx.rotate(f.ang);
+    const L = f.reach;
+    const g = ctx.createLinearGradient(0, -w, 0, w);
+    AX_SPEC.forEach((c, i) => g.addColorStop(i / 6, rgba(c, 0.55 * k)));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, -w, L, w * 2);
+    ctx.fillStyle = `rgba(255,255,255,${0.95 * k})`;
+    ctx.fillRect(0, -w * 0.32, L, w * 0.64);
+    ctx.restore();
+    glowAt(f.px, f.py, 70 * k + 10, "#ffffff", 0.9 * k);
+  }
+
+  function axDrawHole(f) {
+    if (f.r <= 0.5) return;
+    const r = f.r;
+    const rx = r * 2.7;
+    const ry = r * 0.62;
+    glowAt(f.x, f.y, r * 5, "#9046ff", 0.35);
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, r * 2.1, 0, AX_TAU);
+    ctx.stroke();
+    const disk = (front) => {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(-0.18);
+      const a0 = front ? 0 : Math.PI;
+      const a1 = front ? Math.PI : AX_TAU;
+      const rings = [[1.18, r * 0.75, "rgba(150,60,255,0.45)"], [1.0, r * 0.42, "rgba(255,140,80,0.7)"], [0.86, r * 0.16, "rgba(255,240,210,0.95)"]];
+      for (const [kk, lw, c] of rings) {
+        ctx.strokeStyle = c;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * kk, ry * kk, 0, a0, a1);
+        ctx.stroke();
+      }
+      if (!PERF.lite) {
+        ctx.strokeStyle = "rgba(255,225,190,0.6)";
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 18; i += 1) {
+          const a = ((i / 18) * AX_TAU + f.t * 2.6 * (1 + (i % 3) * 0.25)) % AX_TAU;
+          if (a < a0 || a > a1) continue;
+          const rr = 0.92 + (i % 4) * 0.09;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx * rr, ry * rr, 0, a, Math.min(a1, a + 0.35));
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    };
+    ctx.globalCompositeOperation = "lighter";
+    disk(false);
+    // light from everything around spirals in
+    const n = PERF.lite ? 8 : 18;
+    for (let i = 0; i < n; i += 1) {
+      const u = (i * 0.618 + f.seed + f.t * 0.9) % 1;
+      const pr = f.pull * 0.95 * (1 - u) + r;
+      const pa = i * 2.4 + f.t * (1.2 + 160 / Math.max(20, pr));
+      const x = f.x + Math.cos(pa) * pr;
+      const y = f.y + Math.sin(pa) * pr * 0.8;
+      const x2 = f.x + Math.cos(pa - 0.12) * (pr + 10);
+      const y2 = f.y + Math.sin(pa - 0.12) * (pr + 10) * 0.8;
+      ctx.strokeStyle = i % 2 ? "rgba(255,170,90,0.8)" : "rgba(190,110,255,0.8)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+    axHoleFront(f, disk);
+    // remembered so the core can be painted black again after the bloom pass
+    // (bloom from the bright ring would otherwise fog it grey)
+    f.mat = ctx.getTransform ? ctx.getTransform() : null;
+    f.disk = disk;
+    if (f.eaten > 0) {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.font = "900 15px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      upright(f.x, Math.max(20, f.y - f.pull * 0.42), () => {
+        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        ctx.fillText(`CONSUMED x${f.eaten}`, 2, 2);
+        ctx.fillStyle = "#e8c8ff";
+        ctx.fillText(`CONSUMED x${f.eaten}`, 0, 0);
+      });
+      ctx.globalCompositeOperation = "lighter";
+    }
+  }
+
+  function axHoleFront(f, disk) {
+    const r = f.r;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#000000";
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, r, 0, AX_TAU);
+    ctx.fill();
+    ctx.globalCompositeOperation = "lighter";
+    disk(true);
+    ctx.strokeStyle = "rgba(255,225,190,0.9)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, r * 1.08, 0, AX_TAU);
+    ctx.stroke();
+  }
+  // after bloomPass(): the black cores and the rings in front of them again
+  function axAfterBloom() {
+    if (!Array.isArray(game.axfx) || !game.axfx.length || !bloomOn()) return;
+    let any = false;
+    for (const f of game.axfx) {
+      if (f.type !== "hole" || !f.mat || !f.disk || f.r <= 0.5 || f.t >= f.life) continue;
+      if (!any) {
+        any = true;
+        ctx.save();
+      }
+      ctx.setTransform(f.mat);
+      axHoleFront(f, f.disk);
+    }
+    if (any) ctx.restore();
+  }
+
+  function axDrawRays(f) {
+    const k = 1 - f.t / f.life;
+    const n = PERF.lite ? 12 : 20;
+    const L = Math.hypot(W, H);
+    for (let i = 0; i < n; i += 1) {
+      const a = (i / n) * AX_TAU + f.t * 0.4;
+      ctx.fillStyle = i % 2 ? `rgba(230,180,255,${0.32 * k})` : `rgba(255,255,255,${0.32 * k})`;
+      ctx.beginPath();
+      ctx.moveTo(f.x, f.y);
+      ctx.lineTo(f.x + Math.cos(a - 0.035) * L, f.y + Math.sin(a - 0.035) * L);
+      ctx.lineTo(f.x + Math.cos(a + 0.035) * L, f.y + Math.sin(a + 0.035) * L);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function axDrawSlice(f) {
+    const t = f.t;
+    const a = clamp((f.life - t) / 0.3, 0, 1);
+    const sep = f.sp * t * (1 - t * 0.35);
+    const half = 96 / f.res;
+    const hot = clamp(1 - t / 0.35, 0, 1);
+    for (let h = 0; h < 2; h += 1) {
+      const sgn = h ? 1 : -1;
+      const dx = f.cut === "v" ? sgn * sep : 0;
+      const dy = f.cut === "h" ? sgn * sep : 0;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(f.x + f.vx * t + dx, f.y + f.vy * t + dy + 40 * t * t);
+      ctx.rotate(sgn * f.spin * t * 0.5);
+      if (f.cut === "h") {
+        ctx.drawImage(f.c, 0, h ? 96 : 0, 192, 96, -half, h ? 0 : -half, half * 2, half);
+      } else {
+        ctx.drawImage(f.c, h ? 96 : 0, 0, 96, 192, h ? 0 : -half, -half, half, half * 2);
+      }
+      if (hot > 0) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = rgba(f.edge, hot);
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        if (f.cut === "h") {
+          ctx.moveTo(-half * 0.55, 0);
+          ctx.lineTo(half * 0.55, 0);
+        } else {
+          ctx.moveTo(0, -half * 0.55);
+          ctx.lineTo(0, half * 0.55);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function axDrawIce(f) {
+    const a = clamp((f.life - f.t) / 0.4, 0, 1);
+    for (const s of f.shards) {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "rgba(205,240,255,0.75)";
+      ctx.strokeStyle = "rgba(255,255,255,0.95)";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(s.s, 0);
+      ctx.lineTo(0, s.s * 0.45);
+      ctx.lineTo(-s.s * 0.8, 0);
+      ctx.lineTo(0, -s.s * 0.45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function axDrawWave(f) {
+    const k = clamp(1 - f.r / f.max, 0, 1);
+    ctx.strokeStyle = `rgba(200,245,255,${0.8 * k})`;
+    ctx.lineWidth = 8 * k + 2;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, AX_TAU);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(255,255,255,${0.6 * k})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, Math.max(0, f.r - 14), 0, AX_TAU);
+    ctx.stroke();
+  }
+
+  // everything in game.axfx, plus the live beams of the ships that own them
+  function drawArsenalFx(ships) {
+    if (!Array.isArray(game.axfx)) return;
+    const list = game.axfx;
+    ctx.save();
+    for (const f of list) if (f.type === "slice") axDrawSlice(f);
+    ctx.globalCompositeOperation = "lighter";
+    for (const f of list) {
+      if (f.type === "rail") axDrawRail(f);
+      else if (f.type === "arc") axDrawArc(f);
+      else if (f.type === "fwave") axDrawWave(f);
+      else if (f.type === "spectrum") axDrawSpectrum(f);
+      else if (f.type === "rays") axDrawRays(f);
+    }
+    for (const f of list) if (f.type === "hole") axDrawHole(f);
+    ctx.globalCompositeOperation = "source-over";
+    for (const f of list) if (f.type === "ice") axDrawIce(f);
+    ctx.globalCompositeOperation = "lighter";
+    for (const ship of ships) {
+      const st = ship && ship.ax;
+      if (!st || game.time - st.beamT > 0.14) continue;
+      if (st.kind === "cryo") axDrawBeamCryo(ship);
+      else if (st.kind === "psplit" && !list.some((f) => f.type === "spectrum" && f.src === ship)) axDrawBeamPrism(ship);
+    }
+    for (const f of list) {
+      if (f.type !== "tint") continue;
+      ctx.fillStyle = rgba(f.color, f.a * (1 - f.t / f.life) * (0.6 + 0.4 * Math.random()));
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+  }
+
+  // enemies under one of these guns' spells (called from drawEnemyShip, in the
+  // enemy's own space, after its body is drawn)
+  function axDrawEnemyStatus(e, r) {
+    if (e.axIce > 0.02) {
+      const f = e.axIce;
+      const R = r * 1.25;
+      ctx.save();
+      ctx.fillStyle = `rgba(190,235,255,${0.24 * f})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, R * 1.05, R * 0.85, 0, 0, AX_TAU);
+      ctx.fill();
+      const n = PERF.lite ? 6 : 9;
+      ctx.strokeStyle = `rgba(255,255,255,${0.85 * f})`;
+      ctx.fillStyle = `rgba(215,245,255,${0.45 * f})`;
+      ctx.lineWidth = 0.9;
+      for (let i = 0; i < n; i += 1) {
+        const a = (i / n) * AX_TAU + (i % 3) * 0.3;
+        const L = R * (0.6 + ((i * 7) % 5) * 0.16) * f;
+        const wd = 0.16 + (i % 2) * 0.08;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a - wd) * R * 0.35, Math.sin(a - wd) * R * 0.35);
+        ctx.lineTo(Math.cos(a) * L, Math.sin(a) * L);
+        ctx.lineTo(Math.cos(a + wd) * R * 0.35, Math.sin(a + wd) * R * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (e.axFrz > 0 && e.maxHp && e.hp < e.maxHp * 0.6) {
+        // cracks spread as it weakens
+        const c = clamp(1 - e.hp / (e.maxHp * 0.6), 0, 1);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(255,255,255,${0.9 * c})`;
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 4; i += 1) {
+          const a = i * 1.7 + 0.4;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * R * 0.5 * c + Math.sin(a) * 3, Math.sin(a) * R * 0.5 * c - Math.cos(a) * 3);
+          ctx.lineTo(Math.cos(a + 0.2) * R * c, Math.sin(a + 0.2) * R * c);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    if (e.axZap > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      glowAt(0, 0, r * 1.9, "#a890ff", 0.5);
+      const k = Math.min(1, e.axZap * 4);
+      for (let i = 0; i < (PERF.lite ? 1 : 2); i += 1) {
+        const a = Math.random() * AX_TAU;
+        const a2 = a + 1 + Math.random() * 2;
+        axBolt(Math.cos(a) * r, Math.sin(a) * r, Math.cos(a2) * r * 0.9, Math.sin(a2) * r * 0.9, 0.45, k, false);
+      }
+      ctx.restore();
+    }
+  }
+
+  // ---- drawing: the guns on the rocket ----
+  const AX_CHROME = [205, 212, 224];
+  const AX_GOLD = [235, 180, 60];
+  const AX_COPPER = [210, 120, 60];
+  const AX_DARK = [46, 50, 60];
+  const axSprites = new Map();
+  function axMix(c, t, k) {
+    return `rgb(${Math.round(c[0] + (t - c[0]) * k)},${Math.round(c[1] + (t - c[1]) * k)},${Math.round(c[2] + (t - c[2]) * k)})`;
+  }
+  function axPaint(g, c, y0, y1) {
+    const gr = g.createLinearGradient(0, y0, 0, y1);
+    gr.addColorStop(0, axMix(c, 255, 0.45));
+    gr.addColorStop(0.42, `rgb(${c[0]},${c[1]},${c[2]})`);
+    gr.addColorStop(0.8, axMix(c, 0, 0.45));
+    gr.addColorStop(1, axMix(c, 0, 0.7));
+    return gr;
+  }
+  // one glossy part: fill, a shine band across the top, a dark outline
+  function axPart(g, x, y, w, h, r, c, gloss = true) {
+    roundRect(g, x, y, w, h, Math.min(r, w / 2, h / 2));
+    g.fillStyle = axPaint(g, c, y, y + h);
+    g.fill();
+    if (gloss) {
+      g.save();
+      g.clip();
+      const gr = g.createLinearGradient(0, y, 0, y + h * 0.45);
+      gr.addColorStop(0, "rgba(255,255,255,0.6)");
+      gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr;
+      g.fillRect(x - 2, y, w + 4, h * 0.45);
+      g.fillStyle = "rgba(255,255,255,0.8)";
+      g.fillRect(x - 2, y + h * 0.16, w + 4, Math.max(0.6, h * 0.06));
+      g.restore();
+    }
+    g.strokeStyle = "rgba(6,6,12,0.95)";
+    g.lineWidth = 1;
+    g.stroke();
+  }
+  // static body of each gun, painted once (dynamic parts are drawn on top each frame)
+  const AX_BOX = { gauss: [-26, -14, 108, 28], tarc: [-24, -50, 86, 62], cryo: [-24, -12, 102, 24], bhole: [-26, -14, 90, 28], psplit: [-24, -12, 74, 24], ripper: [-24, -16, 80, 32] };
+  function axSprite(kind) {
+    let s = axSprites.get(kind);
+    if (s) return s;
+    const box = AX_BOX[kind];
+    const K = 4;
+    const c = makeCanvas(Math.ceil(box[2] * K), Math.ceil(box[3] * K));
+    const g = c.getContext("2d");
+    g.setTransform(K, 0, 0, K, -box[0] * K, -box[1] * K);
+    if (kind === "gauss") {
+      axPart(g, -24, -11, 38, 22, 7, [35, 85, 165]);
+      axPart(g, -17, -11, 4, 22, 1, [235, 240, 250]);
+      g.fillStyle = "#070b14";
+      g.fillRect(12, -4.5, 62, 9);
+      axPart(g, 10, -9, 66, 4.5, 1.5, AX_CHROME);
+      axPart(g, 10, 4.5, 66, 4.5, 1.5, AX_CHROME);
+      for (let i = 0; i < 5; i += 1) axPart(g, 18 + i * 12.5 - 2.6, -12, 5.2, 24, 1.6, AX_COPPER);
+      axPart(g, 74, -11, 4, 22, 1.2, [70, 80, 100]);
+    } else if (kind === "tarc") {
+      axPart(g, -22, -10, 42, 20, 7, [28, 30, 72]);
+      axPart(g, -14, -10, 3, 20, 1, [170, 130, 255], false);
+      axPart(g, -8, -10, 3, 20, 1, [170, 130, 255], false);
+      axPart(g, 18, -4.5, 28, 9, 2, AX_CHROME);
+      axPart(g, 44, -9, 14, 3.4, 1, AX_COPPER, false);
+      axPart(g, 44, 5.6, 14, 3.4, 1, AX_COPPER, false);
+      axPart(g, -1, -30, 6, 20, 2, [95, 95, 120]);
+      g.strokeStyle = `rgb(${AX_COPPER})`;
+      g.lineWidth = 1.6;
+      for (let k = 0; k < 4; k += 1) {
+        g.beginPath();
+        g.ellipse(2, -14 - k * 4.2, 7, 1.8, 0, 0, AX_TAU);
+        g.stroke();
+      }
+      const sg = g.createRadialGradient(-1, -42, 1, 2, -38, 9.5);
+      sg.addColorStop(0, "#ffffff");
+      sg.addColorStop(0.35, "#c9cfe0");
+      sg.addColorStop(1, "#3b3f55");
+      g.fillStyle = sg;
+      g.beginPath();
+      g.arc(2, -38, 9.5, 0, AX_TAU);
+      g.fill();
+      g.strokeStyle = "#06060c";
+      g.lineWidth = 1;
+      g.stroke();
+    } else if (kind === "cryo") {
+      axPart(g, -22, -10, 38, 20, 7, [226, 234, 246]);
+      axPart(g, -15, -10, 3, 20, 1, [40, 140, 255], false);
+      axPart(g, -9, -10, 3, 20, 1, [40, 140, 255], false);
+      g.beginPath();
+      g.moveTo(14, -8);
+      g.lineTo(62, -6);
+      g.lineTo(74, 0);
+      g.lineTo(62, 6);
+      g.lineTo(14, 8);
+      g.closePath();
+      const cg = g.createLinearGradient(0, -8, 0, 8);
+      cg.addColorStop(0, "rgba(235,252,255,0.95)");
+      cg.addColorStop(0.45, "rgba(120,210,255,0.78)");
+      cg.addColorStop(1, "rgba(30,90,200,0.92)");
+      g.fillStyle = cg;
+      g.fill();
+      g.strokeStyle = "rgba(255,255,255,0.9)";
+      g.lineWidth = 0.9;
+      g.stroke();
+      g.strokeStyle = "rgba(255,255,255,0.55)";
+      g.beginPath();
+      g.moveTo(14, -2.5);
+      g.lineTo(66, -2);
+      g.moveTo(14, 2.5);
+      g.lineTo(66, 2);
+      g.stroke();
+      axPart(g, 24, -10, 4.5, 20, 1.2, AX_CHROME);
+      axPart(g, 46, -9, 4.5, 18, 1.2, AX_CHROME);
+    } else if (kind === "bhole") {
+      axPart(g, -24, -12, 42, 24, 8, [44, 40, 62]);
+      axPart(g, -16, -12, 3, 24, 1, [180, 90, 255], false);
+      axPart(g, 36, -6.5, 22, 13, 3, [62, 56, 84]);
+      axPart(g, 56, -9, 5, 18, 1.5, [180, 90, 255]);
+    } else if (kind === "psplit") {
+      axPart(g, -22, -10, 38, 20, 7, [244, 244, 252]);
+      const sg = g.createLinearGradient(-16, 0, 12, 0);
+      AX_SPEC.forEach((cc, i) => sg.addColorStop(i / 6, cc));
+      g.fillStyle = sg;
+      g.fillRect(-16, -2.2, 28, 4.4);
+      axPart(g, 14, -4.5, 30, 9, 2, AX_CHROME);
+      axPart(g, 42, -7, 4, 14, 1, AX_GOLD);
+      g.strokeStyle = "rgba(255,255,255,0.35)";
+      g.lineWidth = 1;
+      g.beginPath();
+      g.arc(58, 0, 14, 0, AX_TAU);
+      g.stroke();
+    } else if (kind === "ripper") {
+      const dg = g.createRadialGradient(-12, -4, 1, -8, 0, 14);
+      dg.addColorStop(0, "#9aa3b5");
+      dg.addColorStop(1, "#2b303c");
+      g.fillStyle = dg;
+      g.beginPath();
+      g.arc(-8, 0, 14, 0, AX_TAU);
+      g.fill();
+      g.strokeStyle = `rgb(${AX_GOLD})`;
+      g.lineWidth = 2;
+      g.stroke();
+      axPart(g, 4, -7.5, 46, 15, 3, [255, 140, 40]);
+      axPart(g, 4, -2, 46, 4, 1, AX_DARK, false);
+      g.fillStyle = "rgba(255,190,90,0.85)";
+      g.fillRect(8, -0.8, 40, 1.6);
+      axPart(g, 48, -9, 4, 18, 1.2, AX_CHROME);
+    }
+    s = { c, x: box[0], y: box[1], w: box[2], h: box[3] };
+    axSprites.set(kind, s);
+    return s;
+  }
+  // the saw blade, painted once and spun with drawImage
+  let axBladeSprite = null;
+  function axBlade() {
+    if (axBladeSprite) return axBladeSprite;
+    const R = 24;
+    const K = 3;
+    const c = makeCanvas(R * 2 * K, R * 2 * K);
+    const g = c.getContext("2d");
+    g.setTransform(K, 0, 0, K, R * K, R * K);
+    const r = R - 1;
+    g.beginPath();
+    const n = 12;
+    for (let k = 0; k < n; k += 1) {
+      const a0 = (k / n) * AX_TAU;
+      const a1 = ((k + 0.5) / n) * AX_TAU;
+      g.lineTo(Math.cos(a0) * r * 0.78, Math.sin(a0) * r * 0.78);
+      g.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+    }
+    g.closePath();
+    const gr = g.createRadialGradient(-r * 0.3, -r * 0.3, 1, 0, 0, r);
+    gr.addColorStop(0, "#ffffff");
+    gr.addColorStop(0.5, "#b8c2d2");
+    gr.addColorStop(1, "#4a5264");
+    g.fillStyle = gr;
+    g.fill();
+    g.strokeStyle = "#0a0c12";
+    g.lineWidth = 1;
+    g.stroke();
+    g.fillStyle = `rgb(${AX_GOLD})`;
+    g.beginPath();
+    g.arc(0, 0, r * 0.28, 0, AX_TAU);
+    g.fill();
+    g.fillStyle = "#1a1d26";
+    for (let k = 0; k < 3; k += 1) {
+      const a = k * 2.094;
+      g.beginPath();
+      g.arc(Math.cos(a) * r * 0.52, Math.sin(a) * r * 0.52, r * 0.1, 0, AX_TAU);
+      g.fill();
+    }
+    axBladeSprite = { c, R };
+    return axBladeSprite;
+  }
+  function axDrawBlade(x, y, r, ang, hot) {
+    const b = axBlade();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.drawImage(b.c, -r, -r, r * 2, r * 2);
+    ctx.restore();
+    if (hot > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = `rgba(255,170,60,${hot})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.03, 0, AX_TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // one gun in its own model space (x forward); ship = the rocket carrying it
+  function axDrawGunModel(ship, kind, alpha = 1) {
+    const st = axState(ship);
+    const now = game.time;
+    const s = axSprite(kind);
+    const kick = st.kick * 6;
+    // charge: how far the next shot has charged (beams: whether they are on)
+    const rate = ship.fxRate || 0.5;
+    const charge = clamp(1 - (ship.cooldown || 0) / rate, 0, 1);
+    const firing = now - st.beamT < 0.14;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(-kick, 0);
+    ctx.drawImage(s.c, s.x, s.y, s.w, s.h);
+    ctx.globalCompositeOperation = "lighter";
+    if (kind === "gauss") {
+      const ch = charge * charge;
+      if (ch > 0.05) {
+        ctx.fillStyle = `rgba(200,245,255,${0.55 * ch})`;
+        ctx.fillRect(12, -2.2, 62, 4.4);
+      }
+      for (let i = 0; i < 5; i += 1) {
+        const on = clamp(charge * 5 - i, 0, 1);
+        if (on > 0) glowAt(18 + i * 12.5, 0, 13, "#5adcff", on);
+      }
+      if (charge > 0.6 && !PERF.lite) {
+        ctx.strokeStyle = `rgba(200,245,255,${(charge - 0.6) * 2})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        const x = 14 + Math.random() * 56;
+        ctx.moveTo(x, -4.5);
+        for (let k = 1; k <= 4; k += 1) ctx.lineTo(x + (Math.random() - 0.5) * 5, -4.5 + k * 2.25);
+        ctx.stroke();
+      }
+    } else if (kind === "tarc") {
+      glowAt(2, -38, 16 + charge * 22, "#aa82ff", 0.45 + charge * 0.5);
+      if (!PERF.lite) {
+        ctx.strokeStyle = "rgba(215,205,255,0.9)";
+        ctx.lineWidth = 1;
+        const n = 1 + Math.floor(charge * 3);
+        for (let i = 0; i < n; i += 1) {
+          const a = Math.random() * AX_TAU;
+          let x = 2 + Math.cos(a) * 9.5;
+          let y = -38 + Math.sin(a) * 9.5;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          const L = 6 + Math.random() * (8 + charge * 14);
+          for (let k = 0; k < 4; k += 1) {
+            x += (Math.cos(a) * L) / 4 + (Math.random() - 0.5) * 5;
+            y += (Math.sin(a) * L) / 4 + (Math.random() - 0.5) * 5;
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+    } else if (kind === "cryo") {
+      if (firing) {
+        ctx.fillStyle = "rgba(170,240,255,0.55)";
+        ctx.fillRect(16, -2, 56, 4);
+        glowAt(72, 0, 18, "#96e6ff", 1);
+      } else glowAt(72, 0, 8, "#96e6ff", 0.5);
+    } else if (kind === "bhole") {
+      const cx = 24;
+      glowAt(cx, 0, 18 + charge * 20, "#b45aff", 0.6 + charge * 0.4);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#000000";
+      ctx.beginPath();
+      ctx.arc(cx, 0, 7.5, 0, AX_TAU);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(225,175,255,0.9)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      const spn = now * (3 + charge * 12);
+      ctx.strokeStyle = "rgba(210,160,255,0.95)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(cx, 0, Math.abs(Math.cos(spn)) * 13 + 1.5, 13, 0, 0, AX_TAU);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,230,255,0.8)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(cx, 0, 13, Math.abs(Math.cos(spn * 1.3 + 1)) * 13 + 1.5, 0, 0, AX_TAU);
+      ctx.stroke();
+    } else if (kind === "psplit") {
+      const rot = now * (firing ? 7 : 1.2);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.save();
+      ctx.translate(58, 0);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      for (let k = 0; k < 3; k += 1) {
+        const a = -Math.PI / 2 + k * 2.094;
+        ctx.lineTo(Math.cos(a) * 10, Math.sin(a) * 10);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(225,235,255,0.7)";
+      ctx.fill();
+      const eg = ctx.createLinearGradient(-10, 0, 10, 0);
+      AX_SPEC.forEach((cc, i) => eg.addColorStop(i / 6, cc));
+      ctx.strokeStyle = eg;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+      ctx.globalCompositeOperation = "lighter";
+      if (firing) glowAt(58, 0, 30, "#ffffff", 0.9);
+    } else if (kind === "ripper") {
+      const spn = now * (8 + charge * 30);
+      ctx.save();
+      ctx.translate(-8, 0);
+      ctx.rotate(spn * 0.25);
+      ctx.strokeStyle = "rgba(255,190,90,0.85)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let k = 0; k < 6; k += 1) {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(k * 1.047) * 11, Math.sin(k * 1.047) * 11);
+      }
+      ctx.stroke();
+      ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
+      if (charge > 0.35) axDrawBlade(57, 0, 8, spn, 0.4 + charge * 0.4);
+    }
+    ctx.restore();
+  }
+
+  // a new gun drops onto the rocket: hologram outline, then it clamps down
+  function axMountAnim(ship, kind) {
+    const st = axState(ship);
+    if (st.mountKind !== kind) {
+      st.mountKind = kind;
+      st.mountT = game.time;
+    }
+    const t = game.time - st.mountT;
+    return t >= 0 && t < 0.75 ? t : -1;
+  }
+
+  // drawn in drawPlayer, inside the rocket's phone scale-up
+  function drawArsenalGun(p, alpha = 1) {
+    const w = currentWeapon();
+    if (!isArsenal(w) || online.enabled) return;
+    const kind = w.kind;
+    const tilt = p.tilt || 0;
+    ctx.save();
+    ctx.translate(p.x - recoilPx(p), p.y);
+    ctx.rotate(tilt * 0.45);
+    ctx.scale(1, 1 - Math.min(0.3, Math.abs(tilt) * 0.4));
+    ctx.scale(AX_SCALE, AX_SCALE);
+    const mt = game.mode === "play" ? axMountAnim(p, kind) : -1;
+    if (mt >= 0) {
+      const u = clamp(mt / 0.5, 0, 1);
+      const c1 = 1.9;
+      const back = 1 + (c1 + 1) * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+      const drop = (1 - back) * -60;
+      if (mt < 0.3) {
+        // the blueprint flickers in first
+        const s = axSprite(kind);
+        ctx.save();
+        ctx.globalAlpha *= 0.5 + 0.5 * Math.sin(game.time * 60);
+        ctx.strokeStyle = "#8ff0ff";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(s.x + 4, s.y + 4, s.w - 8, s.h - 8);
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+      ctx.translate(0, drop);
+      axDrawGunModel(p, kind, alpha * clamp(mt / 0.15, 0, 1));
+      if (mt > 0.45 && !p.axLocked) {
+        p.axLocked = true;
+        const m = axMuzzle(p, kind);
+        ring(m.x - 20, m.y, w.color, 60, 0.35, 3);
+        if (!PERF.lite) sparks(p.x, p.y, "#ffe9a8", 10, 0, Math.PI);
+        playSound("lock");
+      }
+    } else {
+      p.axLocked = false;
+      axDrawGunModel(p, kind, alpha);
+    }
+    ctx.restore();
+  }
+
+  // shop sandbox: the same gun on the preview rocket (already in hull space)
+  function drawArsenalGunLocal(ship, weapon) {
+    if (!isArsenal(weapon)) return;
+    ctx.save();
+    ctx.scale(AX_SCALE, AX_SCALE);
+    axDrawGunModel(ship, weapon.kind, 1);
+    ctx.restore();
+  }
+
+  // hangar thumbnails (about 200 x 120)
+  function axSample(weapon) {
+    if (!isArsenal(weapon)) return false;
+    const kind = weapon.kind;
+    const fake = { x: 0, y: 0, tilt: 0, cooldown: 0, fxRate: 1, ax: { kind, n: 0, hold: 0, beamT: game.time, beamOn: game.time - 1, kick: 0, mountT: -9, mountKind: kind, ric: 0 } };
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    if (kind === "gauss") {
+      ctx.fillStyle = "rgba(60,170,255,0.25)";
+      ctx.fillRect(96, 52, 110, 16);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(96, 58, 110, 4);
+      glowAt(96, 60, 30, "#7fdcff", 0.8);
+    } else if (kind === "tarc") {
+      axBolt(44, 40, 132, 76, 0.9, 1, true);
+      axBolt(132, 76, 178, 42, 0.8, 0.9, false);
+      glowAt(132, 76, 16, "#b48cff", 0.7);
+      glowAt(178, 42, 14, "#b48cff", 0.7);
+    } else if (kind === "cryo") {
+      ctx.fillStyle = "rgba(150,225,255,0.25)";
+      ctx.fillRect(98, 52, 100, 16);
+      ctx.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 98; x <= 198; x += 6) ctx.lineTo(x, 60 + Math.sin(x * 0.12) * 4);
+      ctx.stroke();
+    } else if (kind === "bhole") {
+      ctx.restore();
+      ctx.save();
+      axDrawHole({ x: 160, y: 60, r: 16, R: 16, t: 0.6, pull: 60, eaten: 0, seed: 1 });
+    } else if (kind === "psplit") {
+      for (let i = 0; i < 7; i += 1) {
+        const a = ((i - 3) / 3) * 0.32;
+        ctx.strokeStyle = rgba(AX_SPEC[i], 0.95);
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(94, 60);
+        ctx.lineTo(94 + Math.cos(a) * 110, 60 + Math.sin(a) * 110);
+        ctx.stroke();
+      }
+    } else if (kind === "ripper") {
+      ctx.strokeStyle = "rgba(255,180,90,0.5)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(96, 60);
+      ctx.lineTo(140, 36);
+      ctx.lineTo(178, 80);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalCompositeOperation = "source-over";
+      axDrawBlade(178, 80, 12, 0.4, 0.6);
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.translate(kind === "tarc" ? 40 : 30, kind === "tarc" ? 72 : 60);
+    ctx.scale(0.85, 0.85);
+    axDrawGunModel(fake, kind, 1);
+    ctx.restore();
+    return true;
+  }
+
+  // the projectiles these guns fire
+  function axDrawRound(b) {
+    if (b.kind === "bhole") {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      glowAt(b.x, b.y, 26, "#be6eff", 0.9);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#000000";
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 6, 0, AX_TAU);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(230,180,255,0.9)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+      return true;
+    }
+    if (b.kind === "ripper") {
+      const tr = b.trail || [];
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 2; i < tr.length; i += 2) {
+        const k = 1 - i / tr.length;
+        glowAt(tr[i], tr[i + 1], b.r * (1.6 * k + 0.4), "#ff9a3c", 0.35 * k);
+      }
+      glowAt(b.x, b.y, b.r * 2.4, "#ffb347", 0.45);
+      ctx.restore();
+      axDrawBlade(b.x, b.y, b.r, b.spin || 0, b.mega ? 0.9 : 0.6);
+      return true;
+    }
+    return false;
+  }
+
+  // ===========================================================================
   // LEGEND ARSENAL: Comet Lance / Comet Swarm, Tesla Web, Galaxy Wheel,
   // Black Lotus and Ion Mortar. Each round is a normal bullet with a new kind;
   // these four functions set it up, move it, draw it and handle its hits.
@@ -21344,6 +23143,7 @@
   }
 
   function updateNewGun2(b, dt) {
+    if (axUpdateRound(b, dt || 0.016)) return true;
     if (updateLegend(b, dt || 0.016)) return true;
     if (b.kind === "fireball") {
       if (Math.random() < 0.9) addParticle({ x: b.x - 6, y: b.y + (Math.random() - 0.5) * b.r, vx: -b.vx * 0.25 + (Math.random() - 0.5) * 40, vy: (Math.random() - 0.5) * 50 - 20, life: 0.3 + Math.random() * 0.2, color: ["#fff2b0", "#ff9a2e", "#ff4a1e"][Math.floor(Math.random() * 3)], size: 3 + Math.random() * 4, glow: 12, alpha: 2.4 });
@@ -21380,6 +23180,7 @@
   }
 
   function drawNewGunRound2(b) {
+    if (axDrawRound(b)) return true;
     if (drawLegend(b)) return true;
     if (b.kind === "fireball") {
       ctx.save();
@@ -21406,6 +23207,7 @@
   }
 
   function drawNewGunSample2(weapon, bolt) {
+    if (axSample(weapon)) return true;
     if (sampleLegend(weapon)) return true;
     if (weapon.kind === "fireball") {
       for (const [x, r] of [[60, 8], [130, 12]]) drawNewGunRound2({ kind: "fireball", x, y: 60, r });
@@ -23548,6 +25350,225 @@
       upright(p.x, y, () => ctx.fillText(powerupGlyph(p.type), 0, 1));
     }
     ctx.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  // FX HUD: an animated hull/shield bar (bottom-left) and a rolling distance
+  // odometer, with 10 km milestone pops and a NEW RECORD burst. It reads the
+  // numbers the game already keeps (game.shield, maxRocketHealth, pulse shield,
+  // game.distance, the saved longest distance) and only draws; it never changes
+  // gameplay. It replaces the Life chip, the rocket-health bar and the distance
+  // pill while it is showing (body.fx-hud in styles.css).
+  // ---------------------------------------------------------------------------
+  const FXH = { on: false, t: -1, hp: -1, disp: 0, ghost: 0, hold: 0, shake: 0, flash: 0, heal: -1,
+    pulse: null, chunks: [], shards: [], pops: [], dist: 0, spd: 0, nextKm: 10, best: 0, rec: false,
+    big: null, conf: [], ring: 0 };
+  function fxHudWanted() {
+    return (game.mode === "play") && !online.enabled && !game.multiplayer && !challengeMod("oneHit") && save.fxHud !== false;
+  }
+  function fxHudReset() {
+    FXH.hp = Math.max(0, game.shield); FXH.disp = FXH.hp; FXH.ghost = FXH.hp; FXH.hold = 0; FXH.shake = 0; FXH.flash = 0; FXH.heal = -1;
+    FXH.chunks.length = 0; FXH.shards.length = 0; FXH.pops.length = 0; FXH.conf.length = 0;
+    FXH.dist = game.distance || 0; FXH.spd = 0; FXH.nextKm = (Math.floor((FXH.dist / 1000) / 10) + 1) * 10;
+    FXH.best = (save.progression && save.progression.longestDistance) || 0; FXH.rec = false; FXH.big = null; FXH.ring = 0;
+    FXH.pulse = null;
+  }
+  function fxHudColor(p) {
+    return p > 0.6 ? [70, 240, 190] : p > 0.3 ? [255, 196, 60] : [255, 64, 72];
+  }
+  function fxRgba(c, a) { return `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, Math.min(1, a))})`; }
+  function fxSkew(x, y, w, h, k) {
+    ctx.beginPath(); ctx.moveTo(x + k, y); ctx.lineTo(x + w + k, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath();
+  }
+  function fxHudStep() {
+    const now = game.time;
+    if (FXH.t < 0 || now < FXH.t - 0.001 || FXH.hp < 0) fxHudReset();
+    const dt = Math.min(0.1, Math.max(0, now - (FXH.t < 0 ? now : FXH.t)));
+    FXH.t = now;
+    const max = Math.max(1, maxRocketHealth()), hp = Math.max(0, game.shield);
+    // damage and repairs are read from the change in hull since last frame
+    if (hp < FXH.hp - 0.5) {
+      const d = FXH.hp - hp;
+      FXH.ghost = Math.max(FXH.ghost, FXH.disp); FXH.disp = hp; FXH.hold = 0.45; FXH.shake = 1; FXH.flash = 1; FXH.heal = -1;
+      const n = PERF.lite ? 3 : 7;
+      for (let i = 0; i < n; i += 1) FXH.chunks.push({ u: hp / max + Math.random() * (d / max), v: Math.random(), vx: (Math.random() - 0.3) * 120, vy: -60 - Math.random() * 80, s: 2 + Math.random() * 3.5, age: 0, c: fxHudColor(FXH.ghost / max) });
+      FXH.pops.push({ t: `-${Math.round(d)}`, c: [255, 96, 90], age: 0, side: true });
+    } else if (hp > FXH.hp + max * 0.04) {
+      FXH.heal = 0;
+      FXH.pops.push({ t: `+${Math.round(hp - FXH.hp)}  REPAIRED`, c: [100, 255, 160], age: 0, side: true });
+    }
+    FXH.hp = hp;
+    if (FXH.heal >= 0) { FXH.heal += dt; FXH.disp = Math.min(hp, FXH.disp + dt * max * 0.9); if (FXH.disp >= hp && FXH.heal > 0.8) FXH.heal = -1; }
+    else FXH.disp = hp;
+    if (FXH.disp > hp) FXH.disp = hp;
+    FXH.hold -= dt; if (FXH.hold <= 0) FXH.ghost = Math.max(FXH.disp, FXH.ghost - dt * max * 0.55);
+    FXH.shake = Math.max(0, FXH.shake - dt * 3.5); FXH.flash = Math.max(0, FXH.flash - dt * 4);
+    // pulse shield (the perk): full when up, refilling while it recharges
+    const pl = perk("pulse");
+    if (pl > 0) {
+      const up = Boolean(game.pulseShield);
+      if (FXH.pulse === true && !up) {
+        for (let i = 0; i < (PERF.lite ? 6 : 14); i += 1) FXH.shards.push({ u: Math.random(), vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 110, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, age: 0 });
+        FXH.pops.push({ t: "SHIELD BROKEN", c: [120, 220, 255], age: 0 });
+      } else if (FXH.pulse === false && up) FXH.pops.push({ t: "SHIELD READY", c: [120, 220, 255], age: 0 });
+      FXH.pulse = up;
+    } else FXH.pulse = null;
+    for (const c of FXH.chunks) { c.age += dt; c.vy += 420 * dt; }
+    FXH.chunks = FXH.chunks.filter((c) => c.age < 1);
+    for (const c of FXH.shards) { c.age += dt; c.vy += 380 * dt; c.rot += c.vr * dt; }
+    FXH.shards = FXH.shards.filter((c) => c.age < 1.1);
+    for (const q of FXH.pops) q.age += dt;
+    FXH.pops = FXH.pops.filter((q) => q.age < 1.4);
+    // distance: speed from the change in distance, 10 km milestones, the record
+    const d = game.distance || 0;
+    if (dt > 0) FXH.spd += ((d - FXH.dist) / dt - FXH.spd) * Math.min(1, dt * 3);
+    FXH.dist = d;
+    if (d / 1000 >= FXH.nextKm) {
+      const km = FXH.nextKm; FXH.nextKm += 10; FXH.ring = 1;
+      FXH.big = { t: `${km} KM`, sub: String(currentSector().name || "").toUpperCase(), gold: FXH.rec, age: 0, dur: 1.6 };
+    }
+    if (!FXH.rec && FXH.best >= 2000 && d > FXH.best) {
+      FXH.rec = true; FXH.ring = 1;
+      FXH.big = { t: "NEW RECORD!", sub: `BEST ${(FXH.best / 1000).toFixed(1)} KM BEATEN`, gold: true, age: 0, dur: 2.4 };
+      for (let i = 0; i < (PERF.lite ? 16 : 36); i += 1) FXH.conf.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 260, vy: -70 - Math.random() * 150, c: i % 3, age: 0, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 16 });
+      playSound("power");
+    }
+    if (FXH.big) { FXH.big.age += dt; if (FXH.big.age > FXH.big.dur) FXH.big = null; }
+    FXH.ring = Math.max(0, FXH.ring - dt * 1.8);
+    for (const c of FXH.conf) { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 300 * dt; c.rot += c.vr * dt; c.age += dt; }
+    FXH.conf = FXH.conf.filter((c) => c.age < 1.6);
+  }
+  function drawFxHud() {
+    const want = fxHudWanted();
+    if (want !== FXH.on) { FXH.on = want; document.body.classList.toggle("fx-hud", want); if (want) fxHudReset(); }
+    if (!want) return;
+    fxHudStep();
+    const r = view.rect, small = view.compact, port = view.portrait, lite = PERF.lite, T = game.time;
+    const max = Math.max(1, maxRocketHealth()), p = clamp(FXH.disp / max, 0, 1), crit = FXH.hp / max < 0.3;
+    const beat = crit ? Math.pow(Math.max(0, Math.sin(T * 7.5)), 6) : 0;
+    const font = "sans-serif-condensed, Roboto Condensed, Arial Narrow, Arial, sans-serif";
+    // ---------------- hull + shield bar ----------------
+    const BW = clamp(r.w * (port ? 0.5 : 0.24), 150, 250), BH = small ? 11 : 14;
+    const bx = r.x + (port ? 10 : 14), by = port ? r.y + 74 : r.y + r.h - (small ? 30 : 38);
+    const jx = (Math.sin(T * 90) * 4 + Math.sin(T * 57) * 3) * FXH.shake, jy = Math.sin(T * 73) * 2 * FXH.shake;
+    ctx.save();
+    ctx.translate(jx, jy);
+    ctx.fillStyle = "rgba(4,8,18,0.66)";
+    fxSkew(bx - 8, by - (FXH.pulse !== null ? 22 : 14), BW + 64, BH + (FXH.pulse !== null ? 36 : 28), 10);
+    ctx.fill();
+    ctx.font = `800 ${small ? 9 : 10}px ${font}`;
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    ctx.fillStyle = crit ? fxRgba([255, 100, 100], 0.6 + 0.4 * beat) : "rgba(215,228,255,0.85)";
+    ctx.fillText("HULL", bx, by + BH + (small ? 9 : 11));
+    ctx.textAlign = "right";
+    ctx.font = `900 ${small ? 11 : 13}px ${font}`;
+    ctx.fillStyle = crit ? "#ff8a8a" : "#ffffff";
+    ctx.fillText(`${Math.ceil(FXH.hp)} / ${Math.round(max)}`, bx + BW + 6, by + BH + (small ? 10 : 12));
+    if (FXH.pulse !== null) {
+      const up = FXH.pulse, sp = up ? 1 : clamp((game.pulseTimer || 0) / (perk("pulse") > 1 ? 7 : 11), 0, 1);
+      const sx = bx + 8, sy = by - 9, sw = BW * 0.62;
+      ctx.fillStyle = "rgba(20,40,70,0.85)"; fxSkew(sx, sy, sw, 5, 4); ctx.fill();
+      ctx.save(); fxSkew(sx, sy, sw * sp, 5, 4); ctx.clip();
+      const sg = ctx.createLinearGradient(0, sy, 0, sy + 5); sg.addColorStop(0, "#d8f7ff"); sg.addColorStop(0.5, up ? "#36b9ff" : "#2a6f9e"); sg.addColorStop(1, "#1a5ab0");
+      ctx.fillStyle = sg; ctx.fillRect(sx, sy, sw, 5); ctx.restore();
+      ctx.textAlign = "left"; ctx.font = `800 8px ${font}`; ctx.fillStyle = "rgba(140,220,255,0.9)"; ctx.fillText("SHIELD", sx + sw + 10, sy + 5);
+    }
+    ctx.fillStyle = "rgba(14,17,28,0.95)"; fxSkew(bx, by, BW, BH, 8); ctx.fill();
+    // damage trail: white fading to red, drains after a short hold
+    const gp = clamp(FXH.ghost / max, 0, 1);
+    if (gp > p + 0.002) {
+      ctx.save(); fxSkew(bx, by, BW, BH, 8); ctx.clip();
+      const gx0 = bx + BW * p, gx1 = bx + BW * gp, gg = ctx.createLinearGradient(gx0, 0, gx1, 0);
+      gg.addColorStop(0, "rgba(255,255,255,0.95)"); gg.addColorStop(1, "rgba(255,90,70,0.85)");
+      ctx.fillStyle = gg; ctx.fillRect(gx0, by, gx1 - gx0 + 8, BH); ctx.restore();
+    }
+    // segmented fill
+    const c = fxHudColor(FXH.hp / max), SEG = small ? 16 : 20, segW = BW / SEG;
+    ctx.save(); fxSkew(bx, by, BW * p, BH, 8); ctx.clip();
+    const fg = ctx.createLinearGradient(0, by, 0, by + BH);
+    const lit = FXH.heal >= 0 ? 0.35 : 0, fl = FXH.flash * 0.5;
+    const cc = [c[0] + (255 - c[0]) * (lit + fl), c[1] + (255 - c[1]) * (lit + fl), c[2] + (255 - c[2]) * (lit + fl)];
+    fg.addColorStop(0, fxRgba([cc[0] + (255 - cc[0]) * 0.55, cc[1] + (255 - cc[1]) * 0.55, cc[2] + (255 - cc[2]) * 0.55], 1));
+    fg.addColorStop(0.45, fxRgba(cc, 1)); fg.addColorStop(1, fxRgba([cc[0] * 0.55, cc[1] * 0.55, cc[2] * 0.55], 1));
+    ctx.fillStyle = fg; ctx.fillRect(bx, by, BW + 10, BH);
+    ctx.fillStyle = "rgba(255,255,255,0.32)"; ctx.fillRect(bx, by + 2, BW + 10, 1.5);
+    if (!lite) { const sx2 = bx - 50 + ((T * 0.45) % 1) * (BW + 100), sh = ctx.createLinearGradient(sx2 - 26, 0, sx2 + 26, 0); sh.addColorStop(0, "rgba(255,255,255,0)"); sh.addColorStop(0.5, "rgba(255,255,255,0.42)"); sh.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = sh; ctx.fillRect(sx2 - 26, by, 52, BH); }
+    ctx.restore();
+    if (FXH.heal >= 0) { // green repair sweep
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; const hx = bx + BW * Math.min(1, FXH.heal * 1.2);
+      const hg = ctx.createRadialGradient(hx, by + BH / 2, 0, hx, by + BH / 2, 34); hg.addColorStop(0, "rgba(180,255,200,0.9)"); hg.addColorStop(1, "rgba(60,255,140,0)");
+      ctx.fillStyle = hg; ctx.fillRect(hx - 34, by - 18, 68, BH + 36); ctx.restore();
+    }
+    ctx.fillStyle = "rgba(0,0,0,0.5)";
+    for (let i = 1; i < SEG; i += 1) { const x = bx + i * segW; ctx.beginPath(); ctx.moveTo(x + 7, by); ctx.lineTo(x + 8.6, by); ctx.lineTo(x + 0.6, by + BH); ctx.lineTo(x - 1, by + BH); ctx.fill(); }
+    ctx.lineWidth = 1.4; ctx.strokeStyle = crit ? fxRgba([255, 70, 70], 0.55 + 0.45 * beat) : "rgba(190,215,255,0.7)"; fxSkew(bx, by, BW, BH, 8); ctx.stroke();
+    if (crit || !lite) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineWidth = 3 + beat * 3; ctx.strokeStyle = fxRgba(c, 0.18 + beat * 0.45); fxSkew(bx, by, BW * p, BH, 8); ctx.stroke(); ctx.restore(); }
+    // heartbeat monitor + CRITICAL
+    const mx = bx + BW + 14, my = by + BH / 2;
+    if (!lite || crit) {
+      ctx.strokeStyle = crit ? "rgba(255,90,90,0.95)" : "rgba(100,255,170,0.65)"; ctx.lineWidth = 1.4; ctx.beginPath();
+      for (let i = 0; i <= 40; i += 1) { const u = i / 40; let v = ((T * (crit ? 1.25 : 0.8)) - u * 0.9) % 1; if (v < 0) v += 1; const yy = v < 0.06 ? -Math.sin((v / 0.06) * Math.PI) * 2 : v < 0.1 ? 6 : v < 0.15 ? -11 : v < 0.2 ? 4 : 0; ctx.lineTo(mx + u * 36, my + yy * (crit ? 1 : 0.6)); }
+      ctx.stroke();
+    }
+    if (crit && Math.sin(T * 10) > 0) { ctx.textAlign = "left"; ctx.font = `900 ${small ? 9 : 10}px ${font}`; ctx.fillStyle = "#ff5a5a"; ctx.fillText("⚠ CRITICAL", bx + 34, by + BH + (small ? 9 : 11)); }
+    for (const k of FXH.chunks) { ctx.globalAlpha = 1 - k.age; ctx.fillStyle = fxRgba(k.c, 1); ctx.fillRect(bx + BW * k.u + k.vx * k.age, by + BH * k.v + k.vy * k.age + 210 * k.age * k.age, k.s, k.s); }
+    for (const k of FXH.shards) { ctx.save(); ctx.translate(bx + 8 + BW * 0.62 * k.u + k.vx * k.age, by - 7 + k.vy * k.age + 190 * k.age * k.age); ctx.rotate(k.rot); ctx.globalAlpha = Math.max(0, 1 - k.age / 1.1); ctx.fillStyle = "#8fe2ff"; ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(4, -3); ctx.lineTo(2, 3); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    ctx.globalAlpha = 1;
+    let side = 0;
+    for (const q of FXH.pops) {
+      const a = Math.min(1, (1.4 - q.age) * 2.5), sc = 1 + Math.max(0, 0.35 - q.age) * 1.2;
+      ctx.save(); ctx.translate(bx + (q.side ? BW + 60 : 8), by - (FXH.pulse !== null ? 28 : 18) - q.age * 20 - side * 14); ctx.scale(sc, sc);
+      ctx.globalAlpha = a; ctx.textAlign = "left"; ctx.font = `900 ${small ? 11 : 13}px ${font}`; ctx.fillStyle = fxRgba(q.c, 1); ctx.fillText(q.t, 0, 0); ctx.restore();
+      side += 1;
+    }
+    ctx.restore();
+    // ---------------- distance odometer ----------------
+    const gold = FXH.rec, gc = gold ? [255, 210, 80] : [120, 220, 255];
+    const dw = small ? 12 : 15, dh = small ? 17 : 21, nd = 4;
+    const panelW = nd * (dw + 2) + 8 + (small ? 62 : 80) + 28;
+    const ox = port ? r.x + r.w - panelW - 8 : r.x + r.w / 2 + (small ? 100 : 140) - 6;
+    const oy = port ? r.y + 74 : r.y + r.h - (small ? 26 : 34);
+    ctx.save();
+    ctx.fillStyle = "rgba(4,8,18,0.72)"; fxSkew(ox - 6, oy - 4, panelW, dh + 8, 8); ctx.fill();
+    ctx.strokeStyle = fxRgba(gc, 0.35); ctx.lineWidth = 1; fxSkew(ox - 6, oy - 4, panelW, dh + 8, 8); ctx.stroke();
+    const v = (game.distance || 0) / 100; // tenths of a km
+    ctx.font = `900 ${small ? 14 : 17}px ${font}`;
+    ctx.textAlign = "center";
+    for (let k = nd - 1; k >= 0; k -= 1) {
+      const pos = nd - 1 - k, x = ox + pos * (dw + 2) + (pos >= nd - 1 ? 5 : 0);
+      const base = v / Math.pow(10, k), dg = Math.floor(base) % 10;
+      let f = 0;
+      if (k === 0) f = base % 1; else { const lower = (v % Math.pow(10, k)) / Math.pow(10, k); f = Math.max(0, (lower - 0.9) / 0.1); }
+      ctx.save(); ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(x, oy, dw, dh); ctx.beginPath(); ctx.rect(x, oy, dw, dh); ctx.clip();
+      const tg = ctx.createLinearGradient(0, oy, 0, oy + dh); tg.addColorStop(0, "#ffffff"); tg.addColorStop(1, fxRgba(gc, 1)); ctx.fillStyle = tg;
+      const base0 = oy + dh * 0.78;
+      ctx.fillText(String(dg), x + dw / 2, base0 - f * dh);
+      ctx.fillText(String((dg + 1) % 10), x + dw / 2, base0 - f * dh + dh);
+      ctx.restore();
+    }
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(ox + (nd - 1) * (dw + 2) + 1, oy + dh - 3, 2, 2);
+    ctx.textAlign = "left"; ctx.font = `900 ${small ? 10 : 12}px ${font}`; ctx.fillStyle = fxRgba(gc, 1);
+    const kx = ox + nd * (dw + 2) + 8; ctx.fillText("KM", kx, oy + dh - 4);
+    const kmh = Math.max(0, Math.round(FXH.spd * 3.6));
+    ctx.font = `900 ${small ? 11 : 13}px ${font}`; ctx.fillStyle = "#ffffff"; ctx.fillText(kmh.toLocaleString("en-US"), kx + (small ? 22 : 26), oy + dh * 0.55);
+    ctx.font = `800 ${small ? 7 : 8}px ${font}`; ctx.fillStyle = "rgba(210,225,255,0.75)"; ctx.fillText("KM/H", kx + (small ? 22 : 26), oy + dh);
+    if (FXH.ring > 0) { ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = fxRgba(gc, FXH.ring); ctx.lineWidth = 2 + 3 * FXH.ring; const rr = (1 - FXH.ring) * 70 + 16; ctx.beginPath(); ctx.ellipse(ox + panelW / 2 - 6, oy + dh / 2, rr * 1.7, rr * 0.6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = "source-over"; }
+    const confC = ["#ffd650", "#ffffff", "#ffa040"];
+    for (const k of FXH.conf) { ctx.save(); ctx.translate(ox + panelW / 2 + k.x, oy + k.y); ctx.rotate(k.rot); ctx.globalAlpha = Math.max(0, 1 - k.age / 1.6); ctx.fillStyle = confC[k.c]; ctx.fillRect(-3, -1.5, 6, 3); ctx.restore(); }
+    ctx.restore();
+    // ---------------- milestone / record pop ----------------
+    if (FXH.big) {
+      const b = FXH.big, a = Math.min(1, b.age * 6) * Math.min(1, (b.dur - b.age) * 2.5), sc = 1 + Math.max(0, 0.22 - b.age) * 2.2;
+      const bc = b.gold ? [255, 210, 80] : [120, 220, 255];
+      // rises just above the odometer, clear of the game's own centre banners
+      const rise = Math.min(1, b.age * 5) * (small ? 10 : 14);
+      ctx.save(); ctx.translate(ox + panelW / 2 - 6, port ? oy + dh + (small ? 34 : 42) : oy - (small ? 20 : 26) - rise); ctx.scale(sc, sc); ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      ctx.font = `900 ${small ? 20 : 26}px ${font}`; ctx.fillStyle = fxRgba(bc, 0.35); ctx.fillText(b.t, 2, 2);
+      const tg = ctx.createLinearGradient(0, -30, 0, 4); tg.addColorStop(0, "#ffffff"); tg.addColorStop(1, fxRgba(bc, 1)); ctx.fillStyle = tg; ctx.fillText(b.t, 0, 0);
+      if (b.sub) { ctx.font = `800 ${small ? 8 : 10}px ${font}`; ctx.fillStyle = fxRgba(bc, 1); ctx.fillText(b.sub, 0, small ? 11 : 14); }
+      ctx.restore();
+    }
   }
 
   function drawBossHealthBar() {
@@ -33073,6 +35094,7 @@
     // The world crawls in slow motion while the rocket tumbles and burns.
     const wdt = dt * 0.15;
     updateStars(wdt);
+    updateArsenal(wdt, game.player);
     updateBullets(wdt, wdt);
     updateEnemies(wdt);
     updateParticles(dt * 0.7);
@@ -33183,6 +35205,7 @@
     // the world crawls while it happens
     const wdt = dt * (C.blown ? 0.18 : 0.12);
     updateStars(wdt);
+    updateArsenal(wdt, game.player);
     updateBullets(wdt, wdt);
     updateEnemies(wdt);
     updateParticles(dt);
@@ -36924,6 +38947,12 @@
     if (w.kind === "saw") t.push("Orbiting blades", "Grinds shots");
     if (w.kind === "fireball") t.push("Burns", "Big splash");
     if (w.kind === "quantum") t.push("Hits two at once", `Pierces ${w.pierce || 2}`);
+    if (w.kind === "gauss") t.push("Pierces everything", "Cuts enemies in half", "Mega shot every 4th");
+    if (w.kind === "tarc") t.push(`Chains to ${w.chain}`, "Lightning Storm every 6th");
+    if (w.kind === "cryo") t.push("Freezes enemies solid", "Frozen enemies shatter", "Flash Freeze");
+    if (w.kind === "bhole") t.push("Pulls enemies in", "Swallows small ships", "Big blast");
+    if (w.kind === "psplit") t.push("7 rainbow lasers", "Full Spectrum sweep");
+    if (w.kind === "ripper") t.push("Ricochets 4x", "Cuts enemies in half", "Mega Ripper every 5th");
     if (w.pierce && w.kind !== "flame" && w.kind !== "disc") t.push(`Pierces ${w.pierce}`);
     if (w.splash) t.push("Splash damage");
     if (w.freeze) t.push("Slows enemies");
@@ -37458,7 +39487,7 @@
 
   // ---- Preview sandbox ----
   const SIM_W = 640;
-  const SIM_KEYS = ["particles", "bullets", "enemies", "enemyShots", "rings", "arcs", "beams", "vortexes", "shockwaves", "floaters", "pickups", "hazards"];
+  const SIM_KEYS = ["particles", "bullets", "enemies", "enemyShots", "rings", "arcs", "beams", "vortexes", "shockwaves", "floaters", "pickups", "hazards", "axfx"];
   const sim = {
     mode: "skin",
     item: null,
@@ -37620,13 +39649,18 @@
             e.trap = 0;
             e.marks = 0;
             e.jam = 0;
+            e.axFrz = 0;
+            e.axChill = 0;
+            e.axIce = 0;
+            e.axZap = 0;
+            e.axKill = null;
             e.x = SIM_W + 40;
           }
           continue;
         }
         // Targets drift back to their slots (vortexes can still tug them around);
         // a trapped target stays where the bubble caught it
-        if (!(e.trap > 0)) {
+        if (!(e.trap > 0) && !(e.axFrz > 0)) {
           e.x += (e.homeX - e.x) * Math.min(1, dt * 2.5);
           e.y += (e.homeY + Math.sin(e.t * 1.4 + e.phase) * 28 - e.y) * Math.min(1, dt * 6);
         }
@@ -37637,6 +39671,7 @@
       const start = new Map(game.enemies.map((e) => [e, e.hp]));
       updateVortexes(dt);
       updateShockwaves(dt);
+      updateArsenal(dt, s);
       for (const e of game.enemies) {
         tickBurn(e, dt);
         tickAmmoStatus(e, dt);
@@ -37657,6 +39692,8 @@
         }
         if (e.hp <= 0) {
           const color = enemyColor(e);
+          if (e.axKill || e.axFrz > 0) axOnKill(e);
+          e.axFrz = 0;
           burst(e.x, e.y, color, 18);
           ring(e.x, e.y, color, e.r * 3.2, 0.35, 3);
           debris(e.x, e.y, color, 5);
@@ -37737,6 +39774,7 @@
           drawBullets();
           drawShockwaves();
           drawArcsAndBeams();
+          drawArsenalFx([s]);
         }
         const skin = skinMode ? item : currentSkin();
         ctx.save();
@@ -37748,6 +39786,7 @@
           ctx.translate(s.x - recoilPx(s), s.y);
           ctx.rotate(s.tilt * 0.45);
           drawRig(s, 0, 0, 0, shipKit(SHIPS.includes(item) ? item : currentShip()), 1);
+          drawArsenalGunLocal(s, sim.mode === "weapon" ? item : currentWeapon());
           ctx.restore();
           drawChargeGlow(s);
         }

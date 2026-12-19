@@ -696,11 +696,17 @@ async function unit() {
 
   await test("live checkpoints: a score has to grow in real time", () => {
     assert.ok(Sec.checkBeats([], { score: 20000, wave: 2 }, 5).ok);
-    assert.ok(Sec.checkBeats([{ t: 30, s: 40000, w: 3 }, { t: 60, s: 100000, w: 5 }, { t: 90, s: 180000, w: 7 }], { score: 230000, wave: 8 }, 100).ok);
+    // the game reports about every 1.5 s (the server keeps one every 2.5 s): a dense honest run passes
+    const dense = [];
+    for (let i = 1; i <= 9; i += 1) dense.push({ t: 10 * i, s: 25000 * i, w: 1 + Math.floor((10 * i) / 12) });
+    assert.ok(Sec.checkBeats(dense, { score: 250000, wave: 9 }, 100).ok);
+    // a 30 s silence only earns BEAT_WINDOW (10 s) of points
+    assert.ok(!Sec.checkBeats([{ t: 30, s: 40000, w: 3 }, { t: 60, s: 100000, w: 5 }, { t: 90, s: 180000, w: 7 }], { score: 230000, wave: 8 }, 100).ok, "gaps are capped");
     assert.ok(!Sec.checkBeats([{ t: 3, s: 100, w: 1 }], { score: 40000, wave: 1 }, 6).ok, "jumped after the last checkpoint");
     assert.ok(!Sec.checkBeats([], { score: 1000000, wave: 2 }, 900).ok, "a long run with no checkpoints earns 60 s of allowance");
     assert.ok(!Sec.checkBeats([{ t: 10, s: 0, w: 30 }], { score: 100, wave: 30 }, 400).ok, "wave too high at a checkpoint");
-    assert.ok(Sec.checkBeats([{ t: 10, s: 50000, w: 2 }, { t: 12, s: 1, w: 2 }], { score: 52000, wave: 2 }, 14).ok, "a lower checkpoint doesn't reset the count");
+    // (kept under HIGH_SCORE: past it, a score also needs MIN_HIGH_BEATS live checkpoints)
+    assert.ok(Sec.checkBeats([{ t: 10, s: 30000, w: 2 }, { t: 12, s: 1, w: 2 }], { score: 32000, wave: 2 }, 14).ok, "a lower checkpoint doesn't reset the count");
   });
 
   await test("trusted time: turning the clock back doesn't move the game back", () => {
@@ -990,8 +996,9 @@ async function integration() {
       await sleep(2700);
       c.send("live", { ticket: t.ticket, score: 100, wave: 1 });
       await sleep(3400);
-      const bad = await c.call("score", { ticket: t.ticket, score: 40000, wave: 1, name: "Bob" });
-      assert.ok(!bad.ok, "40,000 in 3 seconds after a checkpoint of 100");
+      // under the run-length cap (about 6 s of play), but far more than 3 s after the last checkpoint allows
+      const bad = await c.call("score", { ticket: t.ticket, score: 26000, wave: 1, name: "Bob" });
+      assert.ok(!bad.ok, "26,000 in 3 seconds after a checkpoint of 100");
       assert.ok(/score jumped/.test(server.log()), "logged");
       c.close();
     });

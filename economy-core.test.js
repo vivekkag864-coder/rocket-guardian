@@ -22,7 +22,8 @@ function test(name, fn) {
   }
 }
 
-const GAME = fs.readFileSync(path.join(__dirname, "game.js"), "utf8");
+// game.js is the minified build; the readable source keeps the shop tables
+const GAME = fs.readFileSync(path.join(__dirname, fs.existsSync(path.join(__dirname, "game.src.js")) ? "game.src.js" : "game.js"), "utf8");
 function table(name) {
   const start = GAME.indexOf(`const ${name} = [`);
   assert(start >= 0, `game.js has ${name}`);

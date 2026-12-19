@@ -8751,3 +8751,6 @@ body.crashing #odTouch, body.crashing #surgeTouch, body.crashing #weaponTouch, b
 body.crashing .dare-hud, body.crashing #missionHud, body.crashing .nova-comm {
   opacity: 0 !important; pointer-events: none !important; transition: opacity 0.25s;
 }
+
+/* FX HUD (drawn on the canvas by drawFxHud): hide the pieces it replaces */
+body.fx-hud .bh-life, body.fx-hud .bdist, body.fx-hud .rocket-health { display: none !important; }

@@ -74,7 +74,9 @@ function client() {
     const ta = await a.req("run:start", {});
     const tb = await b.req("run:start", {});
     assert.ok(ta.ok && tb.ok);
-    const s1 = await a.req("score", { score: 12000, wave: 2, duration: 90, ticket: ta.ticket });
+    // posted right after the ticket with no live checkpoints yet, so it has to fit the
+    // checkpoint grace (security-core BEAT_GRACE); a real run reports as it grows
+    const s1 = await a.req("score", { score: 5000, wave: 2, duration: 90, ticket: ta.ticket });
     assert.ok(s1.ok);
     const s2 = await b.req("score", { score: 90000000, wave: 5, duration: 5, ticket: tb.ticket });
     assert.strictEqual(s2.ok, false);

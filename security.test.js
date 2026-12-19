@@ -57,7 +57,7 @@ async function unit() {
   });
 
   await test("skin classes match the skins in game.js", () => {
-    const src = fs.readFileSync(path.join(__dirname, "game.js"), "utf8");
+    const src = fs.readFileSync(path.join(__dirname, fs.existsSync(path.join(__dirname, "game.src.js")) ? "game.src.js" : "game.js"), "utf8");
     const block = src.slice(src.indexOf("const SKINS = ["), src.indexOf("\n  ];", src.indexOf("const SKINS = [")));
     const lines = block.split("\n").filter((l) => l.includes('id: "'));
     assert.ok(lines.length >= 44);
