@@ -636,6 +636,17 @@
     { id: "blackhole", name: "Black Hole Cannon", price: 1140000, basePrice: 1640, color: "#c27bff", damage: 70, rate: 1.6, speed: 420, size: 9, range: 1, shots: 1, spread: 0, kind: "bhole", desc: "Fires a dark orb that opens a black hole with a burning ring. It drags enemies and their shots in, swallows small ships whole, then collapses in a blinding blast." },
     { id: "prismsplit", name: "Prism Splitter", price: 1220000, basePrice: 1720, color: "#ffffff", damage: 6, rate: 0.08, speed: 0, size: 4, range: 1, shots: 1, spread: 0, kind: "psplit", desc: "A spinning crystal splits your beam into seven rainbow lasers that fan open and closed. Keep firing and they fuse into a Full Spectrum beam that sweeps the screen." },
     { id: "sawripper", name: "Saw Ripper", price: 1300000, basePrice: 1800, color: "#ffb347", damage: 58, rate: 0.5, speed: 760, size: 11, range: 2, shots: 1, spread: 0, kind: "ripper", desc: "Spinning saw blades ricochet from enemy to enemy, slicing each one in half. Every fifth throw is a giant Mega Ripper." },
+    // Neo Arsenal: ten guns with brand-new animations
+    { id: "wreckcomet", name: "Wrecking Comet", price: 1380000, basePrice: 1880, color: "#ffc850", damage: 120, rate: 0.5, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "nxflail", desc: "A spiked iron ball on a golden chain swings through everything in front of you. Every fifth swing it heats up white-hot and slams down as a Meteor Slam." },
+    { id: "skyhammer", name: "Sky Hammer", price: 1460000, basePrice: 1960, color: "#c8a0ff", damage: 150, rate: 0.55, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "nxorbit", desc: "Paints a target, then a satellite beam hits it from space. Every sixth shot a giant beam sweeps the whole screen: Death From Above." },
+    { id: "bubblejail", name: "Bubble Jail", price: 1540000, basePrice: 2040, color: "#bfe6ff", damage: 70, rate: 0.45, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "nxbubble", desc: "Traps enemies in soap bubbles that float away and pop. Every sixth shot blows one Mega Bubble that swallows the whole group." },
+    { id: "timebreaker", name: "Time Breaker", price: 1620000, basePrice: 2120, color: "#c8a0ff", damage: 95, rate: 0.7, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "nxchrono", desc: "Throws a clock bomb that freezes time in a glass dome, then shatters it. Every fifth throw stops time for the whole screen; only you can move." },
+    { id: "thorngarden", name: "Thorn Garden", price: 1700000, basePrice: 2200, color: "#8fe060", damage: 90, rate: 0.55, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "nxvine", desc: "Plants seeds that sprout thorny vines, wrap round enemies and crush them into flowers. Every fifth seed is an Overgrowth of giant vines." },
+    { id: "riftgate", name: "Rift Gate", price: 1780000, basePrice: 2280, color: "#ff9ef0", damage: 60, rate: 0.6, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "nxportal", desc: "Your shots go into one portal and come out behind the enemy. Every sixth shot opens a ring of eight portals that all fire into the middle." },
+    { id: "krakenhook", name: "Kraken Hook", price: 1860000, basePrice: 2360, color: "#ff6a86", damage: 110, rate: 0.75, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "nxhook", desc: "Hooks an enemy and drags it through the others like a wrecking ball. Every fourth shot four hooks pull four enemies into one big crash." },
+    { id: "festival", name: "Festival Launcher", price: 1940000, basePrice: 2440, color: "#ffb450", damage: 85, rate: 0.5, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "nxfire", desc: "Rockets burst into stars, hearts, rings and golden willow fireworks. Every sixth launch is a Grand Finale that spells BOOM! in sparks." },
+    { id: "error404", name: "Error 404", price: 2020000, basePrice: 2520, color: "#7dffa0", damage: 42, rate: 0.2, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "nxglitch", desc: "A glitch ray turns enemies into pixels and deletes them. Every seventh pulse is a System Crash: the screen tears and error windows pop up." },
+    { id: "bassdropper", name: "Bass Dropper", price: 2100000, basePrice: 2600, color: "#5ac8ff", damage: 80, rate: 0.47, speed: 0, size: 6, range: 1, shots: 1, spread: 0, kind: "nxbass", desc: "Fires on the beat; sound waves shake enemies apart. Every eighth beat everything goes quiet, then the bass drops." },
     { id: "singularity", name: "Singularity Cannon", price: null, pass: true, color: "#c27bff", damage: 30, rate: 0.95, speed: 300, size: 9, range: 1.3, shots: 1, spread: 0, kind: "singularity", desc: "Fires a collapsing star that turns into a mini black hole, dragging enemies in before it implodes." },
     { id: "prism", name: "Prism Lance", price: null, pass: true, color: "#ffffff", damage: 26, rate: 0.22, speed: 1100, size: 4, range: 0.9, shots: 1, spread: 0, kind: "prism", desc: "A white-hot lance that splits into four rainbow rays when it hits." },
     { id: "starfall", name: "Starfall", price: null, pass: true, color: "#ffb347", damage: 46, rate: 0.5, speed: 760, size: 10, range: 1.5, shots: 1, spread: 0, splash: 72, kind: "meteor", desc: "Calls burning meteors down onto the nearest enemy. Each one cracks open in a fiery blast." },
@@ -4199,7 +4210,7 @@
 
   // Lasting effects the ammo leaves on an enemy.
   function tickAmmoStatus(e, dt) {
-    if (e.axFrz > 0 || e.axChill > 0 || e.axIce > 0 || e.axZap > 0) axTickStatus(e, dt);
+    if (e.axFrz > 0 || e.axChill > 0 || e.axIce > 0 || e.axZap > 0 || e.nxHold > 0 || e.nxVib > 0 || e.nxGl > 0) axTickStatus(e, dt);
     if (e.acid > 0) {
       e.acid -= dt;
       e.hp -= (e.acidDps || 8) * dt;
@@ -6332,9 +6343,9 @@
       const riftScale = currentSector().hazard === "rift" ? 1.12 : 1;
       if (e.genome) updateGenome(e, dt);
       // Trap Bubbles hold small enemies in place (bosses are never trapped)
-      const held = e.trap > 0 || e.axFrz > 0;
+      const held = e.trap > 0 || e.axFrz > 0 || e.nxHold > 0;
       if (held) {
-        if (!(e.axFrz > 0)) e.y += Math.sin(e.t * 5) * 6 * dt;
+        if (!(e.axFrz > 0) && !(e.nxHold > 0)) e.y += Math.sin(e.t * 5) * 6 * dt;
       } else if (e.kind === "boss") {
         updateBoss(e, dt * slowScale * (e.speedMul || 1));
       } else if (e.kind === "elite") {
@@ -21074,9 +21085,10 @@
   // shatters when it dies), axZap (electrocuted) and axKill (how the gun that
   // landed the last hit wants the kill to look: cut in half, swallowed...).
   // ===========================================================================
-  const AX_KINDS = new Set(["gauss", "tarc", "cryo", "bhole", "psplit", "ripper"]);
+  const NX_KINDS = new Set(["nxflail", "nxorbit", "nxbubble", "nxchrono", "nxvine", "nxportal", "nxhook", "nxfire", "nxglitch", "nxbass"]);
+  const AX_KINDS = new Set(["gauss", "tarc", "cryo", "bhole", "psplit", "ripper", ...NX_KINDS]);
   const AX_SCALE = 0.5; // gun model units -> hull units
-  const AX_MUZZLE = { gauss: 78, tarc: 58, cryo: 74, bhole: 61, psplit: 58, ripper: 57 };
+  const AX_MUZZLE = { gauss: 78, tarc: 58, cryo: 74, bhole: 61, psplit: 58, ripper: 57, nxflail: 58, nxorbit: 52, nxbubble: 50, nxchrono: 46, nxvine: 48, nxportal: 40, nxhook: 62, nxfire: 30, nxglitch: 50, nxbass: 48 };
   const AX_SPEC = ["#ff3c46", "#ff9628", "#ffeb46", "#50ff78", "#3cc8ff", "#5a6eff", "#c85aff"];
   const AX_EVERY = { gauss: 4, tarc: 6, ripper: 5 }; // every Nth shot is the big one
   const AX_HOLD = { cryo: 6, psplit: 6 }; // seconds of firing before the big one
@@ -21133,6 +21145,7 @@
     else if (k === "bhole") axHoleShot(ship, st, weapon, damage, level);
     else if (k === "psplit") axPrism(ship, st, weapon, damage, level);
     else if (k === "ripper") axRipperShot(ship, st, weapon, damage, level);
+    else if (NX_KINDS.has(k)) nxFire(ship, st, weapon, damage, level);
   }
 
   // stands in for fireFx(): recoil, and the shared values the rest of the game reads
@@ -21151,7 +21164,15 @@
     if (k === "gauss") playSound("rail");
     else if (k === "tarc") playSound("arc");
     else if (k === "bhole") playSound("vortex");
-    else if (k === "ripper") playSound("disc");
+    else if (k === "ripper" || k === "nxflail" || k === "nxvine") playSound("disc");
+    else if (k === "nxorbit" || k === "nxglitch") {
+      if (now - (axSound.beam || 0) < 0.16) return;
+      axSound.beam = now;
+      playSound("laser");
+    } else if (k === "nxportal") playSound("vortex");
+    else if (k === "nxhook" || k === "nxbass") playSound("rail");
+    else if (k === "nxbubble" || k === "nxchrono") playSound("phase");
+    else if (k === "nxfire") playSound("seeker");
     else if (k === "cryo" || k === "psplit") {
       if (now - (axSound.beam || 0) < 0.16) return;
       axSound.beam = now;
@@ -21355,6 +21376,7 @@
   }
   // per frame for every enemy carrying one of these timers (from tickAmmoStatus)
   function axTickStatus(e, dt) {
+    if (e.nxHold > 0 || e.nxVib > 0 || e.nxGl > 0) nxTickStatus(e, dt);
     if (e.axFrz > 0) {
       e.axFrz -= dt;
       if (e.axFrz <= 0) {
@@ -21579,6 +21601,7 @@
 
   // rounds of these guns: update / hit / draw (called from the shared bullet code)
   function axUpdateRound(b, dt) {
+    if (b.kind === "nxbubble") return nxUpdateRound(b, dt);
     if (b.kind === "bhole") {
       if (b.dead && !b.opened) {
         // stopped by a shield: the hole opens right there
@@ -21615,6 +21638,7 @@
   }
   // returns true to keep the round flying (the shared pierce rules are skipped)
   function axHit(b, e) {
+    if (b.kind === "nxbubble") return nxHitRound(b, e);
     if (b.kind === "bhole") {
       axOpenHole(b);
       return true;
@@ -21689,6 +21713,10 @@
       return;
     }
     if (!k || game.time - k.t > 0.35 || k.consume) return;
+    if (k.pix || e.nxGl > 0.6) {
+      nxPixDeath(e);
+      return;
+    }
     if (k.cut) axSlice(e, k);
     else if (k.burst && !PERF.lite) {
       ring(e.x, e.y, k.burst, e.r * 2.6, 0.3, 3);
@@ -21706,7 +21734,8 @@
     if (!game.axfx.length) return;
     for (const f of game.axfx) {
       f.t += dt;
-      if (f.type === "hole") axUpdateHole(f, dt);
+      if (f.nx) nxUpdateFx(f, dt);
+      else if (f.type === "hole") axUpdateHole(f, dt);
       else if (f.type === "arc") {
         f.roll -= dt;
         for (const L of f.links) {
@@ -22181,6 +22210,12 @@
       if (st.kind === "cryo") axDrawBeamCryo(ship);
       else if (st.kind === "psplit" && !list.some((f) => f.type === "spectrum" && f.src === ship)) axDrawBeamPrism(ship);
     }
+    if (list.some((f) => f.nx)) {
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      nxDrawFx(list, ships);
+      ctx.restore();
+    }
     for (const f of list) {
       if (f.type !== "tint") continue;
       ctx.fillStyle = rgba(f.color, f.a * (1 - f.t / f.life) * (0.6 + 0.4 * Math.random()));
@@ -22233,6 +22268,7 @@
       }
       ctx.restore();
     }
+    if (e.nxGl > 0.05 || e.nxVib > 0.05) nxDrawEnemyStatus(e, r);
     if (e.axZap > 0) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
@@ -22286,7 +22322,7 @@
     g.stroke();
   }
   // static body of each gun, painted once (dynamic parts are drawn on top each frame)
-  const AX_BOX = { gauss: [-26, -14, 108, 28], tarc: [-24, -50, 86, 62], cryo: [-24, -12, 102, 24], bhole: [-26, -14, 90, 28], psplit: [-24, -12, 74, 24], ripper: [-24, -16, 80, 32] };
+  const AX_BOX = { gauss: [-26, -14, 108, 28], tarc: [-24, -50, 86, 62], cryo: [-24, -12, 102, 24], bhole: [-26, -14, 90, 28], psplit: [-24, -12, 74, 24], ripper: [-24, -16, 80, 32], nxflail: [-26, -14, 86, 28], nxorbit: [-24, -33, 76, 45], nxbubble: [-24, -16, 70, 32], nxchrono: [-26, -14, 74, 28], nxvine: [-24, -24, 74, 40], nxportal: [-24, -16, 66, 32], nxhook: [-26, -12, 86, 32], nxfire: [-24, -36, 50, 52], nxglitch: [-24, -24, 74, 40], nxbass: [-26, -17, 76, 34] };
   function axSprite(kind) {
     let s = axSprites.get(kind);
     if (s) return s;
@@ -22393,7 +22429,7 @@
       g.fillStyle = "rgba(255,190,90,0.85)";
       g.fillRect(8, -0.8, 40, 1.6);
       axPart(g, 48, -9, 4, 18, 1.2, AX_CHROME);
-    }
+    } else if (NX_KINDS.has(kind)) nxSpriteBody(g, kind);
     s = { c, x: box[0], y: box[1], w: box[2], h: box[3] };
     axSprites.set(kind, s);
     return s;
@@ -22580,6 +22616,9 @@
       ctx.restore();
       ctx.globalCompositeOperation = "source-over";
       if (charge > 0.35) axDrawBlade(57, 0, 8, spn, 0.4 + charge * 0.4);
+    } else if (NX_KINDS.has(kind)) {
+      ctx.globalCompositeOperation = "source-over";
+      nxGunOverlay(ship, kind, charge);
     }
     ctx.restore();
   }
@@ -22689,6 +22728,10 @@
         ctx.lineTo(94 + Math.cos(a) * 110, 60 + Math.sin(a) * 110);
         ctx.stroke();
       }
+    } else if (NX_KINDS.has(kind)) {
+      ctx.restore();
+      ctx.save();
+      nxSample(kind);
     } else if (kind === "ripper") {
       ctx.strokeStyle = "rgba(255,180,90,0.5)";
       ctx.lineWidth = 2;
@@ -22713,6 +22756,10 @@
 
   // the projectiles these guns fire
   function axDrawRound(b) {
+    if (b.kind === "nxbubble") {
+      nxBubble(b.x, b.y, b.r, game.time + (b.ph || 0));
+      return true;
+    }
     if (b.kind === "bhole") {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
@@ -22742,6 +22789,1760 @@
       return true;
     }
     return false;
+  }
+
+  // ===========================================================================
+  // NEO ARSENAL: ten more guns that ride the Nova Arsenal plumbing (AX_KINDS):
+  // Wrecking Comet (chain flail), Sky Hammer (orbital strike), Bubble Jail,
+  // Time Breaker (chrono bomb), Thorn Garden (vines), Rift Gate (portals),
+  // Kraken Hook (harpoon), Festival Launcher (fireworks), Error 404 (glitch
+  // ray) and Bass Dropper (sound waves). Every Nth shot is the gun's special.
+  // Their effects live in game.axfx with f.nx set. e.nxHold pins a small
+  // enemy in place while a gun carries it (bubbles, vines, hooks, time stop).
+  // ===========================================================================
+  const NX_EVERY = { nxflail: 5, nxorbit: 6, nxbubble: 6, nxchrono: 5, nxvine: 5, nxportal: 6, nxhook: 4, nxfire: 6, nxglitch: 7, nxbass: 8 };
+  const NX_FW = ["#ff4660", "#5aff82", "#5aa0ff", "#ffd250", "#d26eff", "#ffffff", "#ff8228", "#3cf0f0"];
+  function nxPush(f) {
+    f.nx = true;
+    f.t = 0;
+    if (game.axfx.length < (PERF.lite ? 40 : 90)) game.axfx.push(f);
+    return f;
+  }
+  function nxTargets(x, maxN) {
+    const out = [];
+    for (const e of game.enemies) if (enemyHittable(e) && e.x > x - 20 && e.x < W + 30 && e.y > -20 && e.y < H + 20) out.push(e);
+    out.sort((a, b) => a.x - b.x);
+    return maxN ? out.slice(0, maxN) : out;
+  }
+  function nxCanHold(e) {
+    return e && !e.dead && e.kind !== "boss" && e.kind !== "elite" && (e.r || 0) <= 60;
+  }
+  function nxHit(e, dmg, color, kill) {
+    if (!enemyHittable(e)) return;
+    dealDamage(e, dmg, color, e.x, e.y);
+    if (kill) e.axKill = Object.assign({ t: game.time }, kill);
+  }
+  function nxSpark(x, y, color, n, sp) {
+    const k = PERF.lite ? Math.ceil(n / 3) : n;
+    for (let i = 0; i < k; i += 1) {
+      const a = Math.random() * AX_TAU;
+      const v = sp * (0.3 + Math.random());
+      addParticle({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.25 + Math.random() * 0.3, color, size: 1.6, glow: 7, type: "spark", drag: 3 });
+    }
+  }
+  function nxCentroid(list) {
+    if (!list.length) return { x: W * 0.68, y: H * 0.5 };
+    let x = 0, y = 0;
+    for (const e of list) {
+      x += e.x;
+      y += e.y;
+    }
+    return { x: x / list.length, y: y / list.length };
+  }
+
+  function nxFire(ship, st, weapon, damage, level) {
+    const k = weapon.kind;
+    const sp = st.n % NX_EVERY[k] === 0;
+    const m = axMuzzle(ship, k);
+    const live = axLive(ship);
+    if (sp && live) {
+      game.hitStop = Math.max(game.hitStop || 0, 0.04);
+      impact(8, 0.03);
+    }
+    const R = axReach();
+    if (k === "nxflail") {
+      if (game.axfx.some((f) => f.type === "nxflail" && f.src === ship && f.mega && f.t < f.life)) return;
+      st.dir = -(st.dir || 1);
+      nxPush({ type: "nxflail", src: ship, life: sp ? 1.05 : 0.5, mega: sp, a0: st.dir * 0.95, a1: -st.dir * 0.85, R: (300 + level * 6) * R, dmg: damage, hit: new Set(), hist: [], big: 1, hot: 0 });
+      st.kick = 0.6;
+      if (sp && live) floater(Math.min(W - 120, m.x + 120), Math.max(40, m.y - 70), "METEOR SLAM!", "#ffd56a", 1, 22);
+    } else if (k === "nxorbit") {
+      if (sp) {
+        nxPush({ type: "nxsweep", life: 1.25, x: m.x + 60, x0: m.x + 60, dmg: damage * 2.4, hit: new Set(), satY: -60 });
+        if (live) floater(Math.min(W - 140, m.x + 140), Math.max(40, m.y - 70), "DEATH FROM ABOVE!", "#d8c8ff", 1, 21);
+      } else {
+        const list = nxTargets(m.x, 0).filter((e) => !e.nxLock);
+        const tg = list.length ? list[Math.floor(Math.random() * Math.min(3, list.length))] : null;
+        if (tg) tg.nxLock = game.time;
+        nxPush({ type: "nxlock", e: tg, x: tg ? tg.x : m.x + 320 * R, y: tg ? tg.y : m.y, life: 0.48, dmg: damage });
+        nxPush({ type: "nxflare", x: m.x, y: m.y, life: 0.4 });
+      }
+      st.kick = 0.4;
+    } else if (k === "nxbubble") {
+      if (sp) {
+        nxPush({ type: "nxmega", x: m.x, y: m.y, sx: m.x, sy: m.y, r: 12, life: 1.7, caught: [], dmg: damage * 5 });
+        if (live) floater(Math.min(W - 120, m.x + 120), Math.max(40, m.y - 70), "MEGA BUBBLE!", "#cfe8ff", 1, 21);
+      } else {
+        const tg = axNearest(m.x, m.y, null, 720 * R, true);
+        const a = tg ? Math.atan2(tg.y - m.y, tg.x - m.x) : m.a;
+        game.bullets.push({ x: m.x, y: m.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 10, damage: Math.round(damage * 0.4), color: "#bfe6ff", life: 2.2, pierce: 0, splash: 0, freeze: 0, kind: "nxbubble", t: 0, tg, ph: Math.random() * 6, owner: ship, dmgPop: damage * 2.6 });
+      }
+      st.kick = 0.35;
+    } else if (k === "nxchrono") {
+      if (sp) {
+        nxPush({ type: "nxstop", life: 1.5, dmg: damage * 3.2, held: new Set(), cracks: nxCracks(14) });
+        if (live) floater(W * 0.5, Math.max(40, H * 0.2), "TIME STOP!", "#e2d2ff", 1.1, 26);
+      } else {
+        const list = nxTargets(m.x, 0);
+        let best = null, bc = -1;
+        for (const e of list) {
+          let c = 0;
+          for (const o of list) if (Math.hypot(o.x - e.x, o.y - e.y) < 110 * R) c += 1;
+          if (c > bc) {
+            bc = c;
+            best = e;
+          }
+        }
+        const tx = best ? best.x : m.x + 320 * R, ty = best ? best.y : m.y;
+        nxPush({ type: "nxclock", x0: m.x, y0: m.y, x: m.x, y: m.y, tx, ty, life: 0.42, dmg: damage * 2.4 });
+      }
+      st.kick = 0.5;
+    } else if (k === "nxvine") {
+      if (sp) {
+        const list = nxTargets(m.x, PERF.lite ? 6 : 10);
+        list.forEach((e, i) => nxPush({ type: "nxbigvine", e, rx: e.x + (Math.random() - 0.5) * 120, ry: i % 2 ? -30 : H + 30, life: 1.5, delay: i * 0.04, dmg: damage * 4, ph: Math.random() * 6 }));
+        if (live) floater(Math.min(W - 120, m.x + 120), Math.max(40, m.y - 70), "OVERGROWTH!", "#b8ff80", 1, 22);
+      } else {
+        const list = nxTargets(m.x, 0).filter((e) => !e.nxVined);
+        const tg = list[0] || null;
+        if (tg) tg.nxVined = true;
+        nxPush({ type: "nxseed", e: tg, x0: m.x, y0: m.y, x: m.x, y: m.y, tx: tg ? tg.x : m.x + 300 * R, ty: tg ? tg.y : m.y, life: 0.3, dmg: damage * 2.6 });
+      }
+      st.kick = 0.4;
+    } else if (k === "nxportal") {
+      if (sp) {
+        const c = nxCentroid(nxTargets(m.x, 0));
+        const ps = [];
+        for (let i = 0; i < 8; i += 1) {
+          const a = (i / 8) * AX_TAU;
+          ps.push({ x: c.x + Math.cos(a) * 170 * R, y: c.y + Math.sin(a) * 150 * R, ang: a + Math.PI, c: i % 2 ? "#ff9632" : "#ff5adc", d: i * 0.05 });
+        }
+        nxPush({ type: "nxstorm", x: c.x, y: c.y, ps, life: 1.35, dmg: damage * 0.7, tick: 0, boomDmg: damage * 3, src: ship });
+        if (live) floater(Math.min(W - 120, m.x + 120), Math.max(40, m.y - 70), "PORTAL STORM!", "#ff9ef0", 1, 21);
+      } else {
+        const list = nxTargets(m.x, 0);
+        const tg = list.length ? list[Math.floor(Math.random() * Math.min(4, list.length))] : null;
+        const side = st.n % 2 ? -1 : 1;
+        const ox = tg ? Math.min(W - 30, tg.x + 80 * R) : m.x + 380 * R, oy = tg ? clamp(tg.y + side * 70 * R, 40, H - 40) : m.y;
+        nxPush({ type: "nxpair", src: ship, ix: m.x + 40, iy: m.y, ox, oy, ang: tg ? Math.atan2(tg.y - oy, tg.x - ox) : Math.PI, tg, life: 0.75, shots: 0, dmg: damage * 0.55 });
+      }
+      st.kick = 0.35;
+    } else if (k === "nxhook") {
+      const free = nxTargets(m.x, 0).filter((e) => !e.nxHooked);
+      if (sp) {
+        free.sort((a, b) => a.y - b.y);
+        const pick = [free[0], free[free.length - 1], free[Math.floor(free.length / 3)], free[Math.floor((2 * free.length) / 3)]].filter((e, i, a) => e && a.indexOf(e) === i);
+        const hub = { x: Math.min(W * 0.62, m.x + 360 * R), y: H * 0.5 };
+        const grp = { n: pick.length, done: 0, hub, dmg: damage * 4 };
+        pick.forEach((e) => nxHookFire(ship, m, e, hub, grp, damage));
+        if (live && pick.length) floater(Math.min(W - 120, m.x + 120), Math.max(40, m.y - 70), "KRAKEN PULL!", "#ff6a86", 1, 22);
+      } else {
+        free.sort((a, b) => b.x - a.x);
+        if (free[0]) nxHookFire(ship, m, free[0], null, null, damage);
+      }
+      st.kick = 1;
+    } else if (k === "nxfire") {
+      const list = nxTargets(m.x, 0);
+      if (sp) {
+        for (let i = 0; i < (PERF.lite ? 5 : 8); i += 1) {
+          const e = list[i % Math.max(1, list.length)];
+          nxRocket(ship, e ? e.x : W * (0.5 + i * 0.05), e ? e.y : H * (0.25 + (i % 4) * 0.15), ["peony", "ring", "star", "heart", "cross"][i % 5], NX_FW[i % NX_FW.length], damage * 1.6, i * 0.05);
+        }
+        nxRocket(ship, Math.min(W * 0.62, m.x + 420 * R), H * 0.4, "text", "#ffd250", damage * 2.5, 0.5);
+        if (live) floater(Math.min(W - 120, m.x + 120), Math.max(40, m.y - 70), "GRAND FINALE!", "#ffd56a", 1, 22);
+      } else {
+        const e = list.length ? list[Math.floor(Math.random() * Math.min(4, list.length))] : null;
+        st.fw = ((st.fw || 0) + 1) % 6;
+        nxRocket(ship, e ? e.x : m.x + 380 * R, e ? e.y - 10 : m.y - 40, ["peony", "heart", "ring", "star", "willow", "cross"][st.fw], NX_FW[(st.n * 3) % NX_FW.length], damage * 1.4, 0);
+      }
+      st.kick = 0.45;
+    } else if (k === "nxglitch") {
+      if (sp) {
+        nxPush({ type: "nxcrash", life: 1.3, dmg: damage * 0.9, tick: 0, wins: [] });
+        if (live) floater(W * 0.5, Math.max(40, H * 0.2), "SYSTEM CRASH!", "#7dffa0", 1.1, 26);
+      }
+      const y = m.y;
+      for (const e of game.enemies) {
+        if (!enemyHittable(e) || e.x + e.r < m.x || Math.abs(e.y - y) > e.r + 16) continue;
+        e.nxGl = Math.min(1.3, (e.nxGl || 0) + 0.34);
+        nxHit(e, e.nxGl >= 1 ? damage * 2.2 : damage, "#7dffa0", { pix: true });
+      }
+      nxPush({ type: "nxgray", src: ship, life: 0.16, seed: Math.random() * 99 });
+      st.kick = 0.2;
+    } else if (k === "nxbass") {
+      if (sp) {
+        nxPush({ type: "nxdrop", src: ship, life: 1.6, dmg: damage * 3, fired: false, waves: 0 });
+        if (live) floater(W * 0.5, Math.max(40, H * 0.22), "WAIT FOR IT...", "#cfe0ff", 0.4, 22);
+      } else {
+        nxPush({ type: "nxwave", x: m.x + 8, life: 2.2, spd: 760, amp: 24, pow: 0.42, hit: new Set(), dmg: damage, c: st.n % 2 ? "#5ac8ff" : "#be5aff" });
+      }
+      st.spk = 1;
+      st.env = 1;
+      st.beats = (st.beats || 0) + 1;
+      st.kick = 0.7;
+    }
+    if (!PERF.lite) nxSpark(m.x, m.y, weapon.color, 6, 260);
+  }
+
+  function nxHookFire(ship, m, e, hub, grp, damage) {
+    e.nxHooked = true;
+    nxPush({ type: "nxhook", src: ship, x: m.x, y: m.y, tg: e, tx: e.x, ty: e.y, state: "fly", life: 4, hub, grp, dmg: damage, vib: 0, ang: 0 });
+  }
+  function nxRocket(ship, tx, ty, kind, color, dmg, delay) {
+    const m = axPoint(ship, 30, -16);
+    nxPush({ type: "nxrocket", sx: m.x, sy: m.y, cx: m.x + (tx - m.x) * 0.35, cy: Math.min(m.y, ty) - 140, tx, ty, x: m.x, y: m.y, kind, color, dmg, delay, life: 0.42 + delay });
+  }
+  function nxCracks(n) {
+    const out = [];
+    for (let i = 0; i < n; i += 1) {
+      const a = (i / n) * AX_TAU + Math.random() * 0.5;
+      const pts = [];
+      for (let j = 1; j <= 5; j += 1) {
+        const aa = a + (Math.random() - 0.5) * 0.7;
+        pts.push(Math.cos(aa) * j / 5, Math.sin(aa) * j / 5);
+      }
+      out.push(pts);
+    }
+    return out;
+  }
+  function nxShards(x, y, r, color) {
+    const n = PERF.lite ? 8 : Math.min(36, 12 + r * 0.2);
+    for (let i = 0; i < n; i += 1) {
+      const a = Math.random() * AX_TAU, d = r * (0.3 + Math.random() * 0.7), v = 120 + Math.random() * 360;
+      addParticle({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + Math.random() * 0.4, color, size: 2.6, glow: 6, type: "spark", drag: 2 });
+    }
+  }
+  function nxBurst(f) {
+    const { x, y, kind, color } = f;
+    const n = PERF.lite ? 22 : 54;
+    ring(x, y, color, 70, 0.35, 3);
+    addParticle({ x, y, vx: 0, vy: 0, life: 0.14, color, size: 90, type: "flash", alpha: 5 });
+    if (kind === "text") {
+      const pts = nxBoomPts();
+      const step = PERF.lite ? 3 : 1;
+      for (let i = 0; i < pts.length; i += step) {
+        const p = pts[i];
+        addParticle({ x, y, vx: p[0] * 6.6, vy: p[1] * 6.6, life: 1.3, color: i % 2 ? "#ffd56a" : "#fff6d0", size: 2.4, glow: 8, drag: 6.2 });
+      }
+    } else {
+      for (let i = 0; i < n; i += 1) {
+        const u = i / n;
+        let vx, vy, col = color, life = 1, drag = 2;
+        if (kind === "ring") {
+          vx = Math.cos(u * AX_TAU) * 250;
+          vy = Math.sin(u * AX_TAU) * 125;
+        } else if (kind === "star") {
+          const a = u * AX_TAU - Math.PI / 2, kk = (u * 10) % 2, rr = kk < 1 ? 1 - kk * 0.55 : 0.45 + (kk - 1) * 0.55;
+          vx = Math.cos(a) * 270 * rr;
+          vy = Math.sin(a) * 270 * rr;
+        } else if (kind === "heart") {
+          const t = u * AX_TAU;
+          vx = 16 * Math.pow(Math.sin(t), 3) * 16;
+          vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 16;
+          col = "#ff5a96";
+        } else if (kind === "willow") {
+          const a = Math.random() * AX_TAU, s = 170 * (0.7 + Math.random() * 0.3);
+          vx = Math.cos(a) * s;
+          vy = Math.sin(a) * s - 40;
+          col = "#ffc85a";
+          life = 1.6;
+          drag = 1.2;
+        } else {
+          const a = kind === "cross" ? ((i % 8) / 8) * AX_TAU : Math.random() * AX_TAU, s = 250 * (0.85 + Math.random() * 0.15);
+          vx = Math.cos(a) * s;
+          vy = Math.sin(a) * s;
+        }
+        addParticle({ x, y, vx, vy, life, color: col, size: 2, glow: 8, type: "spark", drag });
+      }
+    }
+    const R = (kind === "text" ? 9999 : 100) * axReach();
+    for (const e of game.enemies) if (enemyHittable(e) && Math.hypot(e.x - x, e.y - y) < R + e.r) nxHit(e, f.dmg, color, { burst: color });
+    if (f.src === game.player || !previewGear) game.shake = Math.max(game.shake || 0, save.shake ? (kind === "text" ? 9 : 3) : 0);
+  }
+  let nxBoom = null;
+  function nxBoomPts() {
+    if (nxBoom) return nxBoom;
+    const c = makeCanvas(380, 110);
+    const g = c.getContext("2d");
+    g.font = "900 96px sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = "#fff";
+    g.fillText("BOOM!", 190, 58);
+    const d = g.getImageData(0, 0, 380, 110).data;
+    nxBoom = [];
+    for (let y = 0; y < 110; y += 7) for (let x = 0; x < 380; x += 7) if (d[(y * 380 + x) * 4 + 3] > 128) nxBoom.push([x - 190, y - 55]);
+    return nxBoom;
+  }
+  function nxHold(e, t) {
+    if (!nxCanHold(e)) return false;
+    e.nxHold = Math.max(e.nxHold || 0, t);
+    return true;
+  }
+
+  // ---- per frame ----
+  function nxUpdateFx(f, dt) {
+    const R = axReach();
+    switch (f.type) {
+      case "nxflail": {
+        const ship = f.src;
+        const m = axMuzzle(ship, "nxflail");
+        let a, r = f.R, swinging = true;
+        if (!f.mega) {
+          const k = clamp(f.t / f.life, 0, 1);
+          const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          a = f.a0 + (f.a1 - f.a0) * e;
+          r = f.R * Math.min(1, 0.4 + f.t * 6);
+        } else if (f.t < 0.5) {
+          const k = f.t / 0.5;
+          a = -0.3 - 1.0 * (1 - Math.pow(1 - k, 3)) + Math.sin(f.t * 34) * 0.03;
+          r = f.R * 1.2;
+          f.big = 1 + 1.5 * k;
+          f.hot = k;
+          swinging = false;
+        } else if (f.t < 0.66) {
+          const k = (f.t - 0.5) / 0.16;
+          a = -1.3 + 1.42 * k * k;
+          r = f.R * (1.2 + 0.15 * k);
+        } else {
+          if (!f.slammed) {
+            f.slammed = true;
+            const b = f.b;
+            ring(b.x, b.y, "#ffd56a", 260 * R, 0.5, 6);
+            ring(b.x, b.y, "#ffffff", 170 * R, 0.4, 4);
+            addParticle({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.2, color: "#fff2c8", size: 240, type: "flash", alpha: 6 });
+            nxShards(b.x, b.y, 60, "#ffb040");
+            for (const e of game.enemies) if (enemyHittable(e) && Math.hypot(e.x - b.x, e.y - b.y) < 210 * R + e.r) nxHit(e, f.dmg * 4.2, "#ffd56a", { cut: Math.random() < 0.5 ? "h" : "v", vx: (e.x - b.x) * 2, vy: (e.y - b.y) * 2, edge: "#ffe0a0" });
+            if (axLive(ship)) {
+              impact(14, 0.06);
+              playSound("slam");
+            }
+          }
+          a = 0.12;
+          r = f.R * (1.35 - (f.t - 0.66) * 1.5);
+          f.big = Math.max(1, f.big - dt * 3);
+          f.hot = Math.max(0, f.hot - dt * 2);
+          swinging = false;
+        }
+        f.va = f.prevA == null ? 0 : (a - f.prevA) / Math.max(dt, 1e-4);
+        f.prevA = a;
+        const b = { x: m.x + Math.cos(a) * r, y: m.y + Math.sin(a) * r };
+        f.b = b;
+        f.m = m;
+        f.hist.unshift(b);
+        if (f.hist.length > (PERF.lite ? 4 : 8)) f.hist.pop();
+        if (swinging) {
+          const br = 16 * f.big;
+          for (const e of game.enemies) {
+            if (!enemyHittable(e) || f.hit.has(e) || Math.hypot(e.x - b.x, e.y - b.y) > br + e.r) continue;
+            f.hit.add(e);
+            const dir = a + (Math.PI / 2) * Math.sign(f.va || 1);
+            nxHit(e, f.dmg * (f.mega ? 2 : 1.3), "#ffd56a", { cut: Math.abs(Math.cos(dir)) > 0.5 ? "v" : "h", vx: Math.cos(dir) * 300, vy: Math.sin(dir) * 300, edge: "#ffe0a0" });
+            sparks(b.x, b.y, "#ffe6a0", PERF.lite ? 4 : 10, dir, 0.9);
+            if (axLive(ship)) impact(4, 0.012);
+          }
+        }
+        break;
+      }
+      case "nxflare":
+        f.y -= 900 * dt;
+        f.x += 160 * dt;
+        break;
+      case "nxlock":
+        if (f.e && !f.e.dead) {
+          f.x = f.e.x;
+          f.y = f.e.y;
+        }
+        if (f.t >= f.life - dt * 1.01 && !f.fired) {
+          f.fired = true;
+          nxPush({ type: "nxcol", x: f.x, y: f.y, w: 34 * R, life: 0.5 });
+          for (const e of game.enemies) if (enemyHittable(e) && Math.abs(e.x - f.x) < 34 * R + e.r) nxHit(e, f.dmg * (e === f.e ? 2.2 : 1.4), "#d8c8ff", { burst: "#c8a0ff" });
+          ring(f.x, f.y, "#d8c8ff", 120, 0.45, 5);
+          nxSpark(f.x, f.y, "#ffd2ff", 14, 380);
+          game.shake = Math.max(game.shake || 0, save.shake ? 4 : 0);
+          playSound("rail");
+        }
+        break;
+      case "nxsweep": {
+        f.satY += (40 - f.satY) * Math.min(1, dt * 5);
+        const k = clamp((f.t - 0.2) / 0.95, 0, 1);
+        f.x = f.x0 + (W + 40 - f.x0) * k * k * (3 - 2 * k);
+        if (f.t > 0.2) {
+          for (const e of game.enemies) {
+            if (!enemyHittable(e) || f.hit.has(e) || Math.abs(e.x - f.x) > 50 * R + e.r) continue;
+            f.hit.add(e);
+            nxHit(e, f.dmg, "#e0d0ff", { burst: "#c8a0ff" });
+          }
+          for (const s of game.enemyShots) if (Math.abs(s.x - f.x) < 50 * R) s.dead = true;
+          game.shake = Math.max(game.shake || 0, save.shake ? 2.5 : 0);
+        }
+        break;
+      }
+      case "nxmega": {
+        const tx = clamp(nxCentroid(nxTargets(0, 0)).x, W * 0.45, W * 0.8), ty = H * 0.5;
+        if (f.t < 0.4) {
+          const k = 1 - Math.pow(1 - f.t / 0.4, 3);
+          f.x = f.sx + (tx - f.sx) * k;
+          f.y = f.sy + (ty - f.sy) * k;
+          f.r = 12 + 150 * R * k;
+        } else {
+          f.y -= 18 * dt;
+          f.r = 162 * R + Math.sin(f.t * 8) * 4;
+        }
+        if (f.t > 0.35 && f.t < 1.3) {
+          for (const e of game.enemies) {
+            if (e.nxMg || !enemyHittable(e) || Math.hypot(e.x - f.x, e.y - f.y) > f.r + e.r || !nxHold(e, 1.5)) continue;
+            e.nxMg = { a: Math.atan2(e.y - f.y, e.x - f.x), d: Math.hypot(e.x - f.x, e.y - f.y) };
+            f.caught.push(e);
+          }
+        }
+        for (const e of f.caught) {
+          if (e.dead || !e.nxMg) continue;
+          e.nxMg.a += dt * 1.6;
+          e.nxMg.d += (Math.min(e.nxMg.d, f.r * 0.6) - e.nxMg.d) * Math.min(1, dt * 3);
+          e.x = f.x + Math.cos(e.nxMg.a) * e.nxMg.d;
+          e.y = f.y + Math.sin(e.nxMg.a) * e.nxMg.d;
+          e.nxHold = Math.max(e.nxHold || 0, 0.2);
+        }
+        if (f.t > 1.3 && !f.popped) {
+          f.popped = true;
+          f.t = f.life;
+          for (let i = 0; i < 7; i += 1) ring(f.x, f.y, AX_SPEC[i], f.r + i * 26, 0.55, 4);
+          addParticle({ x: f.x, y: f.y, vx: 0, vy: 0, life: 0.2, color: "#eef6ff", size: f.r * 2.2, type: "flash", alpha: 6 });
+          nxShards(f.x, f.y, f.r, "#d2ebff");
+          for (const e of f.caught) {
+            e.nxMg = null;
+            e.nxHold = 0;
+          }
+          for (const e of game.enemies) if (enemyHittable(e) && Math.hypot(e.x - f.x, e.y - f.y) < f.r + 40 + e.r) nxHit(e, f.dmg, "#cfe8ff", { burst: "#cfe8ff" });
+          floater(f.x, Math.max(40, f.y - f.r * 0.6), "POP!!", "#ffffff", 0.9, 30);
+          game.shake = Math.max(game.shake || 0, save.shake ? 8 : 0);
+          playSound("slam");
+        }
+        break;
+      }
+      case "nxbub": {
+        const e = f.e;
+        if (!e || e.dead) {
+          f.t = f.life;
+          break;
+        }
+        e.nxHold = Math.max(e.nxHold || 0, 0.2);
+        e.y -= (30 + f.t * 70) * dt;
+        e.x += Math.sin(f.t * 5 + f.ph) * 34 * dt;
+        f.r += ((e.r || 18) * 1.5 + 6 - f.r) * Math.min(1, dt * 8);
+        if (f.t >= 1.0) {
+          f.t = f.life;
+          e.nxHold = 0;
+          ring(e.x, e.y, "#ffffff", f.r * 1.4, 0.25, 2);
+          nxShards(e.x, e.y, f.r, "#d2ebff");
+          nxHit(e, f.dmg, "#cfe8ff", { burst: "#cfe8ff" });
+          floater(e.x, Math.max(40, e.y - f.r - 10), "POP!", "#e6f4ff", 0.6, 18);
+        }
+        break;
+      }
+      case "nxclock": {
+        const k = clamp(f.t / f.life, 0, 1);
+        f.x = f.x0 + (f.tx - f.x0) * k;
+        f.y = f.y0 + (f.ty - f.y0) * k - Math.sin(k * Math.PI) * 90;
+        if (k >= 1 && !f.done) {
+          f.done = true;
+          nxPush({ type: "nxdome", x: f.tx, y: f.ty, r: 0, R: 115 * R, life: 1.05, dmg: f.dmg, held: [], cracks: nxCracks(8) });
+          ring(f.tx, f.ty, "#e0c8ff", 80, 0.3, 3);
+          playSound("lock");
+        }
+        break;
+      }
+      case "nxdome": {
+        const k = clamp(f.t / 0.28, 0, 1);
+        const c1 = 1.9;
+        f.r = f.R * (1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2));
+        for (const e of game.enemies) {
+          if (e.nxDome === f || !enemyHittable(e) || Math.hypot(e.x - f.x, e.y - f.y) > f.r) continue;
+          e.nxDome = f;
+          f.held.push(e);
+          if (!nxHold(e, 1.1)) e.slow = Math.max(e.slow || 0, 1);
+        }
+        if (f.t >= 0.98 && !f.broke) {
+          f.broke = true;
+          nxShards(f.x, f.y, f.r, "#e2d2ff");
+          ring(f.x, f.y, "#e6d8ff", f.r * 1.5, 0.4, 4);
+          for (const e of f.held) {
+            e.nxHold = 0;
+            if (!e.dead) nxHit(e, f.dmg, "#e2d2ff", { cut: Math.random() < 0.5 ? "h" : "v", vx: (e.x - f.x) * 3, vy: (e.y - f.y) * 3, edge: "#f0e6ff" });
+          }
+          floater(f.x, Math.max(40, f.y - f.r * 0.6), "SHATTER!", "#e6d8ff", 0.7, 20);
+          game.shake = Math.max(game.shake || 0, save.shake ? 5 : 0);
+          playSound("slam");
+        }
+        break;
+      }
+      case "nxstop":
+        if (f.t < 1.15) {
+          for (const e of game.enemies) {
+            if (!enemyHittable(e)) continue;
+            if (nxHold(e, 0.25)) f.held.add(e);
+            else e.slow = Math.max(e.slow || 0, 0.4);
+          }
+        } else if (!f.broke) {
+          f.broke = true;
+          nxShards(W * 0.6, H * 0.5, 320, "#e6dcff");
+          addParticle({ x: W * 0.5, y: H * 0.5, vx: 0, vy: 0, life: 0.2, color: "#f0e8ff", size: W, type: "flash", alpha: save.reduceFlash ? 1 : 5 });
+          for (const e of game.enemies) {
+            e.nxHold = 0;
+            if (enemyHittable(e)) nxHit(e, f.dmg, "#e2d2ff", { cut: Math.random() < 0.5 ? "h" : "v", vx: (Math.random() - 0.5) * 400, vy: (Math.random() - 0.5) * 400, edge: "#f0e6ff" });
+          }
+          for (const s of game.enemyShots) s.dead = true;
+          floater(W * 0.5, Math.max(40, H * 0.2), "TIME RESUMES!", "#e6d8ff", 1, 24);
+          game.shake = Math.max(game.shake || 0, save.shake ? 10 : 0);
+          playSound("slam");
+        }
+        break;
+      case "nxseed": {
+        const e = f.e;
+        if (e && !e.dead) {
+          f.tx = e.x;
+          f.ty = e.y;
+        }
+        const k = clamp(f.t / f.life, 0, 1);
+        f.x = f.x0 + (f.tx - f.x0) * k;
+        f.y = f.y0 + (f.ty - f.y0) * k - Math.sin(k * Math.PI) * 50;
+        if (k >= 1 && !f.done) {
+          f.done = true;
+          if (e && !e.dead) {
+            nxHold(e, 0.9);
+            nxPush({ type: "nxvine", e, x: e.x, y: e.y, a0: Math.random() * AX_TAU, R: (e.r || 18) * 1.5, life: 1.3, kt: 0.8, dmg: f.dmg });
+          }
+          nxSpark(f.tx, f.ty, "#a0ff70", 10, 200);
+        }
+        break;
+      }
+      case "nxvine": {
+        const e = f.e;
+        if (e && !e.dead) {
+          f.x = e.x;
+          f.y = e.y;
+          if (f.t < f.kt) e.nxHold = Math.max(e.nxHold || 0, 0.15);
+          if (f.t > 0.4) e.flash = Math.max(e.flash || 0, 0.5 + 0.5 * Math.sin(f.t * 40));
+        }
+        if (f.t >= f.kt && !f.crushed) {
+          f.crushed = true;
+          if (e) e.nxHold = 0;
+          if (e && !e.dead) nxHit(e, f.dmg, "#a0ff70", { burst: "#7ce050" });
+          f.flower = ["#ff6eaa", "#ffc850", "#c878ff"][Math.floor(Math.random() * 3)];
+          if (!PERF.lite) for (let i = 0; i < 10; i += 1) addParticle({ x: f.x, y: f.y, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 200, life: 0.6, color: "#78e646", size: 2.2, glow: 4, grav: 500 });
+          floater(f.x, Math.max(40, f.y - 30), "CRUSHED", "#b8ff80", 0.6, 15);
+        }
+        break;
+      }
+      case "nxbigvine":
+        if (f.t - f.delay > 0.45 && !f.coiled) {
+          f.coiled = true;
+          if (f.e && !f.e.dead) {
+            nxHold(f.e, 1.0);
+            nxPush({ type: "nxvine", e: f.e, x: f.e.x, y: f.e.y, a0: Math.random() * AX_TAU, R: (f.e.r || 18) * 1.6, life: 1.3, kt: 0.7 + Math.random() * 0.15, dmg: f.dmg, big: true });
+          }
+        }
+        if (f.e && !f.e.dead && f.t - f.delay < 0.45) f.e.nxHold = Math.max(f.e.nxHold || 0, 0.2);
+        break;
+      case "nxpair": {
+        const want = Math.floor((f.t - 0.12) / 0.08) + 1;
+        while (f.shots < 3 && f.shots < want) {
+          f.shots += 1;
+          const tg = f.tg && !f.tg.dead ? f.tg : null;
+          const a = tg ? Math.atan2(tg.y - f.oy, tg.x - f.ox) : f.ang;
+          nxPush({ type: "nxbolt", x: f.ox, y: f.oy, vx: Math.cos(a) * 980, vy: Math.sin(a) * 980, life: 0.7, dmg: f.dmg, hit: new Set(), pierce: 3 });
+          sparks(f.ox, f.oy, "#ffbe6e", PERF.lite ? 3 : 8, a, 0.8);
+          if (f.src === game.player) playSound("laser");
+        }
+        break;
+      }
+      case "nxbolt":
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        for (const e of game.enemies) {
+          if (!enemyHittable(e) || f.hit.has(e) || Math.hypot(e.x - f.x, e.y - f.y) > e.r + 8) continue;
+          f.hit.add(e);
+          nxHit(e, f.dmg, "#ffbe6e", { burst: "#ff9ef0" });
+          f.pierce -= 1;
+          if (f.pierce < 0) f.t = f.life;
+        }
+        if (f.x < -40 || f.x > W + 40 || f.y < -40 || f.y > H + 40) f.t = f.life;
+        break;
+      case "nxstorm":
+        if (f.t > 0.3 && f.t < 1.05) {
+          f.tick -= dt;
+          if (f.tick <= 0) {
+            f.tick = 0.1;
+            for (const p of f.ps) {
+              const bx = f.x * 2 - p.x, by = f.y * 2 - p.y;
+              for (const e of game.enemies) if (enemyHittable(e) && axSegDist(e.x, e.y, p.x, p.y, bx, by) < 22 + e.r) nxHit(e, f.dmg, "#ffbef0", { burst: "#ff9ef0" });
+            }
+            game.shake = Math.max(game.shake || 0, save.shake ? 3 : 0);
+          }
+        } else if (f.t >= 1.05) {
+          for (const p of f.ps) {
+            p.x += (f.x - p.x) * Math.min(1, dt * 10);
+            p.y += (f.y - p.y) * Math.min(1, dt * 10);
+          }
+          if (f.t > 1.2 && !f.boom) {
+            f.boom = true;
+            ring(f.x, f.y, "#ffbef0", 220 * R, 0.5, 6);
+            addParticle({ x: f.x, y: f.y, vx: 0, vy: 0, life: 0.2, color: "#ffe0ff", size: 260, type: "flash", alpha: 6 });
+            nxShards(f.x, f.y, 80, "#ff9ef0");
+            for (const e of game.enemies) if (enemyHittable(e) && Math.hypot(e.x - f.x, e.y - f.y) < 200 * R + e.r) nxHit(e, f.boomDmg, "#ffbef0", { burst: "#ff9ef0" });
+            if (f.src === game.player) playSound("vortex");
+          }
+        }
+        break;
+      case "nxhook": {
+        const ship = f.src;
+        const m = axMuzzle(ship, "nxhook");
+        f.mx = m.x;
+        f.my = m.y;
+        if (f.state === "fly") {
+          const e = f.tg;
+          if (e && !e.dead) {
+            f.tx = e.x;
+            f.ty = e.y;
+          }
+          const dx = f.tx - f.x, dy = f.ty - f.y, d = Math.hypot(dx, dy) || 1, s = 1300 * dt;
+          f.ang = Math.atan2(dy, dx);
+          if (d <= s || f.t > 1.2) {
+            f.x = f.tx;
+            f.y = f.ty;
+            if (e && !e.dead && nxCanHold(e)) {
+              f.state = "reel";
+              f.t0 = f.t;
+              f.s0x = e.x;
+              f.s0y = e.y;
+              f.vib = 1;
+              f.hitSet = new Set([e]);
+              nxHold(e, 1);
+              sparks(e.x, e.y, "#ff5a78", PERF.lite ? 4 : 12, f.ang, 1.2);
+              floater(e.x, Math.max(40, e.y - e.r - 20), "HOOKED!", "#ff6a86", 0.6, 15);
+            } else {
+              if (e && !e.dead) nxHit(e, f.dmg * 2, "#ff6a86", { burst: "#ff5a78" });
+              f.state = "snap";
+              f.t1 = f.t;
+              if (e) e.nxHooked = false;
+              if (f.grp) f.grp.done += 1;
+            }
+          } else {
+            f.x += (dx / d) * s;
+            f.y += (dy / d) * s;
+          }
+        } else if (f.state === "reel") {
+          const e = f.tg;
+          const ep = f.hub || { x: Math.min(W * 0.4, m.x + 170), y: m.y };
+          const k = clamp((f.t - f.t0) / 0.6, 0, 1), kk = Math.pow(k, 2.2);
+          if (e && !e.dead) {
+            const px = e.x, py = e.y;
+            e.x = f.s0x + (ep.x - f.s0x) * kk;
+            e.y = f.s0y + (ep.y - f.s0y) * kk - (f.hub ? 0 : Math.sin(k * Math.PI) * 60);
+            e.nxHold = Math.max(e.nxHold || 0, 0.2);
+            f.x = e.x;
+            f.y = e.y;
+            const mv = Math.atan2(e.y - py, e.x - px);
+            for (const o of game.enemies) {
+              if (o === e || f.hitSet.has(o) || o.nxHooked || !enemyHittable(o) || Math.hypot(o.x - e.x, o.y - e.y) > o.r + e.r + 6) continue;
+              f.hitSet.add(o);
+              nxHit(o, f.dmg * 1.8, "#ffd56a", { cut: Math.abs(Math.cos(mv)) > 0.5 ? "v" : "h", vx: Math.cos(mv) * 300, vy: Math.sin(mv) * 300, edge: "#ffd0a0" });
+              floater(o.x, Math.max(40, o.y - o.r - 18), "STRIKE!", "#ffd56a", 0.6, 15);
+              if (ship === game.player) impact(4, 0.015);
+            }
+          }
+          f.vib *= Math.pow(0.05, dt);
+          if (k >= 1 || !e || e.dead) {
+            f.state = "snap";
+            f.t1 = f.t;
+            if (e) {
+              e.nxHooked = false;
+              e.nxHold = 0;
+            }
+            if (f.grp) f.grp.done += 1;
+            else if (e && !e.dead) nxHit(e, f.dmg * 3, "#ff6a86", { burst: "#ff5a78" });
+          }
+        } else {
+          f.x += (m.x - f.x) * Math.min(1, dt * 14);
+          f.y += (m.y - f.y) * Math.min(1, dt * 14);
+          if (f.t - f.t1 > 0.25) f.t = f.life;
+        }
+        const g = f.grp;
+        if (g && !g.boomed && g.done >= g.n) {
+          g.boomed = true;
+          const c = g.hub;
+          ring(c.x, c.y, "#ff6a86", 260 * R, 0.5, 6);
+          addParticle({ x: c.x, y: c.y, vx: 0, vy: 0, life: 0.2, color: "#ffe0e6", size: 260, type: "flash", alpha: 6 });
+          nxShards(c.x, c.y, 80, "#ff8aa0");
+          for (const e of game.enemies) if (enemyHittable(e) && Math.hypot(e.x - c.x, e.y - c.y) < 200 * R + e.r) nxHit(e, g.dmg, "#ff6a86", { cut: "h", vx: (e.x - c.x) * 2, vy: (e.y - c.y) * 2, edge: "#ffd0d8" });
+          floater(c.x, Math.max(40, c.y - 70), "KRAKEN!", "#ff6a86", 1, 28);
+          if (ship === game.player) {
+            impact(12, 0.05);
+            playSound("slam");
+          }
+        }
+        break;
+      }
+      case "nxrocket": {
+        const u = f.t - f.delay;
+        if (u < 0) break;
+        const k = clamp(u / 0.42, 0, 1), v = 1 - k;
+        f.x = v * v * f.sx + 2 * v * k * f.cx + k * k * f.tx;
+        f.y = v * v * f.sy + 2 * v * k * f.cy + k * k * f.ty;
+        if (!PERF.lite || Math.random() < 0.4) addParticle({ x: f.x, y: f.y, vx: (Math.random() - 0.5) * 50, vy: 40 + Math.random() * 40, life: 0.3, color: Math.random() < 0.5 ? "#ffe6aa" : "#ff8c28", size: 1.6, glow: 6, type: "spark", drag: 2 });
+        if (k >= 1 && !f.done) {
+          f.done = true;
+          f.t = f.life;
+          nxBurst(f);
+          playSound(f.kind === "text" ? "slam" : "arc");
+        }
+        break;
+      }
+      case "nxcrash":
+        f.tick -= dt;
+        if (f.t < 1.15) {
+          if (f.tick <= 0) {
+            f.tick = 0.12;
+            for (const e of game.enemies) {
+              if (!enemyHittable(e)) continue;
+              e.nxGl = Math.min(1.3, (e.nxGl || 0) + (f.t > 0.35 ? 0.22 : 0.08));
+              nxHit(e, e.nxGl >= 1 ? f.dmg * 2 : f.dmg * 0.5, "#7dffa0", { pix: true });
+            }
+          }
+          if (f.wins.length < 5 && f.t > 0.1 + f.wins.length * 0.12) {
+            const i = f.wins.length;
+            f.wins.push({ x: W * (0.34 + ((i * 0.37) % 0.55)), y: H * (0.24 + ((i * 0.29) % 0.55)), t: 0 });
+          }
+        }
+        for (const w of f.wins) w.t += dt;
+        break;
+      case "nxwave":
+        f.x += f.spd * dt;
+        for (const e of game.enemies) {
+          if (!enemyHittable(e) || f.hit.has(e) || Math.abs(e.x - f.x) > 20 + e.r * 0.5) continue;
+          f.hit.add(e);
+          e.nxVib = (e.nxVib || 0) + f.pow;
+          if (e.nxVib >= 1) {
+            e.nxVib = 0;
+            nxHit(e, f.dmg * 2.4, f.c, { burst: f.c });
+            ring(e.x, e.y, f.c, e.r * 3, 0.35, 3);
+            floater(e.x, Math.max(40, e.y - e.r - 18), "BOOM", f.c, 0.5, 15);
+          } else nxHit(e, f.dmg, f.c, { burst: f.c });
+        }
+        if (f.x > W + 60) f.t = f.life;
+        break;
+      case "nxdrop": {
+        const m = axMuzzle(f.src, "nxbass");
+        if (f.t >= 0.32 && !f.fired) {
+          f.fired = true;
+          for (let i = 0; i < 4; i += 1) ring(m.x, m.y, i % 2 ? "#be5aff" : "#5ac8ff", 300 + i * 170, 0.7, 5);
+          addParticle({ x: W * 0.5, y: H * 0.5, vx: 0, vy: 0, life: 0.2, color: "#d0e0ff", size: W, type: "flash", alpha: save.reduceFlash ? 1 : 5 });
+          floater(W * 0.5, Math.max(40, H * 0.25), "DROP THE BASS!", "#9fd8ff", 1.1, 28);
+          for (const e of game.enemies) if (enemyHittable(e)) {
+            e.nxVib = Math.max(e.nxVib || 0, 0.6);
+            nxHit(e, f.dmg, "#9fd8ff", { burst: "#be5aff" });
+          }
+          game.shake = Math.max(game.shake || 0, save.shake ? 10 : 0);
+          if (f.src === game.player) playSound("slam");
+        }
+        if (f.fired && f.waves < 5 && f.t > 0.32 + f.waves * 0.234) {
+          f.waves += 1;
+          nxPush({ type: "nxwave", x: m.x + 8, life: 2.2, spd: 900, amp: 34, pow: 0.6, hit: new Set(), dmg: f.dmg * 0.35, c: f.waves % 2 ? "#5ac8ff" : "#be5aff" });
+          const st = f.src.ax;
+          if (st) {
+            st.spk = 1;
+            st.env = 1;
+            st.beats = (st.beats || 0) + 1;
+          }
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  }
+  function axSegDist(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+    const t = clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1);
+    return Math.hypot(px - ax - dx * t, py - ay - dy * t);
+  }
+
+  // ---- bubble rounds ----
+  function nxUpdateRound(b, dt) {
+    if (b.kind !== "nxbubble") return false;
+    if (b.tg && (b.tg.dead || !enemyHittable(b.tg))) b.tg = null;
+    if (b.tg) {
+      const a = Math.atan2(b.tg.y - b.y, b.tg.x - b.x);
+      b.vx += (Math.cos(a) * 520 - b.vx) * Math.min(1, dt * 4);
+      b.vy += (Math.sin(a) * 520 - b.vy) * Math.min(1, dt * 4);
+    }
+    b.t = (b.t || 0) + dt;
+    b.y += Math.sin(b.t * 12 + b.ph) * 60 * dt;
+    return true;
+  }
+  function nxHitRound(b, e) {
+    if (b.kind !== "nxbubble") return false;
+    b.dead = true;
+    if (nxCanHold(e) && !e.nxBubbled && nxHold(e, 1.1)) {
+      e.nxBubbled = true;
+      nxPush({ type: "nxbub", e, r: 10, life: 1.2, ph: b.ph, dmg: b.dmgPop });
+      ring(e.x, e.y, "#e6f4ff", 30, 0.25, 2);
+      floater(e.x, Math.max(40, e.y - e.r - 24), "TRAPPED", "#cfe8ff", 0.6, 14);
+    } else {
+      ring(e.x, e.y, "#e6f4ff", 26, 0.25, 2);
+      nxShards(e.x, e.y, 14, "#d2ebff");
+    }
+    return true;
+  }
+
+  // ---- drawing ----
+  function nxBubble(x, y, r, t, a = 1) {
+    if (r <= 1) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha *= a;
+    const w = Math.sin(t * 9) * 0.07;
+    ctx.scale(1 + w, 1 - w);
+    const g = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r);
+    g.addColorStop(0, "rgba(255,255,255,0.02)");
+    g.addColorStop(0.82, "rgba(200,230,255,0.13)");
+    g.addColorStop(1, "rgba(255,255,255,0.4)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, AX_TAU);
+    ctx.fill();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineWidth = Math.max(1.5, r * 0.07);
+    for (let i = 0; i < 7; i += 1) {
+      ctx.strokeStyle = rgba(AX_SPEC[i], 0.6);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.96, t * 1.6 + (i / 7) * AX_TAU, t * 1.6 + ((i + 1) / 7) * AX_TAU);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.38, -r * 0.42, r * 0.18, r * 0.08, -0.7, 0, AX_TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+  function nxPortal(x, y, ang, open, s, c) {
+    if (open <= 0.02) return;
+    const rx = 9 * s * open, ry = 36 * s * open;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#04020a";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, AX_TAU);
+    ctx.fill();
+    ctx.globalCompositeOperation = "lighter";
+    for (let k = 0; k < 3; k += 1) {
+      const sp = game.time * (6 + k * 3) * (k % 2 ? -1 : 1);
+      ctx.strokeStyle = rgba(c, 0.5 - k * 0.12);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * (0.35 + k * 0.2), ry * (0.35 + k * 0.2), 0, sp, sp + 4);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = rgba(c, 0.35);
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, AX_TAU);
+    ctx.stroke();
+    ctx.strokeStyle = rgba(c, 0.95);
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+  }
+  function nxClock(x, y, r, a, t, cracks, ck) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha *= a;
+    ctx.strokeStyle = "rgba(235,220,255,0.9)";
+    ctx.lineWidth = Math.max(1.5, r * 0.025);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, AX_TAU);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(200,150,255,0.45)";
+    ctx.lineWidth = Math.max(3, r * 0.06);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.93, 0, AX_TAU);
+    ctx.stroke();
+    const n = PERF.lite ? 12 : 60;
+    for (let i = 0; i < n; i += 1) {
+      const an = (i / n) * AX_TAU, big = PERF.lite || i % 5 === 0, r0 = r * (big ? 0.78 : 0.85);
+      ctx.strokeStyle = big ? "rgba(255,240,200,0.95)" : "rgba(220,210,255,0.6)";
+      ctx.lineWidth = big ? Math.max(1.6, r * 0.022) : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(an) * r0, Math.sin(an) * r0);
+      ctx.lineTo(Math.cos(an) * r * 0.9, Math.sin(an) * r * 0.9);
+      ctx.stroke();
+    }
+    const hand = (an, L, w, c) => {
+      ctx.save();
+      ctx.rotate(an);
+      ctx.strokeStyle = c;
+      ctx.lineWidth = w;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-L * 0.15, 0);
+      ctx.lineTo(L, 0);
+      ctx.stroke();
+      ctx.restore();
+    };
+    hand(-t * 2.2 - 1, r * 0.48, Math.max(2.5, r * 0.04), "rgba(255,225,160,0.95)");
+    hand(-t * 24, r * 0.72, Math.max(1.6, r * 0.025), "rgba(255,255,255,0.95)");
+    hand(-t * 70, r * 0.8, 1, "rgba(255,90,140,0.95)");
+    if (cracks && ck > 0) {
+      ctx.strokeStyle = "rgba(255,255,255,0.95)";
+      ctx.lineWidth = 1.3;
+      for (const c of cracks) {
+        const m = Math.max(1, Math.round((c.length / 2) * ck));
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        for (let j = 0; j < m; j += 1) ctx.lineTo(c[j * 2] * r, c[j * 2 + 1] * r);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function nxGray(x, y, r) {
+    // time freezes: the colour drains out (skipped on Lite phones: a violet tint instead)
+    ctx.save();
+    ctx.beginPath();
+    if (r > 0) ctx.arc(x, y, r, 0, AX_TAU);
+    else ctx.rect(0, 0, W, H);
+    ctx.clip();
+    if (!PERF.lite) {
+      ctx.globalCompositeOperation = "saturation";
+      ctx.fillStyle = "#808080";
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = PERF.lite ? "rgba(90,60,170,0.28)" : "rgba(110,80,200,0.16)";
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+  function nxCoil(cx, cy, R, g, sq, a0, alpha) {
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 3; i += 1) {
+      const n = PERF.lite ? 12 : 22;
+      const m = Math.floor(n * g);
+      if (m < 1) continue;
+      ctx.beginPath();
+      const pts = [];
+      for (let j = 0; j <= m; j += 1) {
+        const s = j / n, r = (6 + R * s) * (1 - 0.38 * sq), an = a0 + (i * AX_TAU) / 3 + s * AX_TAU * 1.15;
+        const px = cx + Math.cos(an) * r, py = cy + Math.sin(an) * r * 0.85;
+        pts.push(px, py);
+        if (j) ctx.lineTo(px, py);
+        else ctx.moveTo(px, py);
+      }
+      ctx.strokeStyle = "#1f5a1c";
+      ctx.lineWidth = 4.5;
+      ctx.stroke();
+      ctx.strokeStyle = "#8fe060";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      if (!PERF.lite) {
+        for (let k = 6; k < pts.length - 2; k += 6) {
+          const an = Math.atan2(pts[k + 3] - pts[k + 1], pts[k + 2] - pts[k]);
+          ctx.save();
+          ctx.translate(pts[k], pts[k + 1]);
+          ctx.rotate(an + (k % 12 ? 0.9 : -0.9));
+          ctx.fillStyle = "#3c9a30";
+          ctx.beginPath();
+          ctx.ellipse(6, 0, 6, 2.6, 0, 0, AX_TAU);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+    ctx.restore();
+  }
+  function nxFlower(x, y, k, a, c) {
+    if (k <= 0 || a <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(k, k);
+    ctx.globalAlpha *= a;
+    ctx.rotate(game.time * 0.8);
+    ctx.fillStyle = c;
+    for (let i = 0; i < 6; i += 1) {
+      ctx.rotate(AX_TAU / 6);
+      ctx.beginPath();
+      ctx.ellipse(9, 0, 9, 4.6, 0, 0, AX_TAU);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#ffd84a";
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.5, 0, AX_TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+  function nxSat(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = "#2a3260";
+    ctx.fillRect(-48, -8, 34, 16);
+    ctx.fillRect(14, -8, 34, 16);
+    ctx.strokeStyle = "#8fb0ff";
+    ctx.lineWidth = 0.6;
+    for (let k = 1; k < 5; k += 1) {
+      ctx.beginPath();
+      ctx.moveTo(-48 + k * 6.8, -8);
+      ctx.lineTo(-48 + k * 6.8, 8);
+      ctx.moveTo(14 + k * 6.8, -8);
+      ctx.lineTo(14 + k * 6.8, 8);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#cdd2e4";
+    ctx.fillRect(-14, -10, 28, 20);
+    ctx.fillStyle = "#ff6ac8";
+    ctx.beginPath();
+    ctx.arc(0, 12, 6, 0, Math.PI);
+    ctx.fill();
+    ctx.restore();
+  }
+  function nxBeam(x, w, a) {
+    const g = ctx.createLinearGradient(x - w, 0, x + w, 0);
+    g.addColorStop(0, "rgba(120,90,255,0)");
+    g.addColorStop(0.3, `rgba(160,130,255,${0.55 * a})`);
+    g.addColorStop(0.5, `rgba(255,255,255,${a})`);
+    g.addColorStop(0.7, `rgba(255,120,210,${0.55 * a})`);
+    g.addColorStop(1, "rgba(255,90,200,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x - w, -40, w * 2, H + 80);
+  }
+  function nxWavePts(x, amp) {
+    const pts = [];
+    const step = PERF.lite ? 14 : 7;
+    for (let y = -10; y <= H + 10; y += step) pts.push(x + amp * Math.sin(y * 0.055 - game.time * 32) * Math.sin(y * 0.011 + 0.4), y);
+    return pts;
+  }
+  function nxDrawFx(list, ships) {
+    // under everything: dome / time-stop grey-out and the EQ bars
+    for (const f of list) {
+      if (!f.nx) continue;
+      if (f.type === "nxdome") nxGray(f.x, f.y, f.r);
+      else if (f.type === "nxstop" && f.t < 1.15) nxGray(0, 0, 0);
+    }
+    for (const s of ships) {
+      const st = s && s.ax;
+      if (!st || st.kind !== "nxbass" || PERF.lite) continue;
+      st.env = (st.env || 0) * 0.94;
+      const env = st.env || 0;
+      if (env < 0.02) continue;
+      const N = 40, bw = W / N;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < N; i += 1) {
+        const nz = 0.5 + 0.5 * Math.sin(i * 1.7 + (st.beats || 0) * 2.3) * Math.sin(i * 0.43 + (st.beats || 0));
+        const h = 6 + 90 * env * nz;
+        ctx.fillStyle = `rgba(190,90,255,${0.4 * env})`;
+        ctx.fillRect(i * bw + 1, H - h, bw - 3, h);
+      }
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    for (const f of list) {
+      if (!f.nx) continue;
+      switch (f.type) {
+        case "nxdome":
+          nxClock(f.x, f.y, f.r, 0.9, f.t * 3, f.cracks, clamp((f.t - 0.55) / 0.4, 0, 1));
+          break;
+        case "nxstop":
+          if (f.t < 1.15) {
+            const a = clamp(f.t / 0.25, 0, 1);
+            nxClock(W * 0.62, H * 0.5, Math.min(H * 0.42, 205) * a, 0.8 * a, f.t * 3, f.cracks, clamp((f.t - 0.7) / 0.45, 0, 1));
+          }
+          break;
+        case "nxclock":
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.t * 14);
+          ctx.fillStyle = "#c8a040";
+          ctx.beginPath();
+          ctx.arc(0, 0, 9, 0, AX_TAU);
+          ctx.fill();
+          ctx.fillStyle = "#f4ecd0";
+          ctx.beginPath();
+          ctx.arc(0, 0, 7, 0, AX_TAU);
+          ctx.fill();
+          ctx.strokeStyle = "#222";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -5);
+          ctx.moveTo(0, 0);
+          ctx.lineTo(4, 0);
+          ctx.stroke();
+          ctx.restore();
+          break;
+        case "nxvine": {
+          const g = clamp(f.t / 0.35, 0, 1), sq = clamp((f.t - 0.4) / 0.35, 0, 1);
+          const fade = f.crushed ? clamp(1 - (f.t - f.kt) / 0.5, 0, 1) : 1;
+          nxCoil(f.x, f.y, f.R, g, sq, f.a0, fade);
+          if (f.flower) {
+            const u = f.t - f.kt;
+            const k = clamp(u / 0.3, 0, 1);
+            nxFlower(f.x, f.y, k * (f.big ? 2 : 1.3), clamp((f.life - f.t) / 0.3, 0, 1), f.flower);
+          }
+          break;
+        }
+        case "nxbigvine": {
+          const e = f.e;
+          const u = f.t - f.delay;
+          if (u <= 0 || !e) break;
+          const g = clamp(u / 0.45, 0, 1), ex = e.x, ey = e.y, n = PERF.lite ? 12 : 24, fade = clamp(f.life - f.t, 0, 0.4) / 0.4;
+          const dx = ex - f.rx, dy = ey - f.ry, L = Math.hypot(dx, dy) || 1;
+          ctx.save();
+          ctx.globalAlpha *= fade;
+          ctx.lineCap = "round";
+          ctx.strokeStyle = "#1f5a1c";
+          let px = f.rx, py = f.ry;
+          const m = Math.floor(n * (1 - Math.pow(1 - g, 3)));
+          for (let j = 1; j <= m; j += 1) {
+            const s = j / n, w = Math.sin(s * Math.PI * 3 + f.ph + game.time * 2) * 34 * (1 - s);
+            const x = f.rx + dx * s - (dy / L) * w, y = f.ry + dy * s + (dx / L) * w;
+            ctx.lineWidth = 10 * (1 - s * 0.7) + 1;
+            ctx.strokeStyle = "#1f5a1c";
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.lineWidth *= 0.3;
+            ctx.strokeStyle = "#7fd050";
+            ctx.stroke();
+            px = x;
+            py = y;
+          }
+          ctx.restore();
+          break;
+        }
+        case "nxseed":
+          ctx.fillStyle = "#6a4a20";
+          ctx.beginPath();
+          ctx.ellipse(f.x, f.y, 5, 3.5, f.t * 10, 0, AX_TAU);
+          ctx.fill();
+          break;
+        case "nxhook": {
+          const pts = [];
+          const mx = f.mx ?? f.x, my = f.my ?? f.y;
+          const dx = f.x - mx, dy = f.y - my, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+          const n = PERF.lite ? 10 : 20;
+          for (let i = 0; i <= n; i += 1) {
+            const s = i / n;
+            const sag = f.state === "fly" ? Math.sin(s * Math.PI) * 18 : f.state === "snap" ? Math.sin(s * Math.PI * 3 + game.time * 40) * 22 : 0;
+            const vib = Math.sin(s * Math.PI * 5 + game.time * 70) * 7 * (f.vib || 0) * Math.sin(s * Math.PI);
+            pts.push(mx + dx * s + nx * (sag + vib), my + dy * s + ny * (sag + vib));
+          }
+          axStrokePts(pts, 4, "#3a1018");
+          axStrokePts(pts, 2, "#c84050");
+          if (f.state !== "reel") {
+            ctx.save();
+            ctx.translate(f.x, f.y);
+            ctx.rotate(f.ang || 0);
+            ctx.fillStyle = "#d8dce8";
+            ctx.beginPath();
+            ctx.moveTo(14, 0);
+            ctx.lineTo(-2, -6);
+            ctx.lineTo(2, 0);
+            ctx.lineTo(-2, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#ff4060";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(2, -3);
+            ctx.lineTo(-6, -9);
+            ctx.moveTo(2, 3);
+            ctx.lineTo(-6, 9);
+            ctx.stroke();
+            ctx.restore();
+          }
+          break;
+        }
+        case "nxflail": {
+          const b = f.b, m = f.m;
+          if (!b || !m) break;
+          const mx = (m.x + b.x) / 2, my = (m.y + b.y) / 2, dx = b.x - m.x, dy = b.y - m.y, L = Math.hypot(dx, dy) || 1;
+          const lag = clamp(-(f.va || 0) * 0.05, -1, 1) * L * 0.22;
+          const cx = mx + (-dy / L) * lag, cy = my + (dx / L) * lag + L * 0.06;
+          const n = PERF.lite ? Math.max(6, Math.round(L / 22)) : Math.max(8, Math.round(L / 11));
+          ctx.lineWidth = 2.4;
+          for (let i = 0; i <= n; i += 1) {
+            const t = i / n, v = 1 - t;
+            const x = v * v * m.x + 2 * v * t * cx + t * t * b.x, y = v * v * m.y + 2 * v * t * cy + t * t * b.y;
+            const tx = 2 * v * (cx - m.x) + 2 * t * (b.x - cx), ty = 2 * v * (cy - m.y) + 2 * t * (b.y - cy);
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(Math.atan2(ty, tx));
+            ctx.strokeStyle = i % 2 ? "#8a6420" : "#f0c860";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 6, i % 2 ? 1.4 : 3.8, 0, 0, AX_TAU);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.lineCap = "round";
+          for (let i = 1; i < f.hist.length; i += 1) {
+            const h = f.hist[i], p = f.hist[i - 1], k = 1 - i / f.hist.length;
+            ctx.strokeStyle = `rgba(255,200,110,${0.45 * k})`;
+            ctx.lineWidth = 28 * f.big * k;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(h.x, h.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+          const r = 16 * f.big;
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(game.time * 9);
+          ctx.fillStyle = f.hot > 0.3 ? "#fff4c0" : "#e8d090";
+          for (let k = 0; k < 10; k += 1) {
+            ctx.rotate(AX_TAU / 10);
+            ctx.beginPath();
+            ctx.moveTo(r * 0.8, -r * 0.22);
+            ctx.lineTo(r * 1.6, 0);
+            ctx.lineTo(r * 0.8, r * 0.22);
+            ctx.closePath();
+            ctx.fill();
+          }
+          const g = ctx.createRadialGradient(-r * 0.35, -r * 0.35, 1, 0, 0, r);
+          g.addColorStop(0, f.hot > 0.3 ? "#fffbe6" : "#aaa096");
+          g.addColorStop(0.6, f.hot > 0.3 ? "#ff9a28" : "#423830");
+          g.addColorStop(1, f.hot > 0.3 ? "#aa2a0a" : "#14100e");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, AX_TAU);
+          ctx.fill();
+          ctx.strokeStyle = "#ebb43c";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+          if (f.hot > 0) {
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            glowAt(b.x, b.y, r * 3.4, "#ffaa46", 0.7 * f.hot);
+            ctx.restore();
+          }
+          break;
+        }
+        case "nxcrash":
+          for (const w of f.wins) {
+            if (f.t > 1.2) break;
+            const k = clamp(w.t / 0.2, 0, 1);
+            const s = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+            ctx.save();
+            ctx.translate(w.x, w.y);
+            ctx.scale(s, s);
+            ctx.fillStyle = "rgba(28,30,40,0.95)";
+            ctx.fillRect(-82, -36, 164, 72);
+            ctx.fillStyle = "#e0307a";
+            ctx.fillRect(-82, -36, 164, 16);
+            ctx.strokeStyle = "#80ffa0";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(-82, -36, 164, 72);
+            ctx.font = "900 10px sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#fff";
+            ctx.fillText("ERROR 404", -76, -24);
+            ctx.textAlign = "center";
+            ctx.font = "800 11px sans-serif";
+            ctx.fillStyle = "#d8ffe0";
+            ctx.fillText("enemy.exe has stopped", 0, 0);
+            ctx.fillText("working", 0, 14);
+            ctx.restore();
+          }
+          break;
+        default:
+          break;
+      }
+    }
+    ctx.restore();
+    // glowing layer
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const f of list) {
+      if (!f.nx) continue;
+      switch (f.type) {
+        case "nxflare":
+          glowAt(f.x, f.y, 14, "#ff82d2", 0.9);
+          break;
+        case "nxlock": {
+          const k = clamp(f.t / f.life, 0, 1), r = 62 - 38 * (1 - Math.pow(1 - k, 3));
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(k * 1.6);
+          ctx.strokeStyle = "rgba(255,80,160,0.95)";
+          ctx.lineWidth = 2.4;
+          for (let i = 0; i < 4; i += 1) {
+            ctx.rotate(AX_TAU / 4);
+            ctx.beginPath();
+            ctx.moveTo(r, -10);
+            ctx.lineTo(r, -2);
+            ctx.moveTo(r, 10);
+            ctx.lineTo(r, 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.strokeStyle = `rgba(255,120,200,${Math.sin(f.t * 50) > 0 ? 0.45 : 0.15})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(f.x, 0);
+          ctx.lineTo(f.x, f.y - r);
+          ctx.stroke();
+          break;
+        }
+        case "nxcol": {
+          const k = f.t / f.life, w = f.w * (k < 0.12 ? (k / 0.12) * 1.7 : 1.7 * (1 - k) + 0.15);
+          nxBeam(f.x, w, 1 - k * 0.6);
+          if (f.t < 0.3) nxSat(f.x, 10, 0.55);
+          break;
+        }
+        case "nxsweep":
+          ctx.save();
+          ctx.globalCompositeOperation = "source-over";
+          nxSat(f.x, f.satY, 1.2);
+          ctx.restore();
+          if (f.t > 0.2) nxBeam(f.x, 60 + Math.sin(game.time * 50) * 6, 1);
+          break;
+        case "nxbub":
+          if (f.e && !f.e.dead) nxBubble(f.e.x, f.e.y, f.r, game.time + f.ph);
+          break;
+        case "nxmega":
+          nxBubble(f.x, f.y, f.r, game.time * 0.7);
+          break;
+        case "nxpair": {
+          const open = (t) => (t < 0 ? 0 : t < 0.15 ? t / 0.15 : t > f.life - 0.15 ? Math.max(0, (f.life - t) / 0.15) : 1);
+          nxPortal(f.ix, f.iy, 0, open(f.t), 1, "#5ae6ff");
+          nxPortal(f.ox, f.oy, f.ang, open(f.t - 0.08), 1, "#ff9632");
+          break;
+        }
+        case "nxbolt":
+          glowAt(f.x, f.y, 16, "#ff9ef0", 0.9);
+          ctx.strokeStyle = "rgba(255,220,240,0.95)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(f.x, f.y);
+          ctx.lineTo(f.x - f.vx * 0.03, f.y - f.vy * 0.03);
+          ctx.stroke();
+          break;
+        case "nxstorm": {
+          const src = f.src && f.src.x != null ? axMuzzle(f.src, "nxportal") : null;
+          if (src) nxPortal(src.x + 60, src.y, 0, clamp(f.t / 0.15, 0, 1) * clamp((f.life - f.t) / 0.2, 0, 1), 1.7, "#5ae6ff");
+          for (const p of f.ps) nxPortal(p.x, p.y, p.ang, clamp((f.t - p.d) / 0.15, 0, 1) * clamp((f.life - f.t) / 0.2, 0, 1), 1, p.c);
+          if (f.t > 0.3 && f.t < 1.05) {
+            ctx.lineCap = "round";
+            for (const p of f.ps) {
+              const bx = f.x * 2 - p.x, by = f.y * 2 - p.y, w = 1 + Math.sin(game.time * 60 + p.x) * 0.25;
+              ctx.strokeStyle = rgba(p.c, 0.35);
+              ctx.lineWidth = (PERF.lite ? 8 : 16) * w;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(bx, by);
+              ctx.stroke();
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
+            glowAt(f.x, f.y, 90, "#ffc8ff", 0.8);
+          }
+          break;
+        }
+        case "nxrocket":
+          if (f.t >= f.delay) glowAt(f.x, f.y, 12, "#ffd28c", 0.9);
+          break;
+        case "nxgray": {
+          const s = f.src;
+          if (!s || !s.ax) break;
+          const m = axMuzzle(s, "nxglitch");
+          const y = m.y;
+          let x = m.x + 6, i = 0;
+          const seed = f.seed + Math.floor(game.time * 30);
+          const rnd = (n) => {
+            const v = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
+            return v - Math.floor(v);
+          };
+          while (x < W + 40 && i < 40) {
+            const L = 30 + rnd(i) * 90, gap = rnd(i + 50) < 0.2 ? 8 + rnd(i + 90) * 20 : 0, dy = (rnd(i + 7) - 0.5) * 6, h = 8 + rnd(i + 3) * 8;
+            if (!PERF.lite) {
+              ctx.fillStyle = "rgba(255,40,90,0.45)";
+              ctx.fillRect(x + 3, y - h / 2 + dy - 3, L, h);
+              ctx.fillStyle = "rgba(40,200,255,0.45)";
+              ctx.fillRect(x - 3, y - h / 2 + dy + 3, L, h);
+            }
+            ctx.fillStyle = "rgba(80,255,140,0.85)";
+            ctx.fillRect(x, y - h / 2 + dy, L, h);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x, y - 1.5 + dy, L, 3);
+            x += L + gap;
+            i += 1;
+          }
+          break;
+        }
+        case "nxwave": {
+          const pts = nxWavePts(f.x, f.amp);
+          if (!PERF.lite) axStrokePts(pts, 12, rgba(f.c, 0.18));
+          axStrokePts(pts, 4, rgba(f.c, 0.8));
+          axStrokePts(pts, 1.3, "rgba(255,255,255,0.95)");
+          break;
+        }
+        default:
+          break;
+      }
+    }
+    ctx.restore();
+    // full-screen layers last
+    for (const f of list) {
+      if (!f.nx) continue;
+      if (f.type === "nxdrop" && f.t < 0.34) {
+        ctx.fillStyle = `rgba(0,0,0,${0.65 * clamp(f.t / 0.12, 0, 1)})`;
+        ctx.fillRect(0, 0, W, H);
+      } else if (f.type === "nxcrash" && f.t < 1.15 && !PERF.lite && ctx.canvas) {
+        // the screen tears: a few bands of the frame slide sideways
+        const cv = ctx.canvas;
+        const tr = ctx.getTransform();
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        for (let i = 0; i < 4; i += 1) {
+          const y = Math.random() * cv.height, h = (4 + Math.random() * 26) * tr.d, dx = (Math.random() - 0.5) * 50 * tr.a;
+          try {
+            ctx.drawImage(cv, 0, y, cv.width, h, dx, y, cv.width, h);
+          } catch {
+            break;
+          }
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  // glitch / vibration / bubble overlays on an enemy (enemy space)
+  function nxDrawEnemyStatus(e, r) {
+    if (e.nxGl > 0.05) {
+      const g = Math.min(1, e.nxGl);
+      const n = PERF.lite ? 6 : 14;
+      ctx.save();
+      for (let i = 0; i < n; i += 1) {
+        const s = 2 + g * 6;
+        ctx.fillStyle = ["#50ff8c", "#ff3cc8", "#ffffff", "#3cc8ff", "#282c46"][(i + Math.floor(game.time * 20)) % 5];
+        ctx.globalAlpha = 0.35 + 0.5 * g;
+        ctx.fillRect((Math.random() - 0.5) * r * 2, (Math.random() - 0.5) * r * 2, s, s);
+      }
+      ctx.globalAlpha = 0.25 * g;
+      ctx.fillStyle = "#50ff8c";
+      ctx.fillRect(-r + (Math.random() - 0.5) * 12 * g, -r * 0.2, r * 2, r * 0.25);
+      ctx.restore();
+    }
+    if (e.nxVib > 0.05) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = `rgba(150,200,255,${0.6 * Math.min(1, e.nxVib)})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, r * 1.4 + Math.sin(game.time * 60) * 3, 0, AX_TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function nxTickStatus(e, dt) {
+    if (e.nxHold > 0) e.nxHold = Math.max(0, e.nxHold - dt);
+    if (e.nxVib > 0) e.nxVib = Math.max(0, e.nxVib - dt * 0.15);
+    if (e.nxGl > 0) e.nxGl = Math.max(0, e.nxGl - dt * 0.12);
+  }
+  // glitched enemies die as a burst of pixels
+  function nxPixDeath(e) {
+    const n = PERF.lite ? 10 : 24;
+    const cs = ["#50ff8c", "#ff3cc8", "#ffffff", "#3cc8ff", "#282c46"];
+    for (let i = 0; i < n; i += 1) addParticle({ x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y + (Math.random() - 0.5) * e.r * 2, vx: (Math.random() - 0.5) * 160, vy: (Math.random() - 0.7) * 120, life: 0.6 + Math.random() * 0.5, color: cs[i % 5], size: 3 + Math.random() * 4, type: "square", grav: 260 });
+    floater(e.x, Math.max(40, e.y - e.r - 14), "DELETED", "#7dffa0", 0.6, 13);
+  }
+
+  // ---- gun bodies (painted once) and their moving parts ----
+  function nxSpriteBody(g, kind) {
+    const P = (x, y, w, h, r, c, gl) => axPart(g, x, y, w, h, r, c, gl);
+    if (kind === "nxflail") {
+      P(-24, -12, 44, 24, 8, [120, 86, 40]);
+      P(-20, -9, 36, 4, 2, AX_GOLD, false);
+      P(18, -7, 30, 14, 5, [64, 58, 66]);
+      P(44, -10, 14, 20, 4, AX_GOLD);
+    } else if (kind === "nxorbit") {
+      P(-22, -11, 50, 22, 6, [40, 44, 92]);
+      P(-16, -16, 26, 6, 3, [190, 196, 220]);
+      g.fillStyle = "#d8dcf0";
+      g.beginPath();
+      g.arc(-4, -20, 11, Math.PI, AX_TAU);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = "#555c80";
+      g.stroke();
+      P(26, -6, 22, 12, 5, [200, 206, 224]);
+    } else if (kind === "nxbubble") {
+      P(-22, -10, 30, 20, 8, [214, 222, 240]);
+      g.fillStyle = "rgba(180,220,255,0.35)";
+      g.beginPath();
+      g.arc(10, 0, 14, 0, AX_TAU);
+      g.fill();
+      g.strokeStyle = "#fff";
+      g.lineWidth = 1.4;
+      g.stroke();
+      P(24, -5, 18, 10, 3, [214, 222, 240]);
+    } else if (kind === "nxchrono") {
+      P(-24, -11, 40, 22, 7, [60, 40, 100]);
+      g.fillStyle = "#c8a040";
+      g.beginPath();
+      g.arc(-4, 0, 12, 0, AX_TAU);
+      g.fill();
+      g.fillStyle = "#f4ecd0";
+      g.beginPath();
+      g.arc(-4, 0, 9.5, 0, AX_TAU);
+      g.fill();
+      P(14, -7, 26, 14, 6, [140, 100, 200]);
+      P(36, -9, 10, 18, 4, [200, 160, 60]);
+    } else if (kind === "nxvine") {
+      P(-22, -11, 34, 22, 9, [110, 76, 40]);
+      g.fillStyle = "#4a9a30";
+      for (let i = 0; i < 3; i += 1) {
+        g.save();
+        g.translate(-14 + i * 9, -11);
+        g.rotate(-0.6 + i * 0.5);
+        g.beginPath();
+        g.ellipse(0, -5, 3, 6, 0, 0, AX_TAU);
+        g.fill();
+        g.restore();
+      }
+      P(10, -9, 30, 18, 9, [60, 130, 50]);
+      P(38, -6, 10, 12, 5, [110, 76, 40]);
+    } else if (kind === "nxportal") {
+      P(-22, -11, 40, 22, 7, [40, 28, 70]);
+      P(-16, -8, 28, 3, 1, [90, 230, 255], false);
+      P(-16, 5, 28, 3, 1, [255, 150, 50], false);
+      P(16, -4, 12, 8, 2, [120, 110, 150]);
+      g.fillStyle = "#05030a";
+      g.beginPath();
+      g.ellipse(34, 0, 6, 14, 0, 0, AX_TAU);
+      g.fill();
+    } else if (kind === "nxhook") {
+      P(-24, -10, 44, 20, 6, [56, 30, 38]);
+      g.fillStyle = "#5a2a30";
+      g.beginPath();
+      g.arc(-8, 9, 8, 0, AX_TAU);
+      g.fill();
+      g.strokeStyle = "#c84050";
+      g.lineWidth = 1.6;
+      for (let k = 0; k < 4; k += 1) {
+        g.beginPath();
+        g.arc(-8, 9, 3 + k * 1.4, 0, AX_TAU);
+        g.stroke();
+      }
+      P(16, -5, 40, 10, 3, [110, 110, 124]);
+    } else if (kind === "nxfire") {
+      P(-22, -6, 44, 16, 5, [130, 40, 30]);
+      const cs = [[255, 70, 90], [90, 160, 255], [255, 210, 80]];
+      for (let i = 0; i < 3; i += 1) {
+        g.save();
+        g.translate(-10 + i * 14, -4);
+        g.rotate(-0.35);
+        P(-4, -22, 9, 24, 2, [230, 220, 210]);
+        g.fillStyle = `rgb(${cs[i]})`;
+        g.fillRect(-4, -14, 9, 4);
+        g.beginPath();
+        g.moveTo(-4, -22);
+        g.lineTo(0.5, -29);
+        g.lineTo(5, -22);
+        g.closePath();
+        g.fill();
+        g.restore();
+      }
+    } else if (kind === "nxglitch") {
+      P(-22, -13, 42, 26, 4, [36, 40, 56]);
+      g.fillStyle = "#0a1a10";
+      g.fillRect(-17, -9, 30, 16);
+      g.strokeStyle = "#9aa0b8";
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(-6, -13);
+      g.lineTo(-12, -22);
+      g.moveTo(0, -13);
+      g.lineTo(6, -21);
+      g.stroke();
+      P(20, -6, 28, 12, 2, [70, 76, 100]);
+    } else if (kind === "nxbass") {
+      P(-24, -15, 52, 30, 6, [30, 28, 44]);
+      g.fillStyle = "#111";
+      g.beginPath();
+      g.arc(0, 0, 12, 0, AX_TAU);
+      g.fill();
+      g.fillStyle = "#222";
+      g.beginPath();
+      g.arc(19, -7, 4, 0, AX_TAU);
+      g.fill();
+      P(26, -10, 22, 20, 4, [60, 56, 90]);
+      g.fillStyle = "#16141f";
+      for (let i = 0; i < 4; i += 1) g.fillRect(30 + i * 4.5, -7, 2.4, 14);
+    }
+  }
+  function nxGunOverlay(ship, kind, charge) {
+    const t = game.time;
+    const st = ship.ax || {};
+    if (kind === "nxflail") {
+      ctx.save();
+      ctx.rotate(t * 6);
+      ctx.fillStyle = "#e0b850";
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, AX_TAU);
+      ctx.fill();
+      ctx.strokeStyle = "#3a2a10";
+      ctx.lineWidth = 1.4;
+      for (let k = 0; k < 6; k += 1) {
+        ctx.rotate(AX_TAU / 6);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(9, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (kind === "nxorbit") {
+      ctx.globalCompositeOperation = "lighter";
+      glowAt(50, 0, Math.sin(t * 12) > 0 ? 12 : 6, "#ff6ed2", 0.9);
+    } else if (kind === "nxbubble") {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(10, 0, 13, 0, AX_TAU);
+      ctx.clip();
+      const lv = 2 + Math.sin(t * 3) * 1.5;
+      const lg = ctx.createLinearGradient(-4, 0, 24, 0);
+      AX_SPEC.forEach((c, i) => lg.addColorStop(i / 6, c));
+      ctx.globalAlpha *= 0.85;
+      ctx.fillStyle = lg;
+      ctx.fillRect(-4, lv, 28, 20);
+      ctx.restore();
+      ctx.strokeStyle = AX_SPEC[Math.floor(t * 6) % 7];
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(46, 0, 3, 9, 0, 0, AX_TAU);
+      ctx.stroke();
+    } else if (kind === "nxchrono") {
+      ctx.strokeStyle = "#222";
+      ctx.lineWidth = 1.3;
+      ctx.save();
+      ctx.translate(-4, 0);
+      ctx.save();
+      ctx.rotate(-t * 6);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -8);
+      ctx.stroke();
+      ctx.restore();
+      ctx.rotate(-t * 0.8);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(5, 0);
+      ctx.stroke();
+      ctx.restore();
+    } else if (kind === "nxvine") {
+      ctx.strokeStyle = "#a8f070";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 30; i += 3) ctx.lineTo(10 + i, Math.sin(i * 0.6 + t * 4) * 5);
+      ctx.stroke();
+    } else if (kind === "nxportal") {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = "rgba(90,230,255,0.9)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(34, 0, 6, 14, 0, t * 8, t * 8 + 4);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,150,50,0.9)";
+      ctx.beginPath();
+      ctx.ellipse(34, 0, 6, 14, 0, t * 8 + 3.2, t * 8 + 6);
+      ctx.stroke();
+    } else if (kind === "nxhook") {
+      const loaded = !game.axfx.some((f) => f.type === "nxhook" && f.src === ship);
+      if (loaded) {
+        ctx.fillStyle = "#e8ecf4";
+        ctx.beginPath();
+        ctx.moveTo(70, 0);
+        ctx.lineTo(56, -6);
+        ctx.lineTo(58, 0);
+        ctx.lineTo(56, 6);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (kind === "nxglitch") {
+      for (let i = 0; i < 24; i += 1) {
+        const on = Math.sin(i * 7.3 + Math.floor(t * 12) * 1.7) > 0.2;
+        ctx.fillStyle = on ? (i % 5 ? "#60ff90" : "#ff40b0") : "#123a20";
+        ctx.fillRect(-16 + (i % 8) * 3.6, -8 + Math.floor(i / 8) * 4.8, 3, 3.8);
+      }
+    } else if (kind === "nxbass") {
+      st.spk = (st.spk || 0) * 0.86;
+      const k = 1 + 0.18 * (st.spk || 0) + 0.05 * Math.sin(t * 20);
+      ctx.save();
+      ctx.scale(k, k);
+      const cg = ctx.createRadialGradient(-2, -2, 1, 0, 0, 10);
+      cg.addColorStop(0, "#9aa8ff");
+      cg.addColorStop(0.5, "#3a3a70");
+      cg.addColorStop(1, "#16162a");
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, AX_TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (charge > 0.85 && kind !== "nxglitch") {
+      ctx.globalCompositeOperation = "lighter";
+      glowAt(AX_MUZZLE[kind] || 50, 0, 10 + 14 * charge, "#ffffff", 0.25 * charge);
+    }
+  }
+  function nxSample(kind) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    if (kind === "nxflail") {
+      ctx.strokeStyle = "#f0c860";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(90, 60);
+      ctx.quadraticCurveTo(130, 80, 166, 40);
+      ctx.stroke();
+      glowAt(166, 40, 22, "#ffaa46", 0.8);
+    } else if (kind === "nxorbit") nxBeam(160, 16, 0.9);
+    else if (kind === "nxbubble") nxBubble(160, 56, 22, 1);
+    else if (kind === "nxchrono") nxClock(160, 58, 34, 0.9, 1, null, 0);
+    else if (kind === "nxvine") nxCoil(160, 60, 26, 1, 0, 0.4, 1);
+    else if (kind === "nxportal") {
+      nxPortal(108, 60, 0, 1, 0.8, "#5ae6ff");
+      nxPortal(176, 60, Math.PI, 1, 0.8, "#ff9632");
+    } else if (kind === "nxhook") {
+      axStrokePts([96, 60, 176, 52], 2, "#c84050");
+      glowAt(176, 52, 14, "#ff5a78", 0.7);
+    } else if (kind === "nxfire") {
+      for (let i = 0; i < 16; i += 1) {
+        const a = (i / 16) * AX_TAU;
+        axStrokePts([160 + Math.cos(a) * 8, 48 + Math.sin(a) * 8, 160 + Math.cos(a) * 30, 48 + Math.sin(a) * 30], 2, NX_FW[i % 8]);
+      }
+    } else if (kind === "nxglitch") {
+      ctx.fillStyle = "rgba(80,255,140,0.85)";
+      ctx.fillRect(96, 55, 110, 10);
+      ctx.fillStyle = "rgba(255,60,200,0.5)";
+      ctx.fillRect(120, 50, 30, 6);
+    } else if (kind === "nxbass") {
+      axStrokePts(nxWavePts(150, 12).slice(0, 40), 2.5, "rgba(90,200,255,0.9)");
+    }
+    ctx.restore();
   }
 
   // ===========================================================================
@@ -31446,7 +33247,7 @@
           if (b.hp > cap) b.hp = Math.max(1, b.hp - Math.min(b.hp - cap, b.maxHp * 0.5 * dt));
         }
         // still alive at the bell (the pilot never touched it): it gives up
-        if (fight > 35 && !b.dead && b.hp > 0) dealDamage(b, b.hp + 1, "#ffd56a", b.x, b.y);
+        if (fight > 35 && !b.dead && b.hp > 0) b.hp = 0;
       }
     }
     // the first boss down: a reward chest

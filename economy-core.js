@@ -84,7 +84,9 @@
     // Legend Arsenal
     cometlance: [540000, 1000], teslaweb: [590000, 1050], galaxywheel: [640000, 1100], blacklotus: [700000, 1150], ionmortar: [760000, 1200], cometswarm: [830000, 1300],
     // Nova Arsenal: six guns with their own models on the rocket
-    gaussrail: [900000, 1400], teslaarc: [980000, 1480], cryolance: [1060000, 1560], blackhole: [1140000, 1640], prismsplit: [1220000, 1720], sawripper: [1300000, 1800]
+    gaussrail: [900000, 1400], teslaarc: [980000, 1480], cryolance: [1060000, 1560], blackhole: [1140000, 1640], prismsplit: [1220000, 1720], sawripper: [1300000, 1800],
+    // Neo Arsenal: ten guns with brand-new animations
+    wreckcomet: [1380000, 1880], skyhammer: [1460000, 1960], bubblejail: [1540000, 2040], timebreaker: [1620000, 2120], thorngarden: [1700000, 2200], riftgate: [1780000, 2280], krakenhook: [1860000, 2360], festival: [1940000, 2440], error404: [2020000, 2520], bassdropper: [2100000, 2600]
   };
   // Star Pass guns (no coin price). The 100 Star Armory guns are pass guns too.
   const PASS_WEAPONS = ["singularity", "prism", "starfall", "novabomb", "boomerang", "gatling", "stormcloud"];
