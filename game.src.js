@@ -1954,6 +1954,7 @@
     requestRunTicket();
     fingerHint();
     perfMon.warm = 0; // each run gets its own warm-up grace
+    ftRunStart();
     xHook("runStart", Boolean(def) || multiplayer);
   }
 
@@ -2509,7 +2510,7 @@
       ui.pauseInfo.textContent = "Paused: you haven't moved for 20 seconds. Score, missions and rewards only count while you fly.";
       return;
     }
-    if (game.pendingPerks > 0 && perksAllowed() && !game.bossIntro && game.shield > 0 && !game.launch) {
+    if (game.pendingPerks > 0 && !game.ftCards && !game.ftueHold && perksAllowed() && !game.bossIntro && game.shield > 0 && !game.launch) {
       game.perkWait = (game.perkWait || 0) - dt;
       if (game.perkWait <= 0) openPerkPick();
     }
@@ -2549,6 +2550,7 @@
     moveMemes(dt);
     xHook("update", dt);
     updateHud();
+    ftUpdate(dt);
     game.bossIntro = Math.max(0, game.bossIntro - dt);
     game.sectorCard = Math.max(0, game.sectorCard - dt);
     audioState.hitCooldown = Math.max(0, audioState.hitCooldown - dt);
@@ -3380,7 +3382,7 @@
     if (online.enabled || game.multiplayer) return 0;
     if (game.challenge && !game.challenge.def.campaign) return 0;
     const fromPower = game.challenge ? 0 : Math.max(0, Math.floor(((game.power || 1) - 1) / 3));
-    return fromPower + (game.killGuns || 0) + (game.bossGuns || 0);
+    return fromPower + (game.killGuns || 0) + (game.bossGuns || 0) + (game.ftueGuns || 0);
   }
 
   // every boss you destroy hands you one more wing gun on top of the kill guns
@@ -5941,6 +5943,7 @@
     // Challenges keep their classic boss; normal runs grow a size class each time.
     const camp = chapterDef();
     if (camp) hpScale *= camp.bossHp;
+    hpScale *= ftBossHp();
     const tierIndex = forcedGenome && forcedGenome.tier !== undefined ? forcedGenome.tier : camp ? camp.bossTier : game.challenge ? -1 : Math.min(BOSS_TIERS.length - 1, game.bossCount - 1);
     const tier = tierIndex >= 0 ? BOSS_TIERS[tierIndex] : null;
     const r = tier ? tier.r : 64;
@@ -5983,7 +5986,7 @@
   }
 
   function spawnEnemies(dt) {
-    if (game.boss || game.challenge?.done) return;
+    if (game.boss || game.challenge?.done || game.ftueHold) return;
     if (xHook("spawn", dt)) return;
     // Paradox: the galaxy holds its breath while you choose at a crossroads.
     if (game.px && game.px.cross) return;
@@ -6284,7 +6287,7 @@
         game.grazes += 1;
         if (game.mv) game.mv.grazes.push(game.time);
         // A really close one: a split second of bullet time.
-        if (Math.hypot(shot.x - p.x, shot.y - p.y) < shot.r + p.r + 8 && game.time - (game.dodgeAt ?? -9) > 4) {
+        if (Math.hypot(shot.x - p.x, shot.y - p.y) < shot.r + p.r + (game.ftue ? 13 : 8) && game.time - (game.dodgeAt ?? -9) > (game.ftue ? 2.5 : 4)) {
           game.dodgeAt = game.time;
           game.perfectDodges = (game.perfectDodges || 0) + 1;
           game.slowmo = Math.max(game.slowmo || 0, 0.32);
@@ -6428,7 +6431,8 @@
       // ships scored so fast that waves (and their free repairs) piled up every
       // second and the hull never went down.
       const since = game.flightTime - (game.waveAt || 0);
-      if (!bossPending() && ((game.score > game.wave * 520 && since >= WAVE_MIN) || since >= WAVE_MAX)) advanceWave();
+      const ftDue = ftWaveDue(since);
+      if (!bossPending() && (ftDue !== null ? ftDue : (game.score > game.wave * 520 && since >= WAVE_MIN) || since >= WAVE_MAX)) advanceWave();
     }
   }
 
@@ -6856,6 +6860,7 @@
     if (e.form) formKill(e);
     if (e.crystal) crystalShatter(e);
     if (e.axKill || e.axFrz > 0) axOnKill(e);
+    ftOnKill(e);
     xHook("kill", e);
     if (game.mv && e.kind !== "asteroid") game.mv.kills.push(game.time);
     if (e.mon) monsterDeath(e);
@@ -7060,6 +7065,7 @@
   function increaseCombo(amount) {
     const before = game.combo;
     game.combo = Math.min(50, game.combo + amount);
+    ftCombo(before, game.combo);
     const milestone = [10, 20, 30, 40, 50].find((m) => before < m && game.combo >= m);
     if (milestone && game.mode === "play") {
       floater(clamp(game.player.x + 70, 80, W - 80), clamp(game.player.y - 56, 70, H - 40), `COMBO x${milestone}!`, milestone >= 30 ? "#ff5cf0" : "#ffd56a", 1.2, 22);
@@ -7080,6 +7086,7 @@
 
   function damagePlayer(amount) {
     if (game.player.inv > 0 || game.mode !== "play") return false;
+    amount = ftDamage(amount);
     if (game.pulseShield && !challengeMod("oneHit")) {
       game.pulseShield = false;
       game.pulseTimer = 0;
@@ -7586,6 +7593,10 @@
     game.bossIntro = 0;
     updateMissionProgress(true);
     game.prevBest = save.best || 0;
+    game.ftCards = null;
+    ftHideCards();
+    ftHideChest();
+    ftRunEnd();
     recordRun();
     recordBoardRun();
     save.xp = (save.xp || 0) + Math.round(runXp() * (hasPass() ? 2 : 1) * twistMul("xp"));
@@ -7599,6 +7610,7 @@
     saveGame();
     logStat("run_end", { score: Math.floor(game.score || 0), wave: game.wave || 1, level: levelInfo(save.xp).level || 1 });
     renderGameOver(result);
+    try { ftRenderHooks(); } catch { /* the come-back panel is optional */ }
     afterRunShow(extras);
     if (result?.done) {
       playSound("wave");
@@ -7996,6 +8008,11 @@
     // the loading screen is still up: the opening plays after "Tap to start"
     if (firstOpen && window.SDBoot && window.SDBoot.isOpen()) {
       opening.waitBoot = true;
+      return;
+    }
+    if (firstOpen && ftFresh()) {
+      finishOpening(true);
+      setTimeout(() => { try { if (game.mode === "menu") launchFromMenu(); } catch { /* menu stays */ } }, 80);
       return;
     }
     if (save.intro !== false && (firstOpen || fromRun)) {
@@ -10481,6 +10498,7 @@
     if (game.crash) drawCrash();
     drawDareMarks();
     drawFloaters();
+    ftDraw();
     drawTalkBubble();
     drawAnnounce();
     if (game.mode === "play" || game.mode === "dying" || game.mode === "crash") xHook("drawFront", ctx);
@@ -27458,6 +27476,7 @@
     const el = document.getElementById("loginScreen");
     if (!el || !el.hidden) return;
     if (save.loginSeen && !save.loggedOut) return;
+    if (ftHoldLogin()) return; // a brand-new pilot flies first; sign-in comes after the first run
     openSignIn("start");
   }
 
@@ -31255,6 +31274,429 @@
       </button>`;
   }
 
+  // ---------------------------------------------------------------------------
+  // First five minutes (new pilots). The first run is paced so that something
+  // new happens every 30-60 seconds: easy first wave with big hits, a free gun
+  // docks at 0:45, pick-1-of-3 upgrade cards every 30 s, a trash-talking first
+  // boss around 2:30, a reward chest, then run 2 with near-miss slow motion and
+  // the NEW RECORD banner. The pick cards, the boss bubbles and the come-back
+  // panel on the results screen are kept for every pilot. Progress lives on
+  // the phone (localStorage); coins only come through the normal run payout.
+  // ---------------------------------------------------------------------------
+  const FT_KEY = "rg_ftue_v1";
+  const FT_TAUNTS = [
+    "Oh look, a tiny rocket. How cute.",
+    "My grandma dodges better than you!",
+    "Is that a laser or a flashlight?",
+    "I eat rockets like you for breakfast.",
+    "Stop tickling me!",
+    "Okay... that one actually hurt.",
+    "You got lucky. Do it again, I dare you.",
+    "Wait wait wait, let's talk about this!"
+  ];
+  let ftCache = null;
+  function ftDay(offset = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+  function ftState() {
+    if (ftCache) return ftCache;
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(FT_KEY) || "null"); } catch { s = null; }
+    if (!s || typeof s !== "object") {
+      // pilots who already flew before this update skip the first-run script
+      const veteran = (save.best || 0) > 0 || (save.progression && save.progression.flights > 0);
+      s = { runs: veteran ? 9 : 0, chest: veteran, day: "", streak: 0 };
+    }
+    s.runs = Math.max(0, Number(s.runs) || 0);
+    const today = ftDay();
+    if (s.day !== today) {
+      s.streak = s.day === ftDay(-1) ? (Number(s.streak) || 0) + 1 : 1;
+      s.day = today;
+    }
+    ftCache = s;
+    ftSave();
+    return s;
+  }
+  function ftSave() {
+    try { localStorage.setItem(FT_KEY, JSON.stringify(ftCache)); } catch { /* private mode */ }
+  }
+  // a brand-new pilot: no run finished yet
+  function ftFresh() {
+    try { return ftState().runs === 0; } catch { return false; }
+  }
+  // the sign-in screen waits until the first run (and its chest) is over
+  function ftHoldLogin() {
+    return ftFresh() && !save.loginSeen;
+  }
+  function ftSoloRun() {
+    return !online.enabled && !game.multiplayer && !game.challenge && !game.paradox;
+  }
+  function ftRunStart() {
+    game.trialWeapon = null;
+    game.ftueGuns = 0;
+    game.ftCards = null;
+    game.ftue = null;
+    ftHideCards();
+    ftHideChest();
+    if (!ftSoloRun()) return;
+    const s = ftState();
+    if (s.runs >= 2) return;
+    game.ftue = { n: s.runs + 1, nextPick: 30, drop: null, dropped: false, taunt: 0, bossSeen: false, bossAt: 0, chestAt: 0, chest: false, kills0: game.bossKills || 0 };
+  }
+  function ftRunEnd() {
+    if (!ftSoloRun()) return;
+    const s = ftState();
+    s.runs += 1;
+    ftSave();
+  }
+  function ftRun1() {
+    return Boolean(game.ftue && game.ftue.n === 1);
+  }
+  // the trial gun from the free drop / chest, for this run only
+  function ftWeapon() {
+    if (!game.trialWeapon) return null;
+    const m = game.mode;
+    if (m !== "play" && m !== "pause" && m !== "perk" && m !== "dying" && m !== "crash") return null;
+    return WEAPONS.find((w) => w.id === game.trialWeapon) || null;
+  }
+  function ftGrantTrial(ids) {
+    const cur = save.currentWeapon;
+    if (cur && cur !== "laser" && ownsWeapon(cur)) return null; // they already fly their own gun
+    const w = ids.map((id) => WEAPONS.find((x) => x.id === id)).find((x) => x && !ownsWeapon(x.id));
+    if (!w) return null;
+    game.trialWeapon = w.id;
+    return w;
+  }
+  // a combo pop at x2 and x5 for the first runs (x10 and up are for everyone)
+  function ftCombo(before, now) {
+    if (!game.ftue || game.mode !== "play") return;
+    const m = [2, 5].find((v) => before < v && now >= v);
+    if (!m) return;
+    floater(clamp(game.player.x + 70, 80, W - 80), clamp(game.player.y - 56, 70, H - 40), `COMBO x${m}!`, m === 5 ? "#ff9a3c" : "#9ff4ff", 1, m === 5 ? 20 : 17);
+  }
+  // the first wave: every kill is a big one
+  function ftOnKill(e) {
+    if (!game.ftue || e.kind === "boss" || (game.wave || 1) > 2) return;
+    if (!Number.isFinite(e.x) || !Number.isFinite(e.y)) return;
+    const big = PERF.lite ? 6 : 12;
+    ring(e.x, e.y, "#ffd56a", (e.r || 16) * 4.2, 0.4, 5);
+    burst(e.x, e.y, "#ff9a3c", big);
+    if (save.shake) game.shake = Math.max(game.shake || 0, 3.4);
+  }
+  function ftDamage(amount) {
+    return ftRun1() ? amount * 0.65 : amount;
+  }
+  function ftBossHp() {
+    return ftRun1() ? 1.2 : 1; // the clock in ftUpdate paces the fight
+  }
+  // first run: waves come on a clock, so the first boss lands near 2:30
+  function ftWaveDue(since) {
+    if (!ftRun1()) return null;
+    return since >= 36;
+  }
+  function ftTaunt(text, life = 3.2) {
+    const b = game.boss;
+    if (!b || b.dead) return;
+    game.talkBubble = { text, who: "boss", e: b, at: game.time, life };
+  }
+  function ftUpdate(dt) {
+    const F = game.ftue;
+    if (game.ftCards) ftTickCards(dt);
+    if (!F) return;
+    const t = game.flightTime || 0;
+    if (F.n === 1) {
+      // an upgrade card every 30 seconds
+      if (t >= F.nextPick && !game.boss && perksAllowed()) {
+        F.nextPick += 30;
+        queuePerkPick(0.2);
+      }
+      // 0:45: a free gun drops in and docks
+      if (!F.dropped && t >= 45 && game.mode === "play") {
+        F.dropped = true;
+        F.drop = { x: W * 0.62, y: -40, t: 0, x0: W * 0.62, y0: -40 };
+        playSound("power");
+        flashEvent("Supply drop incoming!");
+      }
+      if (F.drop) ftUpdateDrop(dt);
+    }
+    const b = game.boss;
+    if (b && !b.dead) {
+      if (!F.bossSeen) {
+        F.bossSeen = true;
+        F.bossAt = game.time;
+        F.taunt = game.time + 1.2;
+      }
+      if (game.time >= F.taunt && !game.talkBubble) {
+        const pct = b.hp / (b.maxHp || 1);
+        const i = pct > 0.75 ? Math.floor(Math.random() * 4) : pct > 0.35 ? 4 + Math.floor(Math.random() * 2) : 6 + Math.floor(Math.random() * 2);
+        ftTaunt(FT_TAUNTS[i]);
+        F.taunt = game.time + 6.5;
+      }
+      // the first boss fight lasts about 30 s for everyone: its health bar
+      // cannot fall faster than a 26 s clock, and after 20 s a slow drain
+      // makes sure a struggling pilot still wins it before 3:00
+      if (F.n === 1) {
+        const fight = game.time - F.bossAt;
+        const floor = b.maxHp * clamp(1 - fight / 26, 0, 1);
+        if (b.hp < floor) b.hp = Math.max(1, floor);
+        if (fight > 20) {
+          const cap = b.maxHp * Math.max(0, 1 - (fight - 20) / 14) + 1;
+          if (b.hp > cap) b.hp = Math.max(1, b.hp - Math.min(b.hp - cap, b.maxHp * 0.5 * dt));
+        }
+        // still alive at the bell (the pilot never touched it): it gives up
+        if (fight > 35 && !b.dead && b.hp > 0) dealDamage(b, b.hp + 1, "#ffd56a", b.x, b.y);
+      }
+    }
+    // the first boss down: a reward chest
+    if (F.n === 1 && !F.chest && (game.bossKills || 0) > F.kills0) {
+      F.chest = true;
+      F.chestAt = game.time + 2.4;
+    }
+    if (F.chestAt && game.time >= F.chestAt && game.mode === "play") {
+      F.chestAt = 0;
+      ftOpenChest();
+    }
+  }
+  function ftUpdateDrop(dt) {
+    const d = game.ftue.drop;
+    const p = game.player;
+    d.t += dt;
+    const k = clamp(d.t / 1.5, 0, 1);
+    const e = 1 - Math.pow(1 - k, 3);
+    d.x = d.x0 + (p.x + 40 - d.x0) * e;
+    d.y = d.y0 + (p.y - d.y0) * e - Math.sin(k * Math.PI) * 60;
+    if (!PERF.lite || ((d.t * 30) | 0) % 2 === 0) addParticle({ x: d.x, y: d.y, vx: (Math.random() - 0.5) * 60, vy: -40 - Math.random() * 40, life: 0.5, color: "#ffd56a", size: 3, glow: 8 });
+    if (k < 1) return;
+    game.ftue.drop = null;
+    game.ftueGuns = (game.ftueGuns || 0) + 1;
+    const n = wingGuns();
+    game.gunJoin = { slot: Math.min(n, WING_DRAWN) - 1, t: 0, start: game.time };
+    const w = ftGrantTrial(["plasma", "rockets", "lightning"]);
+    cinePush("gun", { label: w ? `FREE GUN! ${w.name.toUpperCase()} (THIS RUN)` : `FREE GUN!  ${n} WING GUNS`, color: "#ffd56a" });
+    ring(p.x, p.y, "#ffd56a", 180, 0.6, 6);
+    burst(p.x, p.y, "#ffd56a", PERF.lite ? 10 : 22);
+    if (save.shake) game.shake = Math.max(game.shake || 0, 5);
+    playSound("power");
+    buzz(30);
+  }
+  function ftDraw() {
+    const d = game.ftue && game.ftue.drop;
+    if (!d) return;
+    const s = 1 + Math.sin(game.time * 12) * 0.08;
+    ctx.save();
+    ctx.translate(d.x, d.y);
+    ctx.rotate(Math.sin(game.time * 5) * 0.25);
+    ctx.scale(s, s);
+    const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 46);
+    g.addColorStop(0, "rgba(255,230,140,0.75)");
+    g.addColorStop(1, "rgba(255,180,40,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#2a1a06";
+    ctx.strokeStyle = "#ffd56a";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.rect(-18, -14, 36, 28);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffd56a";
+    ctx.fillRect(-18, -3, 36, 6);
+    ctx.fillRect(-3, -14, 6, 28);
+    ctx.restore();
+  }
+
+  // Pick 1 of 3: cards slide in at the top while the fight goes on; the
+  // first card is taken after 6 seconds if nothing is tapped.
+  let ftCardsEl = null;
+  function ftCardsOk() {
+    return game.mode === "play" && perksAllowed() && !game.bossIntro && !game.ftueHold;
+  }
+  function ftEnsureStyle() {
+    if (document.getElementById("ftStyle")) return;
+    const st = document.createElement("style");
+    st.id = "ftStyle";
+    st.textContent = `
+.ft-cards{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 84px);transform:translateX(-50%);z-index:60;display:grid;justify-items:center;gap:6px;pointer-events:none;animation:pickFade .25s ease}
+.ft-cards h3{margin:0;font:900 italic clamp(.9rem,2.4vw,1.25rem)/1 var(--font-display,sans-serif);text-transform:uppercase;color:#fff;text-shadow:0 0 14px rgba(99,215,255,.7)}
+.ft-cards .ft-row{display:grid;grid-template-columns:repeat(3,minmax(0,170px));gap:10px}
+.ft-cards .rp-card{pointer-events:auto;min-height:0;padding:10px 8px 10px;gap:3px;touch-action:manipulation;cursor:pointer}
+.ft-cards .perk-ico{width:42px;height:42px;margin:2px 0}
+.ft-cards .perk-ico svg{width:24px;height:24px}
+.ft-cards .rp-card b{font-size:.92rem}
+.ft-cards .rp-card small{font-size:.7rem;line-height:1.25}
+.ft-cards .ft-bar{width:100%;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.ft-cards .ft-bar i{display:block;height:100%;background:linear-gradient(90deg,#63d7ff,#ffd56a);transform-origin:left}
+.ft-cards.out{opacity:0;transition:opacity .2s}
+.ft-chest{position:absolute;inset:0;z-index:46;display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 50% 45%,rgba(60,40,8,.55),rgba(2,5,14,.82));animation:pickFade .3s ease;text-align:center}
+.ft-chest[hidden]{display:none}
+.ft-chest h2{margin:0;font:900 italic clamp(1.4rem,4vw,2.4rem)/1 var(--font-display,sans-serif);text-transform:uppercase;color:#ffd56a;text-shadow:0 0 22px rgba(255,213,106,.6)}
+.ft-box{position:relative;width:120px;height:96px;animation:ftShake .5s ease-in-out 2}
+.ft-box i{position:absolute;left:0;right:0;border:3px solid #ffd56a;background:linear-gradient(180deg,#7a4a10,#3a1e04);border-radius:8px}
+.ft-box i.b{bottom:0;height:62px}
+.ft-box i.l{top:6px;height:36px;transform-origin:15% 100%;animation:ftLid .5s .9s cubic-bezier(.2,.9,.3,1.3) forwards}
+.ft-box i.g{left:12%;right:12%;bottom:40px;height:30px;border:0;border-radius:50%;background:radial-gradient(ellipse,#fff6c8,rgba(255,213,106,0));opacity:0;animation:ftGlow .4s .95s forwards}
+.ft-box::before{content:"";position:absolute;left:50%;top:40%;width:320px;height:320px;margin:-160px 0 0 -160px;background:repeating-conic-gradient(rgba(255,213,106,.28) 0 10deg,transparent 10deg 30deg);border-radius:50%;opacity:0;animation:ftRays 6s 1s linear infinite;pointer-events:none}
+@keyframes ftShake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes ftLid{to{transform:translateY(-30px) rotate(-14deg)}}
+@keyframes ftRays{0%{opacity:1;transform:rotate(0)}100%{opacity:1;transform:rotate(360deg)}}
+@keyframes ftGlow{to{opacity:1}}
+.ft-loot{display:grid;grid-template-columns:repeat(3,minmax(0,180px));gap:12px}
+.ft-loot div{display:grid;justify-items:center;gap:4px;padding:10px;border:2px solid var(--c,#ffd56a);border-radius:8px;background:rgba(8,12,26,.92);box-shadow:0 0 24px color-mix(in srgb,var(--c,#ffd56a) 40%,transparent);animation:perkIn .5s cubic-bezier(.2,.9,.25,1.2) both;animation-delay:calc(1.1s + var(--i)*.25s)}
+.ft-loot b{font:900 italic 1rem var(--font-display,sans-serif);text-transform:uppercase;color:var(--c,#ffd56a)}
+.ft-loot small{color:#d8e4f8;font-size:.74rem;font-weight:700}
+.ft-loot canvas{width:120px;height:75px}
+.ft-loot .coin{font-size:2.2rem;line-height:75px}
+.ft-chest button{min-height:44px;padding:0 28px;border-radius:999px;animation:pickFade .3s 2.1s both}
+.ft-hooks{display:grid;gap:6px;margin:8px auto;max-width:520px;text-align:left}
+.ft-hooks div{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.06);font-size:.82rem;font-weight:700}
+.ft-hooks b{color:#ffd56a}
+.ft-hooks .ft-lv{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.ft-hooks .ft-lv i{display:block;height:100%;background:linear-gradient(90deg,#63d7ff,#ffd56a)}
+@media (max-height:420px){.ft-cards .rp-card small{display:none}.ft-loot canvas{width:96px;height:60px}.ft-box{width:90px;height:72px}}
+`;
+    document.head.appendChild(st);
+  }
+  function ftShowCards(choices, auto) {
+    ftEnsureStyle();
+    if (!ftCardsEl) {
+      ftCardsEl = document.createElement("div");
+      ftCardsEl.className = "ft-cards";
+      ftCardsEl.addEventListener("pointerdown", (e) => e.stopPropagation());
+      ftCardsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest && e.target.closest("[data-perk]");
+        if (!btn || !game.ftCards) return;
+        e.stopPropagation();
+        const p = game.ftCards.list.find((x) => x.id === btn.dataset.perk);
+        if (p) ftTakeCard(p);
+      });
+      appEl.appendChild(ftCardsEl);
+    }
+    game.ftCards = { list: choices, auto, left: 6 };
+    ftCardsEl.classList.remove("out");
+    ftCardsEl.hidden = false;
+    ftCardsEl.innerHTML = `<h3>Pick an upgrade</h3><div class="ft-row">${choices.map((p, i) => perkCardHtml(p, i)).join("")}</div><div class="ft-bar"><i></i></div>`;
+    ftCardsEl.__bar = ftCardsEl.querySelector(".ft-bar i");
+    playSound("power");
+  }
+  function ftTickCards(dt) {
+    const C = game.ftCards;
+    if (game.mode !== "play") return;
+    C.left -= dt;
+    if (ftCardsEl && ftCardsEl.__bar) ftCardsEl.__bar.style.transform = `scaleX(${Math.max(0, C.left / 6).toFixed(3)})`;
+    if (C.left <= 0) ftTakeCard(C.auto);
+  }
+  function ftTakeCard(p) {
+    game.ftCards = null;
+    ftHideCards();
+    grantPerk(p);
+  }
+  function ftHideCards() {
+    if (!ftCardsEl) return;
+    ftCardsEl.classList.add("out");
+    setTimeout(() => { if (ftCardsEl && !game.ftCards) ftCardsEl.hidden = true; }, 220);
+  }
+  function ftCardKey(e) {
+    if (!game.ftCards || game.mode !== "play") return;
+    const i = ["1", "2", "3"].indexOf(e.key);
+    if (i < 0 || !game.ftCards.list[i]) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    ftTakeCard(game.ftCards.list[i]);
+  }
+  document.addEventListener("keydown", ftCardKey, true);
+
+  // The reward chest after the first boss. The coins are a treasure score
+  // bonus, so they are paid with the normal end-of-run coins (server checked).
+  let ftChestEl = null;
+  function ftOpenChest() {
+    ftEnsureStyle();
+    if (game.ftCards) ftTakeCard(game.ftCards.auto);
+    const pl = game.player;
+    const before = game.score;
+    awardScore(4000, "enemy:treasure", `ftue-chest-${Math.round(game.time * 1000)}`);
+    const coins = Math.max(1, Math.floor((game.score - before) / 120));
+    const gun = ftGrantTrial(["lightning", "rockets", "plasma"]);
+    const legend = SKINS.filter((s) => s.rarity === "Legendary" && !ownsSkin(s.id) && s.price).sort((a, b) => a.price - b.price)[0];
+    if (!ftChestEl) {
+      ftChestEl = document.createElement("div");
+      ftChestEl.className = "ft-chest";
+      ftChestEl.addEventListener("pointerdown", (e) => e.stopPropagation());
+      ftChestEl.addEventListener("click", (e) => {
+        if (e.target.closest && e.target.closest("button")) ftCloseChest();
+      });
+      appEl.appendChild(ftChestEl);
+    }
+    const loot = [
+      `<div style="--i:0;--c:#ffd56a"><span class="coin">🪙</span><b>+${coins} coins</b><small>Paid when the run ends</small></div>`,
+      gun ? `<div style="--i:1;--c:${gun.color}">${thumbHtml(`weapon:${gun.id}`, "thumb", 240, 150)}<b>${escapeHtml(gun.name)}</b><small>Free trial: rest of this run</small></div>` : `<div style="--i:1;--c:#63d7ff"><span class="coin">🔫</span><b>+1 wing gun</b><small>Docked for this run</small></div>`,
+      legend ? `<div style="--i:2;--c:#ff5cf0">${thumbHtml(`skin:${legend.id}`, "thumb", 240, 150)}<b>${escapeHtml(legend.name)}</b><small>Legendary · chase it in the Shop</small></div>` : ""
+    ].join("");
+    ftChestEl.innerHTML = `<h2>Boss chest!</h2><div class="ft-box"><i class="g"></i><i class="b"></i><i class="l"></i></div><div class="ft-loot">${loot}</div><button class="primary" type="button">Collect</button>`;
+    ftChestEl.hidden = false;
+    paintThumbsLazy(ftChestEl);
+    if (!gun) {
+      game.ftueGuns = (game.ftueGuns || 0) + 1;
+      game.gunJoin = { slot: Math.min(wingGuns(), WING_DRAWN) - 1, t: 0, start: game.time };
+    }
+    game.ftueHold = true;
+    game.player.inv = Math.max(game.player.inv, 7);
+    ring(pl.x, pl.y, "#ffd56a", 200, 0.7, 6);
+    playSound("power");
+    buzz([30, 40, 60]);
+    clearTimeout(ftOpenChest.timer);
+    ftOpenChest.timer = setTimeout(ftCloseChest, 6500);
+    const s = ftState();
+    s.chest = true;
+    ftSave();
+  }
+  function ftCloseChest() {
+    clearTimeout(ftOpenChest.timer);
+    ftHideChest();
+    if (game.mode !== "play") return;
+    game.player.inv = Math.max(game.player.inv, 1.2);
+    if (game.trialWeapon) cinePush("gun", { label: `TRIAL GUN: ${(WEAPONS.find((w) => w.id === game.trialWeapon) || {}).name || ""}`.toUpperCase(), color: "#9ff4ff" });
+  }
+  function ftHideChest() {
+    game.ftueHold = false;
+    if (ftChestEl) ftChestEl.hidden = true;
+  }
+
+  // Reasons to come back, on the results screen of every solo run.
+  function ftRenderHooks() {
+    const el = screens.gameOver;
+    if (!el) return;
+    let box = document.getElementById("ftHooks");
+    if (!box) {
+      ftEnsureStyle();
+      box = document.createElement("div");
+      box.id = "ftHooks";
+      box.className = "ft-hooks";
+      const anchor = document.getElementById("overRewards");
+      if (anchor && anchor.parentNode === el) el.insertBefore(box, anchor.nextSibling);
+      else el.appendChild(box);
+    }
+    if (online.overIsOnline || game.multiplayer) {
+      box.hidden = true;
+      return;
+    }
+    const s = ftState();
+    const lv = levelInfo();
+    let next = lv.level + 1;
+    while (next < lv.level + 10 && !(next % 5 === 0 || next % 10 === 0)) next += 1;
+    const r = levelReward(next);
+    const prize = r.key ? "a key" : r.crate ? "a crate" : r.spin ? "a free spin" : `${r.coins} coins`;
+    const daily = loginCal && loginCal.ready ? "<b>ready now!</b> Open it from the menu" : `next one in <b>${chestWait()}</b>`;
+    box.hidden = false;
+    box.innerHTML = `
+      <div>🎁 Daily reward: ${daily}</div>
+      <div>🔥 Login streak: <b>${s.streak} day${s.streak === 1 ? "" : "s"}</b>${s.streak < 7 ? ` · day 7 is the big one` : ""}</div>
+      <div>⭐ Level ${lv.level} → <b>Level ${next}</b> unlocks ${prize}<span class="ft-lv"><i style="width:${Math.round(lv.pct)}%"></i></span></div>`;
+  }
+
   // Upgrades are given automatically so the game never stops for a menu.
   // With Star Pass (Elite Upgrades) the best of four rolls is taken.
   function openPerkPick() {
@@ -31263,6 +31705,11 @@
     if (!choices.length) return;
     const rank = { Common: 0, Rare: 1, Epic: 2, Legendary: 3 };
     const pick = hasPass() ? choices.reduce((a, b) => (rank[b.rarity] > rank[a.rarity] ? b : a)) : choices[0];
+    // pause-free pick 1 of 3 (the pick above is taken if nothing is tapped)
+    if (choices.length > 1 && ftCardsOk()) {
+      ftShowCards(choices.indexOf(pick) < 3 ? choices.slice(0, 3) : [pick, ...choices.filter((c) => c !== pick)].slice(0, 3), pick);
+      return;
+    }
     grantPerk(pick);
   }
 
@@ -38764,6 +39211,8 @@
   }
 
   function currentWeapon() {
+    const trial = ftWeapon();
+    if (trial) return trial;
     const weapon = WEAPONS.find((item) => item.id === save.currentWeapon);
     if (!(weapon && (previewGear || ownsWeapon(weapon.id)))) return WEAPONS[0];
     return weapon.evo ? evolvedWeapon(weapon) : weapon;
@@ -46872,6 +47321,12 @@
         if (!opening.waitBoot) return;
         opening.waitBoot = false;
         if (game.mode !== "menu") return;
+        // a brand-new pilot: the "Tap to start" tap goes straight into a run
+        if (ftFresh()) {
+          finishOpening(true);
+          setTimeout(() => safely(() => { if (game.mode === "menu") launchFromMenu(); }), 80);
+          return;
+        }
         if (save.intro !== false) startOpening(false);
         else finishOpening(true);
       });
