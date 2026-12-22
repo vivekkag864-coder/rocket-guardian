@@ -33335,7 +33335,7 @@
 .ft-chest{position:absolute;inset:0;z-index:46;display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 50% 45%,rgba(60,40,8,.55),rgba(2,5,14,.82));animation:pickFade .3s ease;text-align:center}
 .ft-chest[hidden]{display:none}
 .ft-chest h2{margin:0;font:900 italic clamp(1.4rem,4vw,2.4rem)/1 var(--font-display,sans-serif);text-transform:uppercase;color:#ffd56a;text-shadow:0 0 22px rgba(255,213,106,.6)}
-.ft-box{position:relative;width:120px;height:96px;animation:ftShake .5s ease-in-out 2}
+.ft-box{position:relative;width:120px;height:96px;margin-top:34px;animation:ftShake .5s ease-in-out 2}
 .ft-box i{position:absolute;left:0;right:0;border:3px solid #ffd56a;background:linear-gradient(180deg,#7a4a10,#3a1e04);border-radius:8px}
 .ft-box i.b{bottom:0;height:62px}
 .ft-box i.l{top:6px;height:36px;transform-origin:15% 100%;animation:ftLid .5s .9s cubic-bezier(.2,.9,.3,1.3) forwards}
@@ -33349,7 +33349,9 @@
 .ft-loot div{display:grid;justify-items:center;gap:4px;padding:10px;border:2px solid var(--c,#ffd56a);border-radius:8px;background:rgba(8,12,26,.92);box-shadow:0 0 24px color-mix(in srgb,var(--c,#ffd56a) 40%,transparent);animation:perkIn .5s cubic-bezier(.2,.9,.25,1.2) both;animation-delay:calc(1.1s + var(--i)*.25s)}
 .ft-loot b{font:900 italic 1rem var(--font-display,sans-serif);text-transform:uppercase;color:var(--c,#ffd56a)}
 .ft-loot small{color:#d8e4f8;font-size:.74rem;font-weight:700}
-.ft-loot canvas{width:120px;height:75px}
+.ft-loot .ft-pic{display:block;position:relative;width:120px;height:75px;overflow:hidden}
+.ft-loot .ft-pic canvas{position:absolute;inset:0;width:100%;height:100%;background:transparent}
+.ft-loot b,.ft-loot small{display:block;position:relative;z-index:1}
 .ft-loot .coin{font-size:2.2rem;line-height:75px}
 .ft-chest button{min-height:44px;padding:0 28px;border-radius:999px;animation:pickFade .3s 2.1s both}
 .ft-hooks{display:grid;gap:6px;margin:8px auto;max-width:520px;text-align:left}
@@ -33357,7 +33359,7 @@
 .ft-hooks b{color:#ffd56a}
 .ft-hooks .ft-lv{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
 .ft-hooks .ft-lv i{display:block;height:100%;background:linear-gradient(90deg,#63d7ff,#ffd56a)}
-@media (max-height:420px){.ft-cards .rp-card small{display:none}.ft-loot canvas{width:96px;height:60px}.ft-box{width:90px;height:72px}}
+@media (max-height:420px){.ft-cards .rp-card small{display:none}.ft-loot .ft-pic{width:96px;height:60px}.ft-box{width:90px;height:72px;margin-top:26px}}
 `;
     document.head.appendChild(st);
   }
@@ -33433,8 +33435,8 @@
     }
     const loot = [
       `<div style="--i:0;--c:#ffd56a"><span class="coin">🪙</span><b>+${coins} coins</b><small>Paid when the run ends</small></div>`,
-      gun ? `<div style="--i:1;--c:${gun.color}">${thumbHtml(`weapon:${gun.id}`, "thumb", 240, 150)}<b>${escapeHtml(gun.name)}</b><small>Free trial: rest of this run</small></div>` : `<div style="--i:1;--c:#63d7ff"><span class="coin">🔫</span><b>+1 wing gun</b><small>Docked for this run</small></div>`,
-      legend ? `<div style="--i:2;--c:#ff5cf0">${thumbHtml(`skin:${legend.id}`, "thumb", 240, 150)}<b>${escapeHtml(legend.name)}</b><small>Legendary · chase it in the Shop</small></div>` : ""
+      gun ? `<div style="--i:1;--c:${gun.color}"><i class="ft-pic">${thumbHtml(`weapon:${gun.id}`, "thumb", 240, 150)}</i><b>${escapeHtml(gun.name)}</b><small>Free trial: rest of this run</small></div>` : `<div style="--i:1;--c:#63d7ff"><span class="coin">🔫</span><b>+1 wing gun</b><small>Docked for this run</small></div>`,
+      legend ? `<div style="--i:2;--c:#ff5cf0"><i class="ft-pic">${thumbHtml(`skin:${legend.id}`, "thumb", 240, 150)}</i><b>${escapeHtml(legend.name)}</b><small>Legendary · chase it in the Shop</small></div>` : ""
     ].join("");
     ftChestEl.innerHTML = `<h2>Boss chest!</h2><div class="ft-box"><i class="g"></i><i class="b"></i><i class="l"></i></div><div class="ft-loot">${loot}</div><button class="primary" type="button">Collect</button>`;
     ftChestEl.hidden = false;
