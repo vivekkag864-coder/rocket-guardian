@@ -1966,6 +1966,7 @@
     fingerHint();
     perfMon.warm = 0; // each run gets its own warm-up grace
     ftRunStart();
+    axApplyPick();
     xHook("runStart", Boolean(def) || multiplayer);
   }
 
@@ -33472,7 +33473,7 @@
       // time left with the borrowed gun
       const w = ftWeapon(), p = game.player;
       if (!w) return;
-      const k = clamp((game.axTrialEnd - (game.flightTime || 0)) / AX_TRIAL_TIME, 0, 1);
+      const k = clamp((game.axTrialEnd - (game.flightTime || 0)) / Math.min(60, Math.max(AX_TRIAL_TIME, game.axTrialEnd)), 0, 1);
       upright(p.x, p.y, () => {
         const y = -34 * shipScale() - 10;
         ctx.fillStyle = "rgba(4,8,20,0.7)";
@@ -33481,6 +33482,45 @@
         ctx.fillRect(-31, y + 1, 62 * k, 3);
       });
     }
+  }
+  // NEW ARSENAL screen (menu button): the six guns side by side; tap one and a
+  // run starts with it already on the rocket, free for the first minute.
+  let arsenalEl = null;
+  let arsenalPick = "";
+  function openArsenal() {
+    if (!arsenalEl) {
+      arsenalEl = document.createElement("div");
+      arsenalEl.className = "ars-screen";
+      arsenalEl.id = "arsenalScreen";
+      arsenalEl.setAttribute("role", "dialog");
+      arsenalEl.setAttribute("aria-label", "New Arsenal");
+      const line = { gaussrail: "Pierces every enemy in a line", teslaarc: "Lightning that jumps from enemy to enemy", cryolance: "Freezes them, then shatters them", blackhole: "Swallows everything, then explodes", prismsplit: "One beam in, seven rainbow lasers out", sawripper: "Blades that bounce and slice in half" };
+      arsenalEl.innerHTML = `<div class="ars-box"><header><div><h2>New Arsenal</h2><p>Tap a gun to fly with it now. Free for 1 minute.</p></div><button type="button" class="ars-x" aria-label="Close">✕</button></header><div class="ars-grid">${AX_TRIAL_IDS.map((id, i) => {
+        const w = WEAPONS.find((x) => x.id === id);
+        return `<button type="button" class="ars-card" data-ars="${id}" style="--c:${w.color}"><i>${thumbHtml(`weapon:${id}`, "thumb", 300, 180)}</i><b>${escapeHtml(w.name)}</b><small>${line[id]}</small><em>Fly now</em><u>0${i + 1}</u></button>`;
+      }).join("")}</div></div>`;
+      arsenalEl.addEventListener("pointerdown", (e) => e.stopPropagation());
+      arsenalEl.addEventListener("click", (e) => {
+        if (e.target === arsenalEl || e.target.closest(".ars-x")) { arsenalEl.hidden = true; return; }
+        const card = e.target.closest("[data-ars]");
+        if (!card) return;
+        arsenalEl.hidden = true;
+        arsenalPick = card.dataset.ars;
+        launchFromMenu();
+      });
+      appEl.appendChild(arsenalEl);
+    }
+    arsenalEl.hidden = false;
+    playSound("power");
+    paintThumbsLazy(arsenalEl);
+  }
+  // called when a run starts
+  function axApplyPick() {
+    const id = arsenalPick;
+    arsenalPick = "";
+    if (!id || !ftSoloRun()) return;
+    game.trialWeapon = id;
+    game.axTrialEnd = ownsWeapon(id) ? 0 : 60;
   }
   function ftUpdate(dt) {
     axUpdateCrate(dt);
@@ -49498,6 +49538,7 @@
   try { initExtras(); } catch { /* extras are optional */ }
   window.RGReveal = (tab, id) => { const list = tab === "skins" ? SKINS : tab === "weapons" ? WEAPONS : SHIPS; const it = list.find((x) => x.id === id); if (it) openReveal(tab, it); };
   window.RGLobby = {
+    arsenal: () => openArsenal(),
     brief: (kind, line) => openBrief(kind, line),
     get() {
       const lv = levelInfo();

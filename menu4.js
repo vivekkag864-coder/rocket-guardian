@@ -55,6 +55,10 @@
   }
   // season bar (Star Pass)
   ui.appendChild(el('<button class="m4-season" data-go="passBtn" type="button"><span class="m4-season-top"><b id="m4SeasonN" data-no-i18n>Season 1</b><em id="m4SeasonPass">Star Pass</em><small id="m4SeasonLeft" data-no-i18n>--</small></span><i class="m4-season-bar"><i id="m4SeasonBar"></i></i></button>'));
+  // New Arsenal: the six showcase guns, playable at once
+  var ars = el('<button class="m4-ars" id="m4Arsenal" type="button"><span class="m4-ars-tag">New</span><span class="m4-ars-txt"><b>6 New Guns</b><small>Try them free</small></span></button>');
+  ars.addEventListener("click", function () { tap(); try { window.RGLobby.arsenal(); } catch (e) { /* game still loading */ } });
+  ui.appendChild(ars);
   // Continue (last mode played)
   var play = ui.querySelector(".m3-play");
   var cont = el('<button class="m4-continue" id="m4Continue" type="button"><span class="m4-cont-ic" aria-hidden="true"></span><span class="m4-cont-txt"><small>Continue</small><b id="m4ContName" data-no-i18n>Campaign</b></span><i class="m3-chev" aria-hidden="true"></i></button>');

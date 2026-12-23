@@ -24,3 +24,4 @@ facebook.properties
 rg-secrets/
 *secret*.txt
 *.key
+android-assets/

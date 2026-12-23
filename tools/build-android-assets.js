@@ -60,15 +60,24 @@ function onlineConfig() {
   if (problems.length) console.warn("WARNING: --insecure-dev build. Star Pass and coins are decided on the phone. NEVER upload this build.");
 }
 const TARGET = ["chrome64"];
-const SCRIPTS = ["boot.js", "i18n-data.js", "i18n.js", "scoreboard-core.js", "mission-core.js", "progression-core.js", "armory-core.js", "beat-core.js", "arena-core.js", "security-core.js", "economy-core.js", "cloud-core.js", "paradox-core.js", "multiplayer-client.js", "game.js", "sw.js"];
+// The file lists come from server.js (what the website serves), so a new script
+// or picture folder can never be forgotten here again.
+const SERVER = fs.readFileSync(path.join(ROOT, "server.js"), "utf8");
+const FILES = [...new Set([...SERVER.match(/const PUBLIC_FILES = new Set\(\[([^\]]*)\]/)[1].matchAll(/"\/([^"]+)"/g)].map((m) => m[1]))];
+const DIRS = SERVER.match(/const PUBLIC_DIRS = \/\^\\\/\(([^)]*)\)/)[1].replace(/\\\//g, "/").split("|");
 // online-config.js is copied as it is, so the server address stays easy to edit.
-const COPY = ["index.html", "privacy.html", "terms.html", "delete-account.html", "online-config.js", "meme-sounds.js", "vendor/nacl.min.js", "vendor/tweetnacl-LICENSE.txt", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/keyart.webp"];
+const SCRIPTS = FILES.filter((f) => f.endsWith(".js") && f !== "online-config.js" && f !== "meme-sounds.js");
+const STYLES = FILES.filter((f) => f.endsWith(".css"));
+const COPY = FILES.filter((f) => !SCRIPTS.includes(f) && !STYLES.includes(f));
+for (const dir of DIRS) {
+  if (!fs.existsSync(path.join(ROOT, dir))) continue;
+  for (const f of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) if (f.isFile() && /^[a-zA-Z0-9._-]+$/.test(f.name)) COPY.push(`${dir}/${f.name}`);
+}
 
 const gz = (buf) => zlib.gzipSync(buf, { level: 9 }).length;
 const rows = [];
 fs.rmSync(OUT, { recursive: true, force: true });
-fs.mkdirSync(path.join(OUT, "icons"), { recursive: true });
-fs.mkdirSync(path.join(OUT, "vendor"), { recursive: true });
+fs.mkdirSync(OUT, { recursive: true });
 
 for (const name of SCRIPTS) {
   const src = fs.readFileSync(path.join(ROOT, name), "utf8");
@@ -78,15 +87,16 @@ for (const name of SCRIPTS) {
   fs.writeFileSync(path.join(OUT, name), res.code);
   rows.push([name, Buffer.byteLength(src), Buffer.byteLength(res.code), gz(Buffer.from(src)), gz(Buffer.from(res.code))]);
 }
-{
-  const src = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
+for (const name of STYLES) {
+  const src = fs.readFileSync(path.join(ROOT, name), "utf8");
   const res = esbuild.transformSync(src, { loader: "css", minify: true, target: TARGET, legalComments: "none", charset: "utf8" });
-  fs.writeFileSync(path.join(OUT, "styles.css"), res.code);
-  rows.push(["styles.css", Buffer.byteLength(src), Buffer.byteLength(res.code), gz(Buffer.from(src)), gz(Buffer.from(res.code))]);
+  fs.writeFileSync(path.join(OUT, name), res.code);
+  rows.push([name, Buffer.byteLength(src), Buffer.byteLength(res.code), gz(Buffer.from(src)), gz(Buffer.from(res.code))]);
 }
 for (const name of COPY) {
   const from = path.join(ROOT, name);
   if (!fs.existsSync(from)) continue;
+  fs.mkdirSync(path.dirname(path.join(OUT, name)), { recursive: true });
   fs.copyFileSync(from, path.join(OUT, name));
   if (name.endsWith(".html")) {
     const b = fs.readFileSync(from);
