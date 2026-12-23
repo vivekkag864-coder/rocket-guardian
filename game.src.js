@@ -2220,6 +2220,7 @@
         loop.qualityApplied = true;
         applyQuality();
         layoutView();
+        premWarm();
       }
       monitorPerf(raw);
       beatGridFrame(dt);
@@ -3063,7 +3064,7 @@
     if (target !== game.sector) {
       game.sector = target;
       game.sectorCard = challengeMod("bossRush") ? 0 : 3.2;
-      if (!(zonesWanted() || deepWanted() || riftWanted()) || !art.nebula) buildSectorArt(target);
+      if (!skyPainted() && !premiumWanted()) buildSectorArt(target);
       if (!chapterDef() && !challengeMod("bossRush")) sectorWarp(target);
       game.hazardTimer = 4;
       game.whiteFlash = Math.max(game.whiteFlash, 0.6);
@@ -10536,7 +10537,19 @@
     if (off > 0.5) ctx.drawImage(img, 0, 0, off * k, img.height, a, 0, off, H);
   }
 
+  // One of the painted skies is on: the classic sector art under it is never seen.
+  function skyPainted() {
+    return Boolean((zonesWanted() || deepWanted() || riftWanted() || novaWanted() || horizonWanted()) && art.nebula);
+  }
+
   function drawSpace() {
+    // the default sky is opaque and has its own stars: nothing else is needed under it
+    // (building the classic art here used to freeze the first battle frame)
+    if (premiumWanted() && !zonesWanted()) {
+      drawPremiumScene();
+      drawSpaceStars();
+      return;
+    }
     if ((zonesWanted() || deepWanted() || riftWanted() || novaWanted() || horizonWanted() || premiumWanted()) && art.nebula) {
       // the painted backdrop covers the sector art; only its star layer is used,
       // so it is not rebuilt (a costly hitch) every time the sector changes
@@ -11331,7 +11344,7 @@
       planet: { kind: "giant", a: "#8a74b8", b: "#4f3f7a", c: "#d8c8f0", atm: "190,160,255", r: 0.22, y: 0.32, ring: true }, belt: 0.8
     }
   ];
-  const PREM = { key: "", reg: [], cur: -1, prev: -1, mix: 1, dust: [], shoot: null, shootT: 4, galaxy: null, farStars: null, midStars: [], rocks: null };
+  const PREM = { key: "", reg: [], cur: -1, prev: -1, mix: 1, dust: [], shoot: null, shootT: 4, galaxy: null, farPts: [], midStars: [], rocks: null };
   function premiumWanted() {
     return !save.bgStyle || save.bgStyle === "premium";
   }
@@ -11452,18 +11465,13 @@
     if (PREM.key === key) return;
     PREM.key = key;
     const rnd = premRand(77);
-    // far stars: one crisp sheet, twice the screen wide (1:1 pixels)
-    const sw = W * 2, sc = makeCanvas(sw * R, H * R), g = sc.getContext("2d");
-    g.scale(R, R);
+    // far stars, spread over twice the screen width (sorted by colour: fewer state changes)
+    PREM.farPts = [];
     for (let i = 0, n = lite ? 160 : 320; i < n; i += 1) {
-      const x = rnd() * sw, y = rnd() * H, b = rnd();
-      g.globalAlpha = 0.25 + b * 0.55;
-      g.fillStyle = b > 0.85 ? "#fff3dc" : b > 0.6 ? "#dfe9ff" : "#c4d4f0";
-      const s = b > 0.92 ? 1.3 : 0.8;
-      g.fillRect(x, y, s, s);
+      const x = rnd() * W * 2, y = rnd() * H, b = rnd();
+      PREM.farPts.push({ x, y, a: 0.25 + b * 0.55, c: b > 0.85 ? "#fff3dc" : b > 0.6 ? "#dfe9ff" : "#c4d4f0", s: b > 0.92 ? 1.3 : 0.8 });
     }
-    g.globalAlpha = 1;
-    PREM.farStars = sc;
+    PREM.farPts.sort((p, q) => (p.c < q.c ? -1 : p.c > q.c ? 1 : 0));
     // mid stars: drawn one by one (few, brighter, twinkle)
     PREM.midStars = [];
     for (let i = 0, n = lite ? 26 : 55; i < n; i += 1) PREM.midStars.push({ x: rnd() * W, y: rnd() * H, s: 0.9 + rnd() * 1.4, tw: rnd() * 6.28, c: rnd() < 0.75 ? "#eef4ff" : "#ffe7c4" });
@@ -11551,6 +11559,120 @@
       ctx.restore();
     }
   }
+  // The slow part of the sky (colour, nebula, galaxy, planets) drifts only a few
+  // pixels a second. It is painted into a hidden picture about 15 times a second,
+  // one layer per frame so no single frame carries the whole cost, and every
+  // frame just copies the finished picture. Stars, rocks and dust still move at
+  // full speed on top.
+  const PSKY = { front: null, back: null, key: "", stage: 0, at: -9, s: null };
+  const PSKY_M = 10; // spare rows above and below for the up/down drift
+  function premSkyStep(cv, s, stage) {
+    const g = cv.getContext("2d", { alpha: false });
+    withCtx(g, () => {
+      const R = PSKY.R;
+      ctx.setTransform(R, 0, 0, R, 0, PSKY_M * R);
+      ctx.globalAlpha = 1;
+      if (stage === 0) {
+        ctx.globalCompositeOperation = "source-over";
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        for (let j = 0; j < 3; j += 1) sky.addColorStop(j === 0 ? 0 : j === 1 ? 0.6 : 1, s.sky[j]);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, -PSKY_M, W, H + PSKY_M * 2);
+        ctx.globalCompositeOperation = "lighter";
+        const neb = (i, a) => {
+          if (a <= 0.01) return;
+          ctx.globalAlpha = a * (0.9 + 0.1 * Math.sin(s.t * 0.15));
+          premTile(premRegion(i).neb, s.sc * 0.012 + s.t * 2, W * 1.7, -H * 0.02, H * 1.05);
+        };
+        neb(s.cur, s.k);
+        return;
+      }
+      if (stage === 1) {
+        if (s.prev >= 0 && s.k < 0.99) {
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = (1 - s.k) * (0.9 + 0.1 * Math.sin(s.t * 0.15));
+          premTile(premRegion(s.prev).neb, s.sc * 0.012 + s.t * 2, W * 1.7, -H * 0.02, H * 1.05);
+        }
+        return;
+      }
+      if (stage === 3) {
+        ctx.globalCompositeOperation = "source-over";
+        if (s.prev >= 0) premPlanet(s.prev, 1 - s.k, s.sc, s.t, 0);
+        return;
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const gs = H * 0.42, gx = ((W * 0.3 - s.sc * 0.003) % (W + gs) + W + gs) % (W + gs) - gs / 2;
+      ctx.globalAlpha = 0.55; ctx.translate(gx, H * 0.2); ctx.rotate(-0.5 + s.t * 0.004); ctx.drawImage(PREM.galaxy, -gs / 2, -gs / 2, gs, gs);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      premPlanet(s.cur, s.k, s.sc, s.t, 0);
+    });
+  }
+  function premSky(A, B, k, sc, t, depth, warm) {
+    const R = artRes(), key = W + "x" + H + ":" + R;
+    const state = () => ({ sc, t, k, cur: PREM.cur, prev: B ? PREM.prev : -1, sky: A.sky.map((c, j) => (B ? mixHex(B.sky[j], c, k) : c)) });
+    if (PSKY.key !== key) {
+      PSKY.key = key; PSKY.R = R; PSKY.stage = 0;
+      const mk = () => makeCanvas(Math.round(W * R), Math.round((H + PSKY_M * 2) * R));
+      PSKY.front = mk(); PSKY.back = mk();
+      const s = state();
+      for (let i = 0; i < 4; i += 1) premSkyStep(PSKY.front, s, i);
+      PSKY.at = t; PSKY.cur = PREM.cur;
+    } else if (PSKY.stage > 0 && PSKY.stage < 4) {
+      if (PSKY.stage === 1 && PSKY.s.prev < 0) PSKY.stage = 2;
+      premSkyStep(PSKY.back, PSKY.s, PSKY.stage);
+      PSKY.stage += 1;
+      if (PSKY.stage < 4 && !(PSKY.stage === 3 && PSKY.s.prev < 0)) { ctx.drawImage(PSKY.front, 0, -PSKY_M - depth * 8, W, H + PSKY_M * 2); return; }
+      const f = PSKY.front; PSKY.front = PSKY.back; PSKY.back = f;
+      PSKY.stage = 0;
+    } else if (t - PSKY.at >= 0.06 || t < PSKY.at) {
+      PSKY.at = t; PSKY.s = state(); PSKY.stage = 1;
+      premSkyStep(PSKY.back, PSKY.s, 0);
+    }
+    if (!warm) ctx.drawImage(PSKY.front, 0, -PSKY_M - depth * 8, W, H + PSKY_M * 2);
+  }
+  // Far stars: a few hundred points. Drawing just the points is far cheaper than
+  // blending a see-through picture the size of the whole screen.
+  function premStars(sc, depth) {
+    const span = W * 2, off = ((sc * 0.03) % span + span) % span, dy = -depth * 3;
+    let c = "";
+    const ga = ctx.globalAlpha;
+    for (const s of PREM.farPts) {
+      let x = s.x - off;
+      if (x < -2) x += span;
+      if (x > W) continue;
+      if (s.c !== c) ctx.fillStyle = c = s.c;
+      ctx.globalAlpha = s.a;
+      ctx.fillRect(x, s.y + dy, s.s, s.s);
+    }
+    ctx.globalAlpha = ga;
+  }
+  // Build every region of the sky (nebula + planet) one at a time while the menu is
+  // idle, so reaching a new sector never stops the game to paint one.
+  function premWarm() {
+    if (premWarm.done || !premiumWanted()) return;
+    premWarm.done = true;
+    const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 250));
+    let i = 0;
+    const next = () => {
+      try {
+        if (i === 0 && W && H) premBuild();
+        else if (i <= PREM_REGIONS.length) premRegion(i - 1);
+        else if (i === PREM_REGIONS.length + 1 && game.mode !== "play") premSky(PREM_REGIONS[PREM.cur = PREM.cur < 0 ? premRegionIndex() : PREM.cur], null, 1, game.scroll || 0, 0, 0, true);
+        if (i === PREM_REGIONS.length + 2) {
+          // the outline and glow of the chosen rocket, so the first launch does not stop to make them
+          const sk = masterySkin(currentSkin()), im = shipSpriteImg(sk);
+          if (im && im.complete && im.naturalWidth) haloSprite(im, sk.tint || "");
+        }
+      } catch { /* built when drawn */ }
+      i += 1;
+      if (i <= PREM_REGIONS.length + 2) idle(next);
+    };
+    idle(next);
+  }
+
   function drawPremiumScene() {
     if (!premiumWanted()) return false;
     premBuild();
@@ -11565,32 +11687,10 @@
     if (PREM.mix < 1) PREM.mix = Math.min(1, PREM.mix + (ZFX.dt || 1 / 60) / 3.2);
     const k = PREM.mix * PREM.mix * (3 - 2 * PREM.mix);
     const A = PREM_REGIONS[PREM.cur], B = PREM.prev >= 0 && k < 1 ? PREM_REGIONS[PREM.prev] : null;
-    const col = (j) => (B ? mixHex(B.sky[j], A.sky[j], k) : A.sky[j]);
-    // 1. sky: deep at the top, a lit haze toward the lower horizon (not pitch black)
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, col(0)); sky.addColorStop(0.6, col(1)); sky.addColorStop(1, col(2));
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    premSky(A, B, k, sc, t, depth);
     DEEP.cover = true; DEEP.drew = true; DEEP.vig = false;
-    // 2. nebula (soft, slow parallax, breathing slightly)
-    const nebDraw = (i, a) => {
-      if (a <= 0.01) return;
-      const N = premRegion(i).neb;
-      ctx.globalAlpha = a * (0.9 + 0.1 * Math.sin(t * 0.15));
-      premTile(N, sc * 0.012 + t * 2, W * 1.7, -H * 0.02 - depth * 4, H * 1.05);
-      ctx.globalAlpha = 1;
-    };
-    ctx.save(); ctx.globalCompositeOperation = "lighter";
-    nebDraw(PREM.cur, k); if (B) nebDraw(PREM.prev, 1 - k);
-    // 3. distant galaxy, turning very slowly
-    const gs = H * 0.42, gx = ((W * 0.3 - sc * 0.003) % (W + gs) + W + gs) % (W + gs) - gs / 2, gy = H * 0.2 - depth * 2;
-    ctx.globalAlpha = 0.55; ctx.translate(gx, gy); ctx.rotate(-0.5 + t * 0.004); ctx.drawImage(PREM.galaxy, -gs / 2, -gs / 2, gs, gs); ctx.restore();
-    ctx.globalAlpha = 1;
-    // 4. far stars (1:1 sheet, two wraps)
-    premTile(PREM.farStars, sc * 0.03, W * 2, -depth * 3, H);
-    // 5. planet + moon of this region (cross-fading)
-    premPlanet(PREM.cur, k, sc, t, depth);
-    if (B) premPlanet(PREM.prev, 1 - k, sc, t, depth);
-    // 6. far asteroid belt (small, dim, slow)
+    premStars(sc, depth);
+    // far asteroid belt (small, dim, slow)
     const belt = (B ? B.belt * (1 - k) : 0) + A.belt * k;
     if (belt > 0.05) premRocks(PREM.beltFar, 0.09, 0.5 * belt, sc, t, depth, 10);
     // 7. mid stars: crisp points that twinkle softly
@@ -12882,11 +12982,17 @@
         g.drawImage(src, 0, 0);
         return c;
       };
-      S = { dark: mk("brightness(0.28) saturate(0.7)"), shadow: mk("brightness(0) blur(" + Math.max(2, Math.round(src.width * 0.025)) + "px)"), lit: makeCanvas(src.width, src.height) };
+      S = { key: "", dark: mk("brightness(0.28) saturate(0.7)"), shadow: mk("brightness(0) blur(" + Math.max(2, Math.round(src.width * 0.025)) + "px)"), lit: makeCanvas(src.width, src.height) };
       SHIP3D.set(src, S);
     }
     const c = S.lit, g = c.getContext("2d");
     const w = c.width, h = c.height;
+    const cyc = (t % 3.6) / 0.7;
+    tilt = Math.round(tilt * 50) / 50; // steps too small to see
+    const key = tilt + "|" + (cyc < 1 ? Math.round(cyc * 42) : "-");
+    if (S.key === key) return S;
+    S.key = key;
+    S.body = null;
     g.globalCompositeOperation = "copy";
     g.drawImage(src, 0, 0);
     g.globalCompositeOperation = "source-atop";
@@ -12906,7 +13012,6 @@
     g.fillStyle = rim;
     g.fillRect(0, h * 0.7, w, h * 0.3);
     // glossy shine sweeping across now and then
-    const cyc = (t % 3.6) / 0.7;
     if (cyc < 1) {
       const sx = -w * 0.4 + cyc * w * 1.8;
       const gl = g.createLinearGradient(sx, 0, sx + w * 0.35, h);
@@ -12960,7 +13065,9 @@
         const m = ctx.getTransform();
         src = crispHalo(hs, lw * (Math.hypot(m.a, m.b) || 1), lh * (Math.hypot(m.c, m.d) || 1));
       } catch { src = hs.canvas; }
-      ctx.imageSmoothingQuality = "high";
+      // the copy is already the size it lands on screen; "high" would only make the
+      // graphics chip build shrunk versions of it every frame
+      ctx.imageSmoothingQuality = src === hs.canvas ? "high" : "low";
       if (drawShip.player && !PERF.lite) {
         // 3D LOOK: floating shadow, a solid underside (thickness), light and
         // shade that roll with the bank, and a glossy shine sweeping the hull
@@ -12974,8 +13081,20 @@
           ctx.globalAlpha = ga;
           shipBlur(L.lit, x0, y0, lw, lh);
           const thick = clamp(5 + tl * 8, 1.5, 9);
-          for (let i = 4; i >= 1; i -= 1) ctx.drawImage(L.dark, x0 + i * 0.4, y0 + (thick * i) / 4, lw, lh);
-          ctx.drawImage(L.lit, x0, y0, lw, lh);
+          // the underside layers and the lit hull, stacked once per shading change
+          const kx = src.width / lw, ky = src.height / lh;
+          if (!L.body || L.bodyK !== kx) {
+            const mx = Math.ceil(1.6 * kx) + 1, my = Math.ceil(9 * ky) + 1;
+            const bw = src.width + mx, bh = src.height + my;
+            if (!L.stack || L.stack.width !== bw || L.stack.height !== bh) L.stack = makeCanvas(bw, bh);
+            const bg = L.stack.getContext("2d");
+            bg.clearRect(0, 0, bw, bh);
+            for (let i = 4; i >= 1; i -= 1) bg.drawImage(L.dark, i * 0.4 * kx, ((thick * i) / 4) * ky);
+            bg.drawImage(L.lit, 0, 0);
+            L.body = L.stack;
+            L.bodyK = kx;
+          }
+          ctx.drawImage(L.body, x0, y0, L.body.width / kx, L.body.height / ky);
           return;
         } catch { /* fall back to the flat ship */ }
       }
@@ -27137,6 +27256,35 @@
     ctx.restore();
   }
 
+  const pickupBalls = new Map();
+  function pickupBall(type, color, r) {
+    const R = artRes() * 1.25, key = type + "|" + color + "|" + r + "|" + R;
+    let c = pickupBalls.get(key);
+    if (c) return c;
+    const s = r * 2 + 6;
+    c = makeCanvas(Math.ceil(s * R), Math.ceil(s * R));
+    c.world = c.width / R;
+    const g = c.getContext("2d");
+    g.scale(R, R);
+    g.translate(c.world / 2, c.world / 2);
+    const core = g.createRadialGradient(-4, -4, 1, 0, 0, r);
+    core.addColorStop(0, "#ffffff");
+    core.addColorStop(0.5, color);
+    core.addColorStop(1, rgba(color, 0.6));
+    g.fillStyle = core;
+    g.beginPath();
+    g.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#071024";
+    g.font = "900 14px sans-serif-condensed, Roboto Condensed, Arial Narrow, Arial, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(powerupGlyph(type), 0, 1);
+    if (pickupBalls.size > 60) pickupBalls.clear();
+    pickupBalls.set(key, c);
+    return c;
+  }
+
   function drawPickups() {
     ctx.save();
     for (const p of game.pickups) {
@@ -27154,19 +27302,8 @@
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalCompositeOperation = "source-over";
-      const core = ctx.createRadialGradient(p.x - 4, y - 4, 1, p.x, y, p.r);
-      core.addColorStop(0, "#ffffff");
-      core.addColorStop(0.5, color);
-      core.addColorStop(1, rgba(color, 0.6));
-      ctx.fillStyle = core;
-      ctx.beginPath();
-      ctx.arc(p.x, y, p.r * 0.85, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#071024";
-      ctx.font = "900 14px sans-serif-condensed, Roboto Condensed, Arial Narrow, Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      upright(p.x, y, () => ctx.fillText(powerupGlyph(p.type), 0, 1));
+      const ball = pickupBall(p.type, color, p.r), bs = ball.world;
+      upright(p.x, y, () => ctx.drawImage(ball, -bs / 2, -bs / 2, bs, bs));
     }
     ctx.restore();
   }
@@ -27701,7 +27838,16 @@
     // glitch slices: a few torn horizontal bands of the picture
     if (!PERF.lite && t < 1.9 && Math.sin(t * 37 + c.seed) > 0.55) {
       ctx.globalAlpha = 0.85;
-      const src = ctx.canvas;
+      // copy the picture once (half size is plenty for a torn strip), then cut the strips from the copy
+      const full = ctx.canvas;
+      const gw = Math.max(2, full.width >> 1), gh = Math.max(2, full.height >> 1);
+      if (!cineBoss.cv || cineBoss.cv.width !== gw || cineBoss.cv.height !== gh) { cineBoss.cv = makeCanvas(gw, gh); cineBoss.n = 0; }
+      if ((cineBoss.n = (cineBoss.n || 0) + 1) % 3 === 1) {
+        const cg = cineBoss.cv.getContext("2d");
+        cg.globalCompositeOperation = "copy";
+        cg.drawImage(full, 0, 0, gw, gh);
+      }
+      const src = cineBoss.cv;
       const sx = src.width / Math.max(1, view.cw);
       for (let i = 0; i < 3; i += 1) {
         const y = r.y + ((Math.sin(c.seed + i * 7.1 + t * 13) + 1) / 2) * r.h * 0.9;
