@@ -35177,8 +35177,14 @@
         b.hidden = !(adSlotOpen("coins", AD_RULES.coinsPerDay) || busy);
         b.disabled = Boolean(ads.reward) || !ready;
       }
-      setText(document.getElementById("adCoinsLabel"), busy ? "Opening the ad..." : ready ? `Watch an ad: +${AD_RULES.freeCoins.toLocaleString()} coins` : "Loading an ad...");
-      setText(document.getElementById("adCoinsLeft"), left === 1 ? "1 left today" : `${left} left today`);
+      adPips("adCoinsPips", AD_RULES.coinsPerDay, left);
+      const web = !adBridge();
+      if (web) {
+        fc.hidden = false;
+        fc.disabled = false;
+      }
+      setText(document.getElementById("adCoinsLabel"), web ? `Watch an ad: +${AD_RULES.freeCoins.toLocaleString()} coins` : busy ? "Opening the ad..." : ready ? `Watch an ad: +${AD_RULES.freeCoins.toLocaleString()} coins` : "Loading an ad...");
+      setText(document.getElementById("adCoinsLeft"), web ? "In the Android app" : left === 1 ? "1 left today" : `${left} left today`);
       setText(document.getElementById("adCoinsMenuText"), busy ? "Ad..." : `Free ${AD_RULES.freeCoins / 1000}k coins`);
     }
     // Free diamonds: an ad gives 1 diamond, up to 10 a day (Store card + menu badge).
@@ -35191,6 +35197,7 @@
       db.hidden = !diaAdAllowed() || (!web && !(adSlotOpen("dia", AD_RULES.diaPerDay) || busy));
       db.disabled = Boolean(ads.reward) || (!web && !ready);
       db.classList.toggle("is-ready", ready || web);
+      adPips("adDiaPips", AD_RULES.diaPerDay, web ? 0 : left);
       setText(document.getElementById("adDiaLabel"), busy ? "Opening the ad..." : web || ready ? `Watch an ad: +${AD_RULES.freeDia} diamond${AD_RULES.freeDia === 1 ? "" : "s"}` : "Loading an ad...");
       setText(document.getElementById("adDiaLeft"), web ? "In the Android app" : left === 1 ? "1 left today" : `${left} left today`);
       const mb = document.getElementById("adDiaMenuBtn");
@@ -35265,7 +35272,19 @@
     });
   }
 
+  // One mark per free ad a day; used ones go dim.
+  function adPips(id, total, left) {
+    const el = document.getElementById(id);
+    if (el) setHtmlIfChanged(el, Array.from({ length: total }, (_, i) => `<i${i < total - left ? ' class="used"' : ""}></i>`).join(""));
+  }
+
   function watchCoinsAd() {
+    if (!adBridge()) {
+      const note = document.getElementById("adDiaNote");
+      if (note) note.hidden = false;
+      playSound("deny");
+      return;
+    }
     if (!rewardedOk("coins", AD_RULES.coinsPerDay)) return;
     watchRewarded("coins", () => {
       earnCoins(AD_RULES.freeCoins, "ad");
@@ -43477,14 +43496,29 @@
     });
   }
 
-  function openStore() {
+  function openStore(tab) {
     const m = document.getElementById("storeModal");
     if (!m) return;
     m.hidden = false;
+    storeTab(tab === "dia" || tab === "more" ? tab : "coins");
     royale.storeMsg = "";
     renderStore();
     playSound("select");
     loadPacks();
+  }
+
+  // The Top up screen's three tabs.
+  function storeTab(tab) {
+    for (const [key, page, btn] of [["coins", "tuCoins", "tuTabCoins"], ["dia", "tuDia", "tuTabDia"], ["more", "tuMore", "tuTabMore"]]) {
+      const p = document.getElementById(page);
+      const b = document.getElementById(btn);
+      if (p) p.hidden = key !== tab;
+      if (b) b.setAttribute("aria-selected", key === tab ? "true" : "false");
+    }
+    const note = document.getElementById("adDiaNote");
+    if (note) note.hidden = true;
+    const body = document.querySelector("#storeModal .tu-body");
+    if (body) body.scrollTop = 0;
   }
 
   function closeStore() {
@@ -43524,18 +43558,21 @@
     // packs the server sells that aren't in the list above still show
     for (const p of onSale) if (!cards.some((c) => c.pack === p)) cards.push({ amount: Number(p.amount), pack: p });
     cards.sort((x, y) => x.amount - y.amount);
-    const icon = kind === "coins" ? '<i class="coin-dot big" aria-hidden="true"></i>' : uiIc("gem");
-    return cards.map((c) => {
+    // richer art for bigger packs: coins..chest, one gem..chest
+    const art = kind === "coins" ? ["c1", "c2", "c3", "c4"] : ["d1", "d2", "d3", "d4", "d5", "d6"];
+    return cards.map((c, i) => {
       const id = c.pack ? c.pack.id : "";
       const live = canSell && id;
-      const price = id && royale.prices[id] ? royale.prices[id] : c.inr ? `₹${c.inr}` : "";
+      const price = id && royale.prices[id] ? royale.prices[id] : c.inr ? `₹${c.inr.toLocaleString()}` : "";
       const big = c.tag === "Best value" || c.tag === "Popular";
-      return `<button type="button" class="store-pack${big ? " hot" : ""}${live ? "" : " off"}" ${live ? `data-pack="${escapeHtml(id)}"` : "disabled"}>
-        ${c.tag ? `<em class="store-tag">${escapeHtml(c.tag)}</em>` : ""}
-        <span class="store-ico">${icon}</span>
-        <b>${c.amount.toLocaleString()}</b>
-        ${c.extra ? `<i class="store-extra">${escapeHtml(c.extra)}</i>` : ""}
-        <small>${escapeHtml(price)}</small>
+      const pic = art[cards.length > 1 ? Math.round((i / (cards.length - 1)) * (art.length - 1)) : 0];
+      const extra = c.extra || (big ? "" : c.tag);
+      return `<button type="button" class="tu-pack${big ? " hot" : ""}${c.tag === "Best value" ? " best" : ""}${live ? "" : " off"}" style="--i:${i}" ${live ? `data-pack="${escapeHtml(id)}"` : 'data-nosale aria-disabled="true"'}>
+        <span class="tu-cap">${big ? escapeHtml(c.tag) : ""}</span>
+        <span class="tu-art"><img src="menu5/store-${pic}.webp" alt="" draggable="false" loading="lazy"></span>
+        <b data-no-i18n>${c.amount.toLocaleString()}</b>
+        <em>${extra ? escapeHtml(extra) : kind === "coins" ? "Coins" : "Diamonds"}</em>
+        <strong class="tu-price" data-no-i18n>${escapeHtml(price)}</strong>
       </button>`;
     }).join("");
   }
@@ -43544,10 +43581,10 @@
     const m = document.getElementById("storeModal");
     if (!m || m.hidden) return;
     setText(document.getElementById("storeCoins"), `${(save.coins || 0).toLocaleString()}`);
-    setHtmlIfChanged(document.getElementById("storeDia"), `${uiIc("gem")} ${(save.diamonds || 0).toLocaleString()}`);
+    setText(document.getElementById("storeDia"), (save.diamonds || 0).toLocaleString());
     setHtmlIfChanged(document.getElementById("storeKeys"), `${uiIc("key")} ${(save.keys || 0).toLocaleString()}`);
-    document.getElementById("storeCoinPacks").innerHTML = storeCards("coins");
-    document.getElementById("storeDiaPacks").innerHTML = storeCards("dia");
+    setHtmlIfChanged(document.getElementById("storeCoinPacks"), storeCards("coins"));
+    setHtmlIfChanged(document.getElementById("storeDiaPacks"), storeCards("dia"));
     const bridge = billingBridge();
     let note = "";
     if (!royaleOn()) note = "Get Rocket Guardian on Google Play to buy coins and diamonds.";
@@ -47015,7 +47052,15 @@
     document.getElementById("adDiaMenuBtn")?.addEventListener("click", watchDiaAd);
     document.getElementById("styleBtn")?.addEventListener("click", openStyle);
     document.getElementById("royaleChip")?.addEventListener("click", openRoyale);
-    document.getElementById("storeChip")?.addEventListener("click", openStore);
+    document.getElementById("storeChip")?.addEventListener("click", () => {
+      openStore(royale.wantTab);
+      royale.wantTab = "";
+    });
+    // the menu's diamond counter opens the diamond packs, the coin counter the coins
+    document.addEventListener("click", (event) => {
+      const go = event.target.closest && event.target.closest('[data-go="storeChip"]');
+      if (go) royale.wantTab = go.getAttribute("aria-label") === "Diamonds" || go.querySelector("#axDia, #lbDia") ? "dia" : "";
+    }, true);
     document.getElementById("storeClose")?.addEventListener("click", closeStore);
     document.getElementById("storeRoyale")?.addEventListener("click", () => {
       closeStore();
@@ -47029,11 +47074,31 @@
       closeStore();
       openPass();
     });
-    document.getElementById("shopStoreBtn")?.addEventListener("click", openStore);
+    document.getElementById("shopStoreBtn")?.addEventListener("click", () => openStore("coins"));
     document.getElementById("storeModal")?.addEventListener("click", (event) => {
       if (event.target === event.currentTarget) return closeStore();
+      const t = event.target.closest && event.target.closest("[data-tu]");
+      if (t) {
+        storeTab(t.dataset.tu);
+        playSound("select");
+        return;
+      }
       const b = event.target.closest && event.target.closest("[data-pack]");
-      if (b) buyDiamonds(b.dataset.pack);
+      if (b) return buyDiamonds(b.dataset.pack);
+      if (event.target.closest && event.target.closest("[data-nosale]")) {
+        // not on sale here: point at the line that says why
+        const note = document.getElementById("storeNote");
+        playSound("deny");
+        if (note && !note.hidden) {
+          note.classList.remove("nudge");
+          void note.offsetWidth;
+          note.classList.add("nudge");
+          note.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        } else {
+          royale.storeMsg = "That pack isn't on sale yet. Check back soon!";
+          renderStore();
+        }
+      }
     });
     document.getElementById("royaleClose")?.addEventListener("click", closeRoyale);
     document.getElementById("royaleSpin1")?.addEventListener("click", () => spinRoyale(1));

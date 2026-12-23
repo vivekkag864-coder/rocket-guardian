@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <!-- Font loads in the background, so a slow or missing network never delays the first screen. -->
-  <link rel="stylesheet" href="styles.css?v=oc-55">
+  <link rel="stylesheet" href="styles.css?v=oc-56">
   <link rel="stylesheet" href="extras.css?v=x-8">
 </head>
 <body>
@@ -994,30 +994,51 @@
       </div>
     </div>
     <div id="storeModal" class="key-modal store-modal" hidden role="dialog" aria-modal="true" aria-labelledby="storeTitle">
-      <div class="key-card store-card">
-        <h2 id="storeTitle"><svg class="ui-ic ic-cart" aria-hidden="true"><use href="#ic-cart"></use></svg> Store</h2>
-        <p class="store-bal"><span><i class="coin-dot" aria-hidden="true"></i> <b id="storeCoins">0</b></span><span><b id="storeDia"><svg class="ui-ic ic-gem" aria-hidden="true"><use href="#ic-gem"></use></svg> 0</b></span><span><b id="storeKeys"><svg class="ui-ic ic-key" aria-hidden="true"><use href="#ic-key"></use></svg> 0</b></span></p>
-        <p id="storeNote" class="royale-note" hidden></p>
-        <h3 class="style-h">Coins</h3>
-        <button id="adCoinsBtn" class="ad-reward-btn" type="button" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span><span id="adCoinsLabel">Watch an ad: +1,000 coins</span> <small id="adCoinsLeft"></small></span></button>
-        <div id="storeCoinPacks" class="store-packs"></div>
-        <h3 class="style-h">Diamonds</h3>
-        <button id="adDiaBtn" class="ad-dia-card" type="button" hidden>
-          <span class="ad-dia-gem" aria-hidden="true"><img src="menu3/gem.webp" alt="" draggable="false"><b>+1</b></span>
-          <span class="ad-dia-text"><strong>Free diamonds</strong><span id="adDiaLabel">Watch an ad: +1 diamond</span><small id="adDiaLeft"></small></span>
-          <span class="ad-dia-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></span>
-        </button>
-        <p id="adDiaNote" class="royale-note" hidden>Ads play in the Android app version of Rocket Guardian.</p>
-        <div id="storeDiaPacks" class="store-packs"></div>
-        <p id="storeMsg" class="key-msg"></p>
-        <h3 class="style-h">More</h3>
-        <div class="store-more">
-          <button id="storeRoyale" type="button" class="store-link royale"><svg class="ui-ic ic-crown" aria-hidden="true"><use href="#ic-crown"></use></svg><b>Royale Wheel</b><small>Spin with diamonds for royal skins, guns and a ship</small></button>
-          <button id="storeKeysBtn" type="button" class="store-link keys"><svg class="ui-ic ic-key" aria-hidden="true"><use href="#ic-key"></use></svg><b>Revive keys</b><small>1 key 5,000 coins · 3 keys 14,000 coins</small></button>
-          <button id="storePassBtn" type="button" class="store-link pass"><svg class="ui-ic ic-star" aria-hidden="true"><use href="#ic-star"></use></svg><b>Star Pass</b><small id="storePassState">Every skin, gun and ship</small></button>
+      <div class="store-card tu-card">
+        <header class="tu-head">
+          <h2 id="storeTitle">Top up</h2>
+          <div class="tu-bal">
+            <button type="button" class="tu-chip" data-tu="coins" aria-label="Coins"><img src="menu3/coin.webp" alt="" draggable="false"><b id="storeCoins" data-no-i18n>0</b><i aria-hidden="true">+</i></button>
+            <button type="button" class="tu-chip" data-tu="dia" aria-label="Diamonds"><img src="menu3/gem.webp" alt="" draggable="false"><b id="storeDia" data-no-i18n>0</b><i aria-hidden="true">+</i></button>
+          </div>
+          <button id="storeClose" class="tu-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+        </header>
+        <div class="tu-tabs" role="tablist">
+          <button type="button" role="tab" id="tuTabCoins" data-tu="coins" aria-controls="tuCoins">Coins</button>
+          <button type="button" role="tab" id="tuTabDia" data-tu="dia" aria-controls="tuDia">Diamonds</button>
+          <button type="button" role="tab" id="tuTabMore" data-tu="more" aria-controls="tuMore">More</button>
         </div>
-        <p class="store-fine">Purchases are made with Google Play and added to your game account. Prices are shown by Google Play in your currency.</p>
-        <button id="storeClose" class="key-close" type="button">Close</button>
+        <div class="tu-body">
+          <section id="tuCoins" class="tu-page" role="tabpanel" aria-labelledby="tuTabCoins">
+            <div id="storeCoinPacks" class="tu-grid coins"></div>
+            <button id="adCoinsBtn" class="tu-ad" type="button" hidden>
+              <svg class="tu-clap" viewBox="0 0 64 54" aria-hidden="true"><path d="M5 15 55 4l2 9L7 24z" fill="#f4f7ff"/><path d="m13 13 7-1.500 5 9-7 1.500zM27 10l7-1.500 5 9-7 1.500zM41 7l7-1.500 5 9-7 1.500z" fill="#16264f"/><rect x="6" y="23" width="52" height="28" rx="4" fill="#16264f" stroke="#6fa8ff" stroke-width="2"/><path d="m27 29 14 8-14 8z" fill="#fff"/></svg>
+              <span class="tu-ad-t"><span id="adCoinsLabel">Watch an ad: +1,000 coins</span><small id="adCoinsLeft"></small></span>
+              <span id="adCoinsPips" class="tu-pips" aria-hidden="true"></span>
+              <span class="tu-watch">Watch</span>
+            </button>
+          </section>
+          <section id="tuDia" class="tu-page" role="tabpanel" aria-labelledby="tuTabDia" hidden>
+            <div id="storeDiaPacks" class="tu-grid dia"></div>
+            <button id="adDiaBtn" class="tu-ad dia" type="button" hidden>
+              <svg class="tu-clap" viewBox="0 0 64 54" aria-hidden="true"><path d="M5 15 55 4l2 9L7 24z" fill="#f4f7ff"/><path d="m13 13 7-1.500 5 9-7 1.500zM27 10l7-1.500 5 9-7 1.500zM41 7l7-1.500 5 9-7 1.500z" fill="#16264f"/><rect x="6" y="23" width="52" height="28" rx="4" fill="#16264f" stroke="#6fa8ff" stroke-width="2"/><path d="m27 29 14 8-14 8z" fill="#fff"/></svg>
+              <span class="tu-ad-t"><span id="adDiaLabel">Watch an ad: +1 diamond</span><small id="adDiaLeft"></small></span>
+              <span id="adDiaPips" class="tu-pips" aria-hidden="true"></span>
+              <span class="tu-watch">Watch</span>
+            </button>
+          </section>
+          <section id="tuMore" class="tu-page" role="tabpanel" aria-labelledby="tuTabMore" hidden>
+            <div class="tu-more">
+              <button id="storeRoyale" type="button"><svg class="ui-ic ic-crown" aria-hidden="true"><use href="#ic-crown"></use></svg><b>Royale Wheel</b><small>Spin with diamonds for royal skins, guns and a ship</small></button>
+              <button id="storeKeysBtn" type="button"><svg class="ui-ic ic-key" aria-hidden="true"><use href="#ic-key"></use></svg><b>Revive keys</b><small>1 key 5,000 coins · 3 keys 14,000 coins</small><span id="storeKeys" class="tu-own"></span></button>
+              <button id="storePassBtn" type="button"><svg class="ui-ic ic-star" aria-hidden="true"><use href="#ic-star"></use></svg><b>Star Pass</b><small id="storePassState">Every skin, gun and ship</small></button>
+            </div>
+          </section>
+          <p id="adDiaNote" class="tu-note" hidden>Ads play in the Android app version of Rocket Guardian.</p>
+          <p id="storeNote" class="tu-note" hidden></p>
+          <p id="storeMsg" class="tu-msg" aria-live="polite"></p>
+          <p class="tu-fine">Purchases are made with Google Play and added to your game account. Prices are shown by Google Play in your currency.</p>
+        </div>
       </div>
     </div>
     <div id="royaleModal" class="key-modal royale-modal" hidden role="dialog" aria-modal="true" aria-labelledby="royaleTitle">
@@ -1255,7 +1276,7 @@
   <script src="cyber-core.js?v=cx-1"></script>
   <script src="online-config.js?v=oc-34"></script>
   <script src="multiplayer-client.js?v=oc-37"></script>
-  <script src="game.js?v=oc-87"></script>
+  <script src="game.js?v=oc-88"></script>
   <script src="lobby-icons.js?v=oc-8"></script>
   <script src="lobby.js?v=oc-25"></script>
   <script src="cyber.js?v=cx-1"></script>
