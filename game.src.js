@@ -3523,11 +3523,12 @@
     const kit = shipKit(currentShip());
     const kx = kit ? kit.sx : 1, ky = kit ? kit.sy : 1;
     const lay = wingLayout(n);
+    const hero = axHero();
     for (const g of lay.pts) {
       const mx = ship.x + (g.x + lay.len * GUN_SCALE * 0.8) * kx * ps;
       const my = ship.y + g.y * ky * ps;
-      game.bullets.push({ x: mx, y: my, vx: 860, vy: g.side * 14, r: 4 + Math.min(3, boost - 1), damage: dmg, color, life: 1.05 * Math.max(1, W / 960), pierce: 0, splash: 0, freeze: 0 });
-      addParticle({ x: mx, y: my, vx: 0, vy: 0, life: 0.05, color, size: 10, type: "flash", alpha: 8 });
+      game.bullets.push({ x: mx, y: my, vx: 860, vy: g.side * 14, r: 4 + Math.min(3, boost - 1), damage: dmg, color, life: 1.05 * Math.max(1, W / 960), pierce: 0, splash: 0, freeze: 0, wg: hero });
+      if (!hero) addParticle({ x: mx, y: my, vx: 0, vy: 0, life: 0.05, color, size: 10, type: "flash", alpha: 8 });
     }
   }
 
@@ -10511,6 +10512,7 @@
     drawDareMarks();
     drawFloaters();
     ftDraw();
+    axDrawCrate();
     drawTalkBubble();
     drawAnnounce();
     if (game.mode === "play" || game.mode === "dying" || game.mode === "crash") xHook("drawFront", ctx);
@@ -12419,7 +12421,7 @@
     try { drawShip(p.x - recoilPx(p), p.y, 1, skin, shipInv, 0, p.tilt || 0, shipKit(currentShip())); } finally { drawShip.player = false; }
     spawnRocketSparks(p, skin, ps);
     if (!skin.sprite) drawRig(p, p.x - recoilPx(p), p.y, p.tilt || 0, shipKit(currentShip()), partAlpha); // painted ships carry their own guns
-    if (game.mode === "play" || game.mode === "pause" || game.mode === "perk") drawWingGuns(p, partAlpha);
+    if (game.mode === "play" || game.mode === "pause" || game.mode === "perk") drawWingGuns(p, axHero() ? partAlpha * 0.4 : partAlpha);
     if (game.mode !== "crash" && game.mode !== "dying") drawArsenalGun(p, partAlpha);
     drawHoloScan(p);
     if (game.mode === "play") drawNextGunHint(p);
@@ -15939,7 +15941,26 @@
 
   function drawBullets() {
     if (online.enabled) return;
-    for (const b of game.bullets) drawProjectile(b);
+    let wg = false;
+    for (const b of game.bullets) { if (b.wg) wg = true; else drawProjectile(b); }
+    if (wg) {
+      // wing guns while an arsenal gun is firing: thin tracers in one stroke,
+      // so the big gun's own effect is what you see (and it is quick to draw)
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (const b of game.bullets) {
+        if (!b.wg || b.dead) continue;
+        ctx.strokeStyle = b.color;
+        ctx.moveTo(b.x - 15, b.y);
+        ctx.lineTo(b.x, b.y);
+      }
+      ctx.globalAlpha = 0.5;
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     for (const s of game.enemyShots) {
@@ -21207,6 +21228,14 @@
   const NX_KINDS = new Set(["nxflail", "nxorbit", "nxbubble", "nxchrono", "nxvine", "nxportal", "nxhook", "nxfire", "nxglitch", "nxbass"]);
   const AX_KINDS = new Set(["gauss", "tarc", "cryo", "bhole", "psplit", "ripper", ...NX_KINDS]);
   const AX_SCALE = 0.5; // gun model units -> hull units
+  const AX_HERO = 1.4; // on the player's own rocket in battle the gun is bigger, so it stands out
+  function axGunK(ship) {
+    return AX_SCALE * (!previewGear && ship === game.player ? AX_HERO : 1);
+  }
+  // the player is flying one of the arsenal guns: it is the star of the show
+  function axHero() {
+    return game.mode === "play" && !online.enabled && !previewGear && isArsenal(currentWeapon());
+  }
   const AX_MUZZLE = { gauss: 78, tarc: 58, cryo: 74, bhole: 61, psplit: 58, ripper: 57, nxflail: 58, nxorbit: 52, nxbubble: 50, nxchrono: 46, nxvine: 48, nxportal: 40, nxhook: 62, nxfire: 30, nxglitch: 50, nxbass: 48 };
   const AX_SPEC = ["#ff3c46", "#ff9628", "#ffeb46", "#50ff78", "#3cc8ff", "#5a6eff", "#c85aff"];
   const AX_EVERY = { gauss: 4, tarc: 6, ripper: 5 }; // every Nth shot is the big one
@@ -21226,7 +21255,7 @@
   // a point on the gun (model units, x forward) in the world
   function axPoint(ship, lx, ly) {
     const ps = axShipScale(ship);
-    const k = ps * AX_SCALE;
+    const k = ps * axGunK(ship);
     const tilt = ship.tilt || 0;
     const a = tilt * 0.45;
     const sq = 1 - Math.min(0.3, Math.abs(tilt) * 0.4);
@@ -21550,6 +21579,15 @@
     b.opened = true;
     b.dead = true;
     const lv = b.lv || 0;
+    const open = game.axfx.filter((f) => f.type === "hole" && !f.boom && f.t < f.life - 0.3);
+    if (open.length >= 2 && !previewGear) {
+      // two are plenty to look at: the next orb feeds the nearest one instead
+      const f = open.sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
+      f.dmg += b.damage * 0.8;
+      f.R = Math.min(48, f.R + 5);
+      ring(f.x, f.y, "#e0b3ff", 95, 0.35, 4);
+      return;
+    }
     game.axfx.push({ type: "hole", x: b.x, y: b.y, t: 0, life: 2.1, R: 30 + lv * 0.8, r: 0, pull: 230 + lv * 6, dmg: b.damage, eaten: 0, tick: 0, seed: Math.random() * 10 });
     ring(b.x, b.y, "#e0b3ff", 95, 0.35, 4);
     addParticle({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.18, color: "#e8c8ff", size: 90, type: "flash", alpha: 5 });
@@ -21616,7 +21654,7 @@
         dealDamage(e, f.dmg * 3, "#e0b3ff", e.x, e.y);
         e.axKill = { t: game.time, burst: "#c27bff" };
       }
-      game.axfx.push({ type: "rays", x: f.x, y: f.y, t: 0, life: 1.0 });
+      if (!game.axfx.some((o) => o.type === "rays" && o.t < 0.5)) game.axfx.push({ type: "rays", x: f.x, y: f.y, t: 0, life: 1.0 });
       ring(f.x, f.y, "#ffffff", 150, 0.4, 6);
       ring(f.x, f.y, "#c27bff", 260, 0.6, 5);
       burst(f.x, f.y, "#d8b0ff", PERF.lite ? 10 : 24);
@@ -22763,7 +22801,7 @@
     ctx.translate(p.x - recoilPx(p), p.y);
     ctx.rotate(tilt * 0.45);
     ctx.scale(1, 1 - Math.min(0.3, Math.abs(tilt) * 0.4));
-    ctx.scale(AX_SCALE, AX_SCALE);
+    ctx.scale(axGunK(p), axGunK(p));
     const mt = game.mode === "play" ? axMountAnim(p, kind) : -1;
     if (mt >= 0) {
       const u = clamp(mt / 0.5, 0, 1);
@@ -27708,6 +27746,8 @@
   const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
 
   function cinePush(kind, data = {}) {
+    // the wing-gun and power-up banners stay out of the way of an arsenal gun (the small label still shows)
+    if ((kind === "gun" || kind === "power") && !data.ax && axHero()) return;
     for (let i = cine.length - 1; i >= 0; i -= 1) if (cine[i].kind === kind) cine.splice(i, 1);
     cine.push({ kind, data, t0: performance.now() / 1000, seed: Math.random() * 1000, beats: 0 });
     if (cine.length > 4) cine.shift();
@@ -33282,6 +33322,9 @@
   }
   function ftRunStart() {
     game.trialWeapon = null;
+    game.axCrate = null;
+    game.axTrialEnd = 0;
+    game.axNextCrate = 18;
     game.ftueGuns = 0;
     game.ftCards = null;
     game.ftue = null;
@@ -33348,7 +33391,99 @@
     if (!b || b.dead) return;
     game.talkBubble = { text, who: "boss", e: b, at: game.time, life };
   }
+  // ARSENAL CRATE: in every solo run a crate with one of the six arsenal guns
+  // flies in, a different gun each time. Touch it to fire that gun for 45 s.
+  const AX_TRIAL_IDS = ["gaussrail", "teslaarc", "cryolance", "blackhole", "prismsplit", "sawripper"];
+  const AX_TRIAL_TIME = 45;
+  function axNextTrial() {
+    const s = ftState();
+    const i = (Number(s.ax) || 0) % AX_TRIAL_IDS.length;
+    s.ax = i + 1;
+    ftSave();
+    return AX_TRIAL_IDS.slice(i).concat(AX_TRIAL_IDS.slice(0, i));
+  }
+  function axUpdateCrate(dt) {
+    if (game.mode !== "play" || !ftSoloRun() || ftRun1()) return;
+    const t = game.flightTime || 0;
+    if (game.axTrialEnd && game.trialWeapon && t >= game.axTrialEnd) {
+      game.trialWeapon = null;
+      game.axTrialEnd = 0;
+      game.axNextCrate = t + 60;
+      floater(game.player.x, game.player.y - 50, "YOUR OWN GUN IS BACK", "#9ff4ff", 1.2, 15);
+      playSound("lock");
+    }
+    const c = game.axCrate;
+    if (!c) {
+      if (t < (game.axNextCrate || 18) || game.trialWeapon || game.boss || game.bossIntro > 0 || isArsenal(currentWeapon())) return;
+      const w = axNextTrial().map((id) => WEAPONS.find((x) => x.id === id)).find((x) => x && !ownsWeapon(x.id));
+      if (!w) { game.axNextCrate = Infinity; return; }
+      game.axCrate = { x: W + 50, y: clamp(game.player.y, 80, H - 80), t: 0, w };
+      return;
+    }
+    c.t += dt;
+    const p = game.player;
+    const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy);
+    c.x -= 150 * dt;
+    if (d < 260) { c.x += dx * Math.min(1, dt * 2.5); c.y += dy * Math.min(1, dt * 4); }
+    if (d < 52 * Math.max(1, shipScale())) {
+      game.axCrate = null;
+      game.trialWeapon = c.w.id;
+      game.axTrialEnd = t + AX_TRIAL_TIME;
+      p.cooldown = Math.min(p.cooldown || 0, 0.3);
+      cinePush("gun", { label: c.w.name.toUpperCase(), color: c.w.color, ax: true });
+      ring(p.x, p.y, c.w.color, 180, 0.6, 6);
+      burst(p.x, p.y, c.w.color, PERF.lite ? 8 : 18);
+      playSound("power");
+      buzz(30);
+    } else if (c.x < -60) {
+      game.axCrate = null;
+      game.axNextCrate = t + 20;
+    }
+  }
+  function axDrawCrate() {
+    const c = game.axCrate;
+    if (c) {
+      const s = 1 + Math.sin(c.t * 6) * 0.05;
+      ctx.save();
+      glowAt(c.x, c.y, 70, c.w.color, 0.5);
+      upright(c.x, c.y, () => {
+        ctx.scale(s, s);
+        ctx.fillStyle = "rgba(6,12,28,0.88)";
+        ctx.strokeStyle = c.w.color;
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, -46, -26, 92, 52, 10);
+        ctx.fill();
+        ctx.stroke();
+        const sp = axSprite(c.w.kind), k = Math.min(78 / sp.w, 38 / sp.h);
+        ctx.save();
+        ctx.scale(k, k);
+        ctx.translate(-(sp.x + sp.w / 2), -(sp.y + sp.h / 2));
+        axDrawGunModel({ x: 0, y: 0, tilt: 0, cooldown: 0, fxRate: 1, ax: { kind: c.w.kind, n: 0, hold: 0, beamT: -9, beamOn: -9, kick: 0, mountT: -9, mountKind: c.w.kind, ric: 0 } }, c.w.kind, 1);
+        ctx.restore();
+        ctx.font = "900 12px sans-serif-condensed, Roboto Condensed, Arial Narrow, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(`TRY ${c.w.name.toUpperCase()}`, 0, 31);
+      });
+      ctx.restore();
+    }
+    if (game.axTrialEnd && game.trialWeapon && game.mode === "play") {
+      // time left with the borrowed gun
+      const w = ftWeapon(), p = game.player;
+      if (!w) return;
+      const k = clamp((game.axTrialEnd - (game.flightTime || 0)) / AX_TRIAL_TIME, 0, 1);
+      upright(p.x, p.y, () => {
+        const y = -34 * shipScale() - 10;
+        ctx.fillStyle = "rgba(4,8,20,0.7)";
+        ctx.fillRect(-32, y, 64, 5);
+        ctx.fillStyle = w.color;
+        ctx.fillRect(-31, y + 1, 62 * k, 3);
+      });
+    }
+  }
   function ftUpdate(dt) {
+    axUpdateCrate(dt);
     const F = game.ftue;
     if (game.ftCards) ftTickCards(dt);
     if (!F) return;
@@ -33420,8 +33555,8 @@
     game.ftueGuns = (game.ftueGuns || 0) + 1;
     const n = wingGuns();
     game.gunJoin = { slot: Math.min(n, WING_DRAWN) - 1, t: 0, start: game.time };
-    const w = ftGrantTrial(["plasma", "rockets", "lightning"]);
-    cinePush("gun", { label: w ? `FREE GUN! ${w.name.toUpperCase()} (THIS RUN)` : `FREE GUN!  ${n} WING GUNS`, color: "#ffd56a" });
+    const w = ftGrantTrial(axNextTrial());
+    cinePush("gun", { label: w ? `FREE GUN! ${w.name.toUpperCase()} (THIS RUN)` : `FREE GUN!  ${n} WING GUNS`, color: "#ffd56a", ax: true });
     ring(p.x, p.y, "#ffd56a", 180, 0.6, 6);
     burst(p.x, p.y, "#ffd56a", PERF.lite ? 10 : 22);
     if (save.shake) game.shake = Math.max(game.shake || 0, 5);
@@ -33568,7 +33703,7 @@
     const before = game.score;
     awardScore(4000, "enemy:treasure", `ftue-chest-${Math.round(game.time * 1000)}`);
     const coins = Math.max(1, Math.floor((game.score - before) / 120));
-    const gun = ftGrantTrial(["lightning", "rockets", "plasma"]);
+    const gun = ftGrantTrial(axNextTrial());
     const legend = SKINS.filter((s) => s.rarity === "Legendary" && !ownsSkin(s.id) && s.price).sort((a, b) => a.price - b.price)[0];
     if (!ftChestEl) {
       ftChestEl = document.createElement("div");
