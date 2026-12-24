@@ -46068,6 +46068,39 @@
     return audioState.sfx;
   }
 
+  // A short algorithmic reverb on an aux bus. Only the big, rare sounds
+  // (explosions, the ship being destroyed, boss roars) feed it, so the
+  // extra cost never lands on the fast gun-fire path. The impulse is a
+  // cubically-decaying noise burst, built once per audio context.
+  function sfxVerb(ctx) {
+    if (!audioState.verb || audioState.verb.context !== ctx) {
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c += 1) {
+        const d = ir.getChannelData(c);
+        for (let i = 0; i < len; i += 1) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      }
+      const conv = ctx.createConvolver();
+      conv.buffer = ir;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.85;
+      conv.connect(wet);
+      wet.connect(sfxOut(ctx));
+      audioState.verb = conv;
+    }
+    return audioState.verb;
+  }
+  // A one-shot bus that plays dry AND feeds the reverb, for weighty sounds.
+  function bigBus(ctx, wet = 1) {
+    const g = ctx.createGain();
+    g.connect(sfxOut(ctx));
+    const send = ctx.createGain();
+    send.gain.value = wet;
+    g.connect(send);
+    send.connect(sfxVerb(ctx));
+    return g;
+  }
+
   function audio() {
     if (!save.sound || sfxMute) return;
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -46094,7 +46127,7 @@
     return true;
   }
 
-  function beep(freq, volume, duration = 0.1, type = "sine", delay = 0) {
+  function beep(freq, volume, duration = 0.1, type = "sine", delay = 0, bus = null) {
     const ctx = audio();
     if (!ctx) return;
     if (!sfxSlot(ctx, ctx.currentTime + delay, ctx.currentTime + delay + duration + 0.03)) return;
@@ -46107,7 +46140,7 @@
     gain.gain.exponentialRampToValueAtTime(volume, start + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     osc.connect(gain);
-    gain.connect(sfxOut(ctx));
+    gain.connect(bus || sfxOut(ctx));
     osc.start(start);
     osc.stop(start + duration + 0.03);
   }
@@ -46115,7 +46148,7 @@
   // A burst of filtered noise from one shared buffer (hits happen many times a
   // second, so no new buffer is made each time). kind: "highpass" for a crack,
   // "lowpass" for a thump or rumble, "bandpass" for a metallic hiss.
-  function crack(volume, duration, freq, kind = "highpass", delay = 0, q = 0.8) {
+  function crack(volume, duration, freq, kind = "highpass", delay = 0, q = 0.8, bus = null) {
     const ctx = audio();
     if (!ctx) return;
     if (!audioState.noiseBuf || audioState.noiseBuf.sampleRate !== ctx.sampleRate) {
@@ -46138,12 +46171,12 @@
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(sfxOut(ctx));
+    gain.connect(bus || sfxOut(ctx));
     src.start(start, Math.random() * 1);
     src.stop(start + duration + 0.02);
   }
 
-  function noise(volume = 0.04, duration = 0.12, delay = 0) {
+  function noise(volume = 0.04, duration = 0.12, delay = 0, bus = null) {
     const ctx = audio();
     if (!ctx) return;
     const start = ctx.currentTime + delay;
@@ -46163,12 +46196,12 @@
     gain.gain.linearRampToValueAtTime(volume * 0.35, start + duration * 0.6);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     source.connect(gain);
-    gain.connect(sfxOut(ctx));
+    gain.connect(bus || sfxOut(ctx));
     source.start(start, Math.random() * 1);
     source.stop(start + duration + 0.02);
   }
 
-  function sweep(from, to, volume, duration, type = "sine", delay = 0) {
+  function sweep(from, to, volume, duration, type = "sine", delay = 0, bus = null) {
     const ctx = audio();
     if (!ctx) return;
     if (!sfxSlot(ctx, ctx.currentTime + delay, ctx.currentTime + delay + duration + 0.05)) return;
@@ -46182,7 +46215,7 @@
     gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     osc.connect(gain);
-    gain.connect(sfxOut(ctx));
+    gain.connect(bus || sfxOut(ctx));
     osc.start(start);
     osc.stop(start + duration + 0.05);
   }
@@ -46383,9 +46416,12 @@
       startAmbience();
     }
     if (name === "laser") {
-      // a tight downward zap with a bright transient crack = a punchy "pew"
-      sweep(1700, 560, 0.03, 0.055, "square");
-      crack(0.013, 0.022, 3000, "highpass");
+      // a satisfying "pew": a bright snap, a pitch-dropping zap (varied per shot
+      // so rapid fire doesn't drone) and a breath of air.
+      const p = 0.94 + Math.random() * 0.12;
+      beep(2800 * p, 0.009, 0.018, "triangle");
+      sweep(1750 * p, 520 * p, 0.03, 0.05, "square");
+      crack(0.012, 0.02, 3200, "highpass");
     }
     // Hits on enemy ships: a sharp crack, a metal ping (its pitch changes
     // every time so rapid fire doesn't drone) and a little thump. Heavier
@@ -46428,16 +46464,23 @@
     // tail. Several in the same moment play as one bigger one.
     if (name === "explode" && game.time - (audioState.boomAt ?? -9) > 0.05) {
       audioState.boomAt = game.time;
-      crack(0.07, 0.09, 1700, "highpass");
-      crack(0.10, 0.45, 520, "lowpass");
-      sweep(150, 30, 0.08, 0.42, "sine");
-      beep(150, 0.022, 0.13, "sawtooth");
-      crack(0.035, 0.6, 180, "lowpass", 0.08);
+      const ctx = audio();
+      if (!ctx) return;
+      const b = bigBus(ctx, 0.5);
+      crack(0.08, 0.09, 1900, "highpass", 0, 0.8, b);
+      crack(0.11, 0.42, 520, "lowpass", 0, 0.8, b);
+      sweep(170, 28, 0.09, 0.44, "sine", 0, b);
+      beep(150, 0.024, 0.13, "sawtooth", 0, b);
+      crack(0.04, 0.6, 180, "lowpass", 0.08, 0.8, b);
+      crack(0.03, 0.3, 3200, "bandpass", 0.03, 5, b);
     }
     if (name === "boss") {
-      noise(0.06, 0.24);
-      beep(120, 0.045, 0.22, "sawtooth");
-      beep(80, 0.035, 0.28, "square", 0.06);
+      const ctx = audio();
+      if (!ctx) return;
+      const b = bigBus(ctx, 0.6);
+      noise(0.06, 0.24, 0, b);
+      beep(120, 0.045, 0.22, "sawtooth", 0, b);
+      beep(80, 0.035, 0.28, "square", 0.06, b);
     }
     if (name === "power") {
       beep(620, 0.035, 0.07, "triangle");
@@ -46463,14 +46506,23 @@
     }
     if (name === "gameover") {
       stopAmbience();
-      // YOUR SHIP DESTROYED: a heavy detonation, hull debris and a falling alarm
-      crack(0.14, 0.14, 1400, "highpass");
-      crack(0.18, 0.7, 240, "lowpass");
-      sweep(220, 28, 0.14, 0.7, "sine");
-      crack(0.05, 0.5, 2600, "bandpass", 0.05, 5);
-      beep(300, 0.05, 0.3, "sawtooth", 0.12);
-      beep(190, 0.045, 0.42, "sawtooth", 0.3);
-      beep(110, 0.04, 0.6, "sawtooth", 0.56);
+      // YOUR SHIP DESTROYED: a cinematic detonation — blast, huge sub drop,
+      // bending metal groan, debris crackle and a falling power-down, all with
+      // a reverb tail so it feels big.
+      const ctx = audio();
+      if (!ctx) return;
+      const b = bigBus(ctx, 1);
+      crack(0.16, 0.14, 1500, "highpass", 0, 0.8, b);
+      crack(0.2, 0.8, 220, "lowpass", 0, 0.8, b);
+      sweep(240, 18, 0.16, 0.9, "sine", 0, b);
+      noise(0.08, 0.5, 0, b);
+      sweep(320, 90, 0.05, 0.6, "square", 0.05, b);
+      sweep(300, 82, 0.045, 0.62, "square", 0.06, b);
+      crack(0.05, 0.5, 2600, "bandpass", 0.06, 5, b);
+      crack(0.04, 0.7, 1400, "bandpass", 0.18, 4, b);
+      beep(300, 0.05, 0.3, "sawtooth", 0.14, b);
+      beep(190, 0.045, 0.45, "sawtooth", 0.34, b);
+      beep(110, 0.04, 0.7, "sawtooth", 0.62, b);
     }
   }
 
