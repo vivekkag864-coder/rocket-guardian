@@ -44508,13 +44508,14 @@
   // server day, wallet:login) and adds the reward to the wallet itself.
   // ===========================================================================
   let loginCal = null;
-  const LOGIN_ICON = { coins: '<i class="coin-dot"></i>', keys: uiIc("key"), rtok: uiIc("ticket") };
+  const LOGIN_ICON = { coins: '<i class="coin-dot"></i>', keys: uiIc("key"), rtok: uiIc("ticket"), dia: uiIc("gem") };
 
   function loginRewardText(r) {
     const out = [];
     if (r.coins) out.push(`${r.coins.toLocaleString()} coins`);
     if (r.keys) out.push(`${r.keys} key${r.keys > 1 ? "s" : ""}`);
     if (r.rtok) out.push(`${r.rtok} Royale Token${r.rtok > 1 ? "s" : ""}`);
+    if (r.dia) out.push(`${r.dia} Diamonds`);
     return out.join(" + ");
   }
 
@@ -46382,8 +46383,9 @@
       startAmbience();
     }
     if (name === "laser") {
-      beep(760, 0.025, 0.055, "square");
-      beep(1220, 0.014, 0.045, "triangle", 0.025);
+      // a tight downward zap with a bright transient crack = a punchy "pew"
+      sweep(1700, 560, 0.03, 0.055, "square");
+      crack(0.013, 0.022, 3000, "highpass");
     }
     // Hits on enemy ships: a sharp crack, a metal ping (its pitch changes
     // every time so rapid fire doesn't drone) and a little thump. Heavier
@@ -46426,11 +46428,11 @@
     // tail. Several in the same moment play as one bigger one.
     if (name === "explode" && game.time - (audioState.boomAt ?? -9) > 0.05) {
       audioState.boomAt = game.time;
-      crack(0.06, 0.09, 1600, "highpass");
-      crack(0.09, 0.45, 520, "lowpass");
-      sweep(140, 32, 0.07, 0.4, "sine");
-      beep(160, 0.02, 0.12, "sawtooth");
-      crack(0.03, 0.6, 180, "lowpass", 0.08);
+      crack(0.07, 0.09, 1700, "highpass");
+      crack(0.10, 0.45, 520, "lowpass");
+      sweep(150, 30, 0.08, 0.42, "sine");
+      beep(150, 0.022, 0.13, "sawtooth");
+      crack(0.035, 0.6, 180, "lowpass", 0.08);
     }
     if (name === "boss") {
       noise(0.06, 0.24);
@@ -46461,9 +46463,14 @@
     }
     if (name === "gameover") {
       stopAmbience();
-      beep(220, 0.045, 0.16, "sawtooth");
-      beep(165, 0.04, 0.2, "sawtooth", 0.13);
-      beep(110, 0.035, 0.28, "sawtooth", 0.28);
+      // YOUR SHIP DESTROYED: a heavy detonation, hull debris and a falling alarm
+      crack(0.14, 0.14, 1400, "highpass");
+      crack(0.18, 0.7, 240, "lowpass");
+      sweep(220, 28, 0.14, 0.7, "sine");
+      crack(0.05, 0.5, 2600, "bandpass", 0.05, 5);
+      beep(300, 0.05, 0.3, "sawtooth", 0.12);
+      beep(190, 0.045, 0.42, "sawtooth", 0.3);
+      beep(110, 0.04, 0.6, "sawtooth", 0.56);
     }
   }
 

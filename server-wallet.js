@@ -601,12 +601,13 @@ function createWallets({ env = {}, sign, verify = () => null, accountExists = ()
     w.coins += r.coins || 0;
     w.keys += r.keys || 0;
     w.rtok = (w.rtok || 0) + (r.rtok || 0);
+    if (r.dia) w.dia = (Number(w.dia) || 0) + r.dia;
     w.login.n = (Number(w.login.n) || 0) + 1;
     w.login.last = today;
     changed(w);
     log(`[wallet] ${account.id}: login day ${day + 1}`);
-    audit("login", account.id, { day: day + 1, coins: r.coins || 0, keys: r.keys || 0, rtok: r.rtok || 0 });
-    return { ok: true, day, reward: { coins: r.coins || 0, keys: r.keys || 0, rtok: r.rtok || 0 }, login: loginState(account, now) };
+    audit("login", account.id, { day: day + 1, coins: r.coins || 0, keys: r.keys || 0, rtok: r.rtok || 0, dia: r.dia || 0 });
+    return { ok: true, day, reward: { coins: r.coins || 0, keys: r.keys || 0, rtok: r.rtok || 0, dia: r.dia || 0 }, login: loginState(account, now) };
   }
 
   // EVO Ship Store: unlock an EVO spacecraft with diamonds, exactly once.

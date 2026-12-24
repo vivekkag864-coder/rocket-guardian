@@ -529,26 +529,28 @@ async function unit() {
     assert.ok(read().weapons.includes("mythicblades"));
   });
 
-  await test("login calendar: one claim a day from the server, 7 days then again; extra claims refused", () => {
+  await test("login calendar: one claim a day from the server, a full cycle then again; extra claims refused", () => {
     const { W, account, read } = walletKit();
     const day0 = Date.UTC(2026, 10, 1, 10);
+    const DAYS = Econ.LOGIN.length;
     assert.deepStrictEqual(W.loginState(account, day0), { ready: true, next: 0, n: 0 });
-    const got = { coins: 0, keys: 0, rtok: 0 };
-    for (let d = 0; d < 7; d += 1) {
+    const got = { coins: 0, keys: 0, rtok: 0, dia: 0 };
+    for (let d = 0; d < DAYS; d += 1) {
       const r = W.loginClaim(account, day0 + d * DAY);
       assert.ok(r.ok && r.day === d, JSON.stringify(r));
       assert.ok(!W.loginClaim(account, day0 + d * DAY + 3600e3).ok, "one a day");
-      for (const k of Object.keys(got)) got[k] += r.reward[k];
+      for (const k of Object.keys(got)) got[k] += r.reward[k] || 0;
     }
     const sum = (k) => Econ.LOGIN.reduce((a, x) => a + (x[k] || 0), 0);
-    assert.deepStrictEqual(got, { coins: sum("coins"), keys: sum("keys"), rtok: sum("rtok") });
+    assert.deepStrictEqual(got, { coins: sum("coins"), keys: sum("keys"), rtok: sum("rtok"), dia: sum("dia") });
     const t = read();
     assert.strictEqual(t.coins, sum("coins"));
     assert.strictEqual(t.rtok, sum("rtok"));
-    // a missed day doesn't reset it; after day 7 it starts again
-    const r8 = W.loginClaim(account, day0 + 9 * DAY);
+    assert.strictEqual(t.dia, sum("dia"));
+    // a missed day doesn't reset it; after a full cycle it starts again at day 1
+    const r8 = W.loginClaim(account, day0 + (DAYS + 2) * DAY);
     assert.ok(r8.ok && r8.day === 0, "day 1 again");
-    assert.strictEqual(W.loginState(account, day0 + 9 * DAY).ready, false);
+    assert.strictEqual(W.loginState(account, day0 + (DAYS + 2) * DAY).ready, false);
   });
 
   await test("royale: no ad spins on the Royale Wheel", () => {

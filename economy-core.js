@@ -136,7 +136,14 @@
     { coins: 3000 },
     { rtok: 3 },
     { coins: 5000, keys: 1 },
-    { coins: 10000, rtok: 10, keys: 2, big: true }
+    { coins: 8000, keys: 2, big: true },
+    { coins: 6000 },
+    { rtok: 5 },
+    { coins: 10000, keys: 2 },
+    { keys: 3 },
+    { coins: 12000, rtok: 8 },
+    { coins: 15000, keys: 3 },
+    { coins: 25000, keys: 5, rtok: 25, dia: 100, big: true }
   ];
 
   // What an item costs in the Token Exchange (null: not sold there).
