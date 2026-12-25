@@ -10546,8 +10546,13 @@
   }
 
   function drawSpace() {
-    // the default sky is opaque and has its own stars: nothing else is needed under it
-    // (building the classic art here used to freeze the first battle frame)
+    // Pure black space: the background is just black with the moving starfield, so
+    // the ships, guns and effects pop. (Skips every nebula/planet/zone layer.)
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, W, H);
+    drawSpaceStars();
+    return;
+    // eslint-disable-next-line no-unreachable
     if (premiumWanted() && !zonesWanted()) {
       drawPremiumScene();
       drawSpaceStars();
@@ -10632,7 +10637,7 @@
   function drawSpaceStars() {
     // the Deep Space picture has its own stars; the extra full-screen star sheet
     // would cost a whole screen of fill for very little
-    if (!PERF.lite && !DEEP.drew) drawWrapped(art.front, (game.scroll * art.frontSpeed) % W);
+    if (!PERF.lite && !DEEP.drew && art.front) drawWrapped(art.front, (game.scroll * art.frontSpeed) % W);
     const streak = (1 + Math.min(4, game.combo / 8) + (game.mode === "play" ? 0 : 0.5)) * (1 + react.warp * 0.8);
     ctx.globalCompositeOperation = "lighter";
     for (const star of game.stars) {
