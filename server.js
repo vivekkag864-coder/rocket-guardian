@@ -30,8 +30,8 @@ const EMOTES = Arena.EMOTE_COUNT || 32; // quick-chat lines and meme sounds
 // Abuse limits. Mobile carriers put many players behind one address, so the
 // per-address limits are generous; TRUST_PROXY=1 reads the real address from
 // X-Forwarded-For (Render and similar hosts set it).
-const MAX_CONN_PER_IP = Math.max(4, Number(process.env.MAX_CONN_PER_IP) || 24);
-const NEW_ACCOUNTS_PER_IP_HOUR = Math.max(2, Number(process.env.NEW_ACCOUNTS_PER_IP_HOUR) || 12);
+const MAX_CONN_PER_IP = Math.max(4, Number(process.env.MAX_CONN_PER_IP) || 64);
+const NEW_ACCOUNTS_PER_IP_HOUR = Math.max(2, Number(process.env.NEW_ACCOUNTS_PER_IP_HOUR) || 40);
 const TRUST_PROXY = process.env.TRUST_PROXY === "1";
 const ALLOWED_ORIGINS = String(process.env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
 const security = createSecurity(process.env, { dataDir: DATA_DIR });
@@ -600,7 +600,9 @@ function onlineChanged() {
     for (const c of clients) {
       c.send("online", { count: clients.size, playing, rooms: c.watchRooms ? rooms : undefined });
     }
-  }, 400);
+    // send the "players online" tick less often as the crowd grows, so a big
+    // lobby doesn't spend the server's time on constant broadcasts
+  }, clients.size < 200 ? 400 : Math.min(10000, clients.size * 2 + 2000));
 }
 
 function makeRoom(mode, isPublic, extra = {}) {
