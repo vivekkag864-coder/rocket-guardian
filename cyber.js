@@ -314,7 +314,7 @@
     const cleared = st.cleared.includes(t.id);
     const items = [];
     items.push(`<li><b>${rw.coins.toLocaleString("en-US")}</b> coins on the first breach</li>`);
-    if (rw.skin) {
+    if (rw.skin && host && host.skin(rw.skin)) {
       const sk = host && host.skin(rw.skin);
       items.push(`<li class="rare">Exclusive ship: <b>${esc(sk ? sk.name : rw.skin)}</b></li>`);
     }
@@ -348,7 +348,7 @@
     }).join("");
     const scanOwned = st.fx.includes("holoscan");
     const titles = ["", ...st.titles].map((t) => `<button type="button" class="cx-opt${(st.title || "") === t ? " on" : ""}" data-cx="title" data-title="${esc(t)}">${t ? esc(t) : "None"}</button>`).join("");
-    const ships = C.CYBER_SKINS.map((id) => {
+    const ships = C.CYBER_SKINS.filter((id) => host.skin(id)).map((id) => {
       const sk = host.skin(id);
       const owned = host.ownsSkin(id);
       const on = save.equippedSkin === id;
@@ -357,8 +357,8 @@
     pane.innerHTML = `
       <section><h4>Engine effect</h4><div class="cx-opts">${fxRow}</div></section>
       <section><h4>Cockpit</h4><div class="cx-opts"><button type="button" class="cx-opt${save.cyberScan && scanOwned ? " on" : ""}" data-cx="scan" ${scanOwned ? "" : "disabled"}>Holo Scan ${save.cyberScan && scanOwned ? "on" : "off"}${scanOwned ? "" : "<small>protocol 07</small>"}</button></div></section>
-      <section><h4>Title</h4><div class="cx-opts">${titles}</div></section>
-      <section><h4>Hacker ships</h4><div class="cx-opts">${ships}</div></section>`;
+      <section><h4>Title</h4><div class="cx-opts">${titles}</div></section>${ships ? `
+      <section><h4>Hacker ships</h4><div class="cx-opts">${ships}</div></section>` : ""}`;
   }
 
   // ---------------------------------------------------------------------------
@@ -697,7 +697,7 @@
     const g = r.reward || {};
     const lines = [];
     if (g.coins) lines.push(`<b class="gold">+${g.coins.toLocaleString("en-US")}</b> coins`);
-    if (g.skin) lines.push(`Exclusive ship unlocked: <b class="rare">${esc((host.skin(g.skin) || {}).name || g.skin)}</b>`);
+    if (g.skin && host.skin(g.skin)) lines.push(`Exclusive ship unlocked: <b class="rare">${esc((host.skin(g.skin) || {}).name || g.skin)}</b>`);
     if (g.fx) lines.push(`Unlocked: <b class="rare">${esc(FX_NAMES[g.fx])}</b> (equip it in Loadout)`);
     if (g.title) lines.push(`Title earned: <b>${esc(g.title)}</b>`);
     if (g.badge) lines.push(`Badge: ${esc(m.def.name)}`);

@@ -8737,12 +8737,6 @@ body.cx-on .toast-stack { position: fixed; z-index: 9600; }
 @keyframes dareTick { 50% { opacity: 0.35; } }
 .app.killcam .dare-hud { opacity: 0; }
 
-/* Gold Rush: warm golden edge glow while score is doubled */
-body.gold-rush::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5;
-  box-shadow: inset 0 0 60px 10px rgba(255, 213, 106, 0.45);
-  animation: goldPulse 0.8s ease-in-out infinite alternate;
-}
 @keyframes goldPulse { from { opacity: 0.55; } to { opacity: 1; } }
 
 /* Crash sequence: the touch controls step aside so the crash fills the screen */
@@ -8858,3 +8852,7 @@ body.fx-hud .bh-life, body.fx-hud .bdist, body.fx-hud .rocket-health { display: 
 .ars-card u { position: absolute; left: 10px; top: 8px; font-size: 11px; font-weight: 900; text-decoration: none; color: var(--c); }
 .ars-card:active { transform: scale(0.98); }
 @media (orientation: portrait) { .ars-grid { grid-template-columns: 1fr 1fr; } .ars-card { grid-template-columns: 1fr; } .ars-card i { grid-row: auto; } }
+
+/* ships are not sold: no EVO shop doors, unless you already own an EVO ship */
+.no-ship-sales .m4-promo { display: none !important; }
+.no-evo-shop :is(.m3-evo, #shopEvoBtn, #evoBtn, [data-go="evoBtn"]) { display: none !important; }

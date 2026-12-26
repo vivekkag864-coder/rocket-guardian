@@ -53,16 +53,13 @@ async function unit() {
     for (let i = 0; i < 50; i += 1) { w.dia += 60; W.royale(account, 1, () => 0.5, Date.now(), `spin_many_${String(i).padStart(8, "0")}`); }
     assert.ok(w.royale.hist.length <= 40 && w.royale.recent.length <= 6, "history and recent ids stay small");
   });
-  await test("royale: the Legendary Rocket Collection is on the wheel, rarer than other exclusives and more common than Mythic", () => {
+  await test("royale: ships are out of the game: none on the wheel, in the exchange or in the milestones", () => {
     const odds = Econ.royaleOdds({});
-    const rk = odds.filter((p) => Econ.ROCKET_COLLECTION.includes(p.id));
-    assert.strictEqual(rk.length, 10);
-    const epic = odds.filter((p) => Econ.royaleRarity(p) === "epic");
-    const myth = odds.filter((p) => Econ.royaleRarity(p) === "mythic");
-    assert.ok(rk.every((r) => epic.every((e) => r.pct < e.pct) && myth.every((m) => r.pct > m.pct)));
-    assert.ok(rk.every((r) => Econ.royaleRarity(r) === "legendary"));
-    for (const id of Econ.ROCKET_COLLECTION) assert.ok(Econ.exchangePrice("skin", id) > 0, `${id} can be traded for tokens`);
-    assert.ok(!Econ.royaleOdds({ skins: ["rkplasma"] }).some((p) => p.id === "rkplasma"), "an owned rocket leaves the wheel (no duplicates)");
+    assert.ok(odds.every((p) => p.kind !== "skin" && p.kind !== "ship"));
+    assert.ok(Econ.ROYALE.milestones.every((m) => m.kind !== "skin" && m.kind !== "ship"));
+    for (const id of Econ.ROYALE_SKINS) assert.strictEqual(Econ.exchangePrice("skin", id), null, id);
+    for (const id of Econ.ROYALE_SHIPS) assert.strictEqual(Econ.exchangePrice("ship", id), null, id);
+    assert.strictEqual(odds.filter((p) => p.grand).length, 1, "one grand prize");
   });
   await test("wallet: rewards count up to the daily allowance; resends never count twice", () => {
     const { W, account, read } = walletKit();
@@ -255,10 +252,10 @@ async function unit() {
       if (s.results[0].grand) grandAt = spins;
     }
     assert.ok(grandAt > 0 && grandAt <= Econ.ROYALE.pity, `grand at ${grandAt}`);
-    assert.ok(read().skins.includes("royalemperor"));
+    assert.ok(read().weapons.includes("crownlance"));
     const odds = Econ.royaleOdds({ skins: [], weapons: [] });
     assert.ok(Math.abs(odds.reduce((a, p) => a + p.pct, 0) - 100) < 1e-6);
-    assert.ok(!Econ.royaleOdds({ skins: ["royalemperor"], weapons: [] }).some((p) => p.grand), "owned prizes leave the pool");
+    assert.ok(!Econ.royaleOdds({ skins: [], weapons: ["crownlance"] }).some((p) => p.grand), "owned prizes leave the pool");
   });
 
   await test("royale: the Royal Flagship levels up with diamonds only once won, up to level 10", () => {
@@ -267,15 +264,14 @@ async function unit() {
     w.dia = 5000;
     w.coins = 1e7;
     assert.ok(!W.shipUp(account, "royalflagship").ok, "not won yet (Star Pass doesn't count)");
-    // a spin that lands on the ship really gives it
+    // no spin gives a ship any more; one won earlier still levels up
     const k2 = walletKit();
     k2.W.walletOf(k2.account).dia = 1e5;
-    let won = null;
-    for (let i = 0; i < 2000 && !won; i += 1) {
+    for (let i = 0; i < 1000; i += 1) {
       const p = k2.W.royale(k2.account, 1).results[0];
-      if (p.kind === "ship") won = p.item;
+      assert.ok(p.kind !== "ship" && p.kind !== "skin", p.id);
     }
-    assert.ok(won && Econ.ROYALE_SHIPS.includes(won) && k2.read().ships.includes(won), `won ship is kept (${won})`);
+    assert.ok(!k2.read().ships.some((s) => Econ.ROYALE_SHIPS.includes(s)));
     assert.ok(!W.buy(account, "ship", "royalflagship").ok, "not for sale");
     assert.ok(!W.shipUp(account, "sovereign").ok, "only Royale ships");
     w.ships.push("royalflagship");
@@ -372,8 +368,9 @@ async function unit() {
     assert.ok(!W.royaleClaim(account, 10).ok, "claimed once");
     const d0 = w.dia;
     assert.ok(W.royaleClaim(account, 25).ok && w.dia === d0 + 120);
+    const d50 = w.dia;
     const m50 = W.royaleClaim(account, 50);
-    assert.ok(m50.ok && m50.prize.item === "royalfortune" && read().skins.includes("royalfortune"));
+    assert.ok(m50.ok && m50.prize.kind === "diamonds" && w.dia === d50 + 250 && !read().skins.includes("royalfortune"));
     const evoBefore = Econ.EVO_GUNS.filter((g) => w.weapons.includes(g)).length;
     const m100 = W.royaleClaim(account, 100);
     if (evoBefore < 3) assert.ok(m100.ok && m100.prize.kind === "weapon" && Econ.EVO_GUNS.includes(m100.prize.item) && read().weapons.includes(m100.prize.item), JSON.stringify(m100));
@@ -413,17 +410,17 @@ async function unit() {
     assert.ok(tokens > 700 && tokens < 1300, `about 1 token a spin: ${tokens} in 1,000`);
     // the exchange: price, ownership, balance
     w.rtok = 50;
-    assert.ok(!W.royaleExchange(account, "skin", "royalgalaxy").ok, "not enough tokens");
+    assert.ok(!W.royaleExchange(account, "weapon", "dragonroar").ok, "not enough tokens");
     w.rtok = 1000;
-    const k = W.walletOf(account).skins.includes("royalgalaxy");
-    const r = W.royaleExchange(account, "skin", "royalgalaxy");
+    const k = W.walletOf(account).weapons.includes("dragonroar");
+    const r = W.royaleExchange(account, "weapon", "dragonroar");
     if (k) assert.ok(!r.ok, "already owned");
-    else assert.ok(r.ok && r.spent === Econ.ROYALE.exchange.skin && read().skins.includes("royalgalaxy") && read().rtok === 1000 - Econ.ROYALE.exchange.skin);
-    assert.ok(!W.royaleExchange(account, "skin", "royalfortune").ok, "the milestone skin isn't sold");
+    else assert.ok(r.ok && r.spent === Econ.ROYALE.exchange.weapon && read().weapons.includes("dragonroar") && read().rtok === 1000 - Econ.ROYALE.exchange.weapon);
+    assert.ok(!W.royaleExchange(account, "skin", "royalgalaxy").ok, "ships are not traded");
     assert.ok(!W.royaleExchange(account, "skin", "ember").ok, "only Royale items");
     assert.ok(!W.royaleExchange(account, "weapon", "singularity").ok, "not Star Pass guns");
     assert.strictEqual(Econ.exchangePrice("weapon", "evodragon"), Econ.ROYALE.exchange.evo);
-    assert.strictEqual(Econ.exchangePrice("skin", "royalemperor"), Econ.ROYALE.exchange.grand);
+    assert.strictEqual(Econ.exchangePrice("weapon", "crownlance"), Econ.ROYALE.exchange.grand);
     // tokens can't come from events or an edited save
     const k2 = walletKit();
     k2.W.sync(k2.account, [{ id: "ev-tok-000001", at: Date.now(), k: "earn", src: "tokens", n: 999 }, { id: "ev-tok-000002", at: Date.now(), k: "tokens", n: 999 }]);
@@ -497,7 +494,7 @@ async function unit() {
     const w = W.walletOf(account);
     const odds = Econ.royaleOdds({});
     const cosmic = odds.filter((p) => p.cosmic);
-    assert.strictEqual(cosmic.length, Econ.COSMIC.length);
+    assert.strictEqual(cosmic.length, Econ.COSMIC.filter((id) => !Econ.ROYALE_SHIPS.includes(id)).length);
     assert.ok(cosmic.every((c) => odds.filter((p) => p.mythic).every((m) => c.pct < m.pct)), "Cosmic is rarer than Mythic");
     for (const id of Econ.COSMIC) {
       const kind = Econ.ROYALE_SHIPS.includes(id) ? "ship" : "weapon";
@@ -505,7 +502,7 @@ async function unit() {
     }
     assert.ok(!Sec.mayUse("ship", "cosmicthrone", { pass: true, owned: { ship: [] }, grants: [] }), "Star Pass doesn't show the Cosmic ship online");
     const myth = odds.filter((p) => p.mythic);
-    assert.strictEqual(myth.length, Econ.MYTHIC.length);
+    assert.strictEqual(myth.length, Econ.MYTHIC.filter((id) => !Econ.ROYALE_SHIPS.includes(id)).length);
     const others = odds.filter((p) => !p.mythic && !p.cosmic && ["skin", "weapon", "ship", "drone"].includes(p.kind));
     assert.ok(myth.every((m) => others.every((o) => m.pct < o.pct)), "rarer than every other exclusive except Cosmic");
     w.rtok = 1e6;

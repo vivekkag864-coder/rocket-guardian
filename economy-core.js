@@ -150,9 +150,9 @@
   function exchangePrice(kind, item) {
     const X = ROYALE.exchange;
     if (MYTHIC.includes(item) || COSMIC.includes(item)) return null;
-    if (kind === "skin" && ROYALE_SKINS.includes(item)) return item === "royalfortune" ? null : item === "royalemperor" ? X.grand : X.skin;
+    if (kind === "skin" || kind === "ship") return null; // ships are out of the game
+    if (item === "crownlance") return X.grand;
     if (kind === "weapon" && ROYALE_WEAPONS.includes(item)) return EVO_GUNS.includes(item) ? X.evo : X.weapon;
-    if (kind === "ship" && ROYALE_SHIPS.includes(item)) return X.ship;
     if (kind === "drone" && ROYALE_DRONES.includes(item)) return X.drone;
     return null;
   }
@@ -279,6 +279,21 @@
     shipStep: 20,
     shipBoost: 0.035
   };
+
+  // Ships are out of the game. Their prizes leave the wheel and the guns and
+  // drones share their chance, so a spin wins an exclusive as often as before.
+  (function () {
+    const ship = (p) => p.kind === "skin" || p.kind === "ship";
+    const rare = (p) => p.mythic || p.cosmic;
+    const sum = (list) => list.reduce((s, p) => s + p.w, 0);
+    const gone = ROYALE.prizes.filter(ship);
+    const share = ROYALE.prizes.filter((p) => !ship(p) && !rare(p) && (p.kind === "weapon" || p.kind === "drone"));
+    const k = (sum(share) + sum(gone)) / sum(share);
+    for (const p of share) p.w = Math.round(p.w * k * 1000) / 1000;
+    ROYALE.prizes = ROYALE.prizes.filter((p) => !ship(p));
+    ROYALE.prizes.find((p) => p.id === "crownlance").grand = true;
+    ROYALE.milestones = ROYALE.milestones.map((m) => (m.kind === "skin" ? { at: m.at, kind: "diamonds", n: 250 } : m));
+  })();
 
   // Rarity of a prize, for how the wheel shows it. It follows the real odds:
   // Common (most tokens, small coin prizes), Rare, Epic (Royale exclusives),

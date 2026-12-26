@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <!-- Font loads in the background, so a slow or missing network never delays the first screen. -->
-  <link rel="stylesheet" href="styles.css?v=oc-57">
+  <link rel="stylesheet" href="styles.css?v=oc-59">
   <link rel="stylesheet" href="extras.css?v=x-8">
 </head>
 <body>
@@ -194,7 +194,7 @@
           </div>
           <button class="lb-pass" data-go="passBtn" type="button">
             <span class="lb-pass-mark" data-ic="pass" aria-hidden="true"></span>
-            <span class="lb-pass-txt"><b>Star Pass</b><small id="lbPassSub" data-no-i18n>Every skin, gun and ship</small></span>
+            <span class="lb-pass-txt"><b>Star Pass</b><small id="lbPassSub" data-no-i18n>Every gun and 15 abilities</small></span>
             <i class="lb-chev" aria-hidden="true"></i>
           </button>
           <div class="lb-daily">
@@ -315,7 +315,7 @@
         <div class="pass-offer">
           <span id="passState" class="pass-state">Premium subscription</span>
           <h3 class="pass-logo">Star Pass</h3>
-          <p class="pass-tagline">Unlock every skin, gun and ship in the game (except Royale Wheel exclusives), plus 25 Celestial ships, exclusive guns, the Star Armory (100 more guns with 10 new kinds of ammo) and 15 premium abilities.</p>
+          <p class="pass-tagline">Unlock every gun in the game (except Royale Wheel exclusives), plus exclusive guns, the Star Armory (100 more guns with 10 new kinds of ammo) and 15 premium abilities.</p>
           <p id="passPrice" class="pass-price"></p>
           <div class="pass-actions">
             <button id="passBuyBtn" class="primary pass-buy" type="button">Subscribe</button>
@@ -389,9 +389,9 @@
         <button id="shopBackBtn" class="head-back" type="button" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
         <h2 id="shopTitle">Hangar</h2>
         <div class="shop-tabs" role="tablist" aria-label="Shop sections">
-          <button class="shop-tab" type="button" role="tab" data-tab="skins">Skins <small id="tabSkinsCount"></small></button>
+          <button class="shop-tab" type="button" role="tab" data-tab="skins">My ship <small id="tabSkinsCount"></small></button>
           <button class="shop-tab" type="button" role="tab" data-tab="weapons">Guns <small id="tabWeaponsCount"></small></button>
-          <button class="shop-tab" type="button" role="tab" data-tab="ships">Ships <small id="tabShipsCount"></small></button>
+          <small id="tabShipsCount" hidden></small>
         </div>
         <button id="shopEvoBtn" class="shop-evo-btn" type="button" aria-label="EVO Ship Store"><b>EVO</b><span>Ships</span></button>
         <button id="styleBtn" class="style-btn" type="button" aria-label="Style: trail and kill effect"><svg class="ui-ic ic-palette" aria-hidden="true"><use href="#ic-palette"></use></svg><span>Style</span></button>
@@ -529,7 +529,7 @@
       <div class="es-bg" aria-hidden="true"></div>
       <header class="es-top">
         <button id="esBack" class="es-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="es-logo"><small>Rocket Guardian</small><h2 id="esTitle">EVO Ship Store</h2><span>Unlock the Legendary Evolution</span></div>
+        <div class="es-logo"><small>Rocket Guardian</small><h2 id="esTitle">My EVO Ships</h2><span>Equip and evolve your ships</span></div>
         <div class="es-wallet"><span id="esBalance" class="es-bal" aria-label="Your diamonds"></span><button id="esPlus" class="es-plus" type="button" aria-label="Get diamonds">+</button></div>
         <button id="esSettings" class="es-gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.5 2.6 2 .9 2.2-1.5 2.4 2.4-1.5 2.2.9 2 2.6.5v3.4l-2.6.5-.9 2 1.5 2.2-2.4 2.4-2.2-1.5-2 .9-.5 2.6h-3.4l-.5-2.6-2-.9-2.2 1.5-2.4-2.4 1.5-2.2-.9-2L2 13.7v-3.4l2.6-.5.9-2L4 5.6 6.4 3.2l2.2 1.5 2-.9zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button>
       </header>
@@ -568,12 +568,11 @@
       <div class="how-shots" aria-label="Real gameplay">
         <figure><img class="skel" src="howto/fly.webp" alt="A run in progress: the ship fires at the swarm" loading="lazy"><figcaption>Fly and fire: left thumb steers, right side fires</figcaption></figure>
         <figure><img class="skel" src="howto/surge.webp" alt="Chrono Surge slowing time" loading="lazy"><figcaption>Chrono Surge: time slows, every point counts double</figcaption></figure>
-        <figure><img class="skel" src="howto/evo.webp" alt="An EVO ship's ultimate attack" loading="lazy"><figcaption>EVO ships: each one has its own ultimate</figcaption></figure>
       </div>
       <div class="how-grid">
         <div class="how-touch"><strong>Phone controls</strong><span>Drag anywhere on the screen and your rocket moves with your finger (set how far in Settings &gt; Touch sensitivity). It fires by itself. Double-tap to Dash, tap with two fingers for Surge. The small buttons at the side switch weapons and fire Overdrive. Prefer a joystick? Settings &gt; Controls &gt; Joystick + buttons.</span></div>
         <div class="how-paradox"><strong>Paradox Mode</strong><span>Tap Paradox on the menu. Phase between two realities (PHASE or X), fight beside your ghost echo, catch planets that orbit you and mix into new shots, and draw gestures with your flight path: a loop for a shield, an up-down shake for lightning, a left-right wiggle for a vortex. Chain three powers to evolve your rocket. Bosses adapt to your habits and hide in one reality at a time (phase to follow them), and every crossroads choice changes your galaxy for later runs. Ally ships in Paradox are AI.</span></div>
-        <div class="how-paradox how-cyber"><strong>Cyber Infiltration</strong><span>Tap Cyber Ops on the menu. Break into eight AI security systems, from Recruit Hacker to the Impossible Protocol and its final boss, OMEGA SECURITY CORE. Each protocol adds a new rule: sealed nodes, coupled rings, entangled qubits, an AI that fights back, and undocumented exploits you must discover. Every puzzle explains its rule; errors raise the AI trace meter. Rewards (exclusive ships, engine effects, titles) are checked by the server and never need a purchase.</span></div>
+        <div class="how-paradox how-cyber"><strong>Cyber Infiltration</strong><span>Tap Cyber Ops on the menu. Break into eight AI security systems, from Recruit Hacker to the Impossible Protocol and its final boss, OMEGA SECURITY CORE. Each protocol adds a new rule: sealed nodes, coupled rings, entangled qubits, an AI that fights back, and undocumented exploits you must discover. Every puzzle explains its rule; errors raise the AI trace meter. Rewards (coins, engine effects, titles) are checked by the server and never need a purchase.</span></div>
         <div><strong>Fly &amp; fire</strong><span>Keyboard: WASD or arrows to move, Space to shoot, C to switch weapon.</span></div>
         <div><strong>Dash</strong><span>Shift or the Dash button. Blink forward with a short shield.</span></div>
         <div><strong>Graze</strong><span>Skim close past enemy bullets without getting hit. Each graze scores and charges the Surge meter.</span></div>
@@ -590,12 +589,12 @@
         <div><strong>Guns</strong><span>14 guns to buy (121 with the Star Pass), each with its own trick: Helix Wave weaves, Flak bursts into shrapnel, Ricochet Discs bounce, Seekers home in, Arc Coil chains, the Flamer burns through shields and the Railgun pierces a whole lane.</span></div>
         <div><strong>Star Armory</strong><span>Star Pass members get 100 more guns with 10 new kinds of ammo: Cluster Bomblets burst near enemies, Acid keeps burning and makes enemies take 25% more damage, Mines park and wait, Ricochet Rounds bounce to the next enemy, Shock Pulses pass through everything, Sticky Charges blow up a moment later, Fork Bolts split, every 5th Mark Needle bursts, Trap Bubbles freeze small enemies in place, and EMP Rounds wipe enemy bullets and jam guns. Each ammo comes in 10 patterns, from Pistol and Twin to Sniper and Gatling. Pick them in the Hangar under Guns; the Weapon button switches between the main guns and the Armory gun you picked.</span></div>
         <div><strong>Cosmic prizes</strong><span>Above Mythic: the rarest things in the game, about 1 spin in 5,000 each, wheel only. Big Bang (a seed that bursts into a galaxy whose shockwave sweeps the screen), Chrono Shatter (a clock face stops time over a group of enemies, then everything inside shatters), Starfire Phoenix (a homing firebird through three enemies that bursts into burning feathers) and the Infinity Throne ship (a turning galaxy and three orbiting planets).</span></div>
-        <div><strong>Mythic prizes</strong><span>The rarest things on the Royale wheel, about 1 spin in 1,800 each, and they can't be traded for tokens: Heaven's Verdict (a pillar of light falls on your target), Star Serpent (a rainbow star dragon that bites through six enemies), Thousand Blades (eight swords open around you and each hunts its own enemy), and two ships with their own flight animation, the Celestial Ark (golden halos and wings of light) and the Void Emperor (a swirling black hole). Mythic ships level up with diamonds like the other Royale ships.</span></div>
+        <div><strong>Mythic prizes</strong><span>The rarest things on the Royale wheel, about 1 spin in 1,800 each, and they can't be traded for tokens: Heaven's Verdict (a pillar of light falls on your target), Star Serpent (a rainbow star dragon that bites through six enemies) and Thousand Blades (eight swords open around you and each hunts its own enemy).</span></div>
         <div><strong>Daily Rewards</strong><span>Tap the gift on the menu (it opens by itself once a day when a reward is waiting). Each day you play you collect the next day of a 7-day calendar: coins, keys and Royale Tokens, with the biggest reward on day 7. Missing a day doesn't reset it.</span></div>
         <div><strong>Drone Pets</strong><span>Royale exclusives: a drone that flies beside your rocket in solo runs. Falcon fires lasers, Aegis shoots down enemy bullets, Medic repairs your hull, Magnet pulls power-ups to you and Nova launches homing missiles. Win them on the Royale wheel or trade Royale Tokens, equip one in the Royale, and level it up to 10 with diamonds.</span></div>
         <div><strong>New bosses</strong><span>The Solar Phoenix fans out burning feathers and is reborn in flames once when it's nearly beaten. The Mecha Titan fires homing missiles and lights up red laser lines across the arena: get off a line before it fires. Beat each one for an exclusive trophy (shown under Achievements).</span></div>
-        <div><strong>Challenges</strong><span>Eight special modes with their own rules and one goal. Clear them for big coin rewards, free guns and the three Mythic skins.</span></div>
-        <div><strong>Star Pass</strong><span>The monthly subscription unlocks every skin, gun and ship (not the Royale Wheel exclusives), plus 13 Celestial skins, 7 exclusive guns and the 100-gun Star Armory only subscribers get. Perks: a revive every run, +50% coins, a 500-coin daily chest, a launch boost, a pickup magnet and a VIP crown.</span></div>
+        <div><strong>Challenges</strong><span>Eight special modes with their own rules and one goal. Clear them for big coin rewards and free guns.</span></div>
+        <div><strong>Star Pass</strong><span>The monthly subscription unlocks every gun (not the Royale Wheel exclusives), plus 7 exclusive guns and the 100-gun Star Armory only subscribers get. Perks: a revive every run, +50% coins, a 500-coin daily chest, a launch boost, a pickup magnet and a VIP crown.</span></div>
         <div><strong>Quick Match 1v1</strong><span>Tap QUICK MATCH on the main menu. Tap Memes in the chat bar for 9 meme sounds that both players hear (one every 8 seconds; you can turn meme sounds off in the same panel). Online, every gun is open to every pilot, even ones you haven't bought: pick yours with the Gun button on the search screen (or in the room), and switch during a match with the Weapon button (C on a keyboard). You're matched with the closest-rated pilot who's searching, and the duel starts by itself. A duel is best of 5 rounds: you each have one life per round, and the first to win 3 rounds wins the match. If a round runs out of time (45 seconds), whoever has more hull left wins it. You and your rival start on opposite sides, facing each other. Each of you keeps to your own half (the dashed lines mark the middle lane), and monsters fly down the middle for both of you to shoot. Wins raise your duel rating, losses lower it. If nobody is around, you can practise against a bot (always marked BOT, no coins or rating) while the search keeps going. If your connection drops mid-duel, you have 10 seconds to come back to the same match. After a duel, tap the small Rematch button to play the same rival again: a new best of 5 starts as soon as you both tap it (tap again to take it back). If your rival leaves, the button says so and you can find a new one.</span></div>
         <div><strong>Online play</strong><span>The game connects by itself; the dot on the menu shows when you're online. Quick Match drops you into an open game. Co-op: up to 4 pilots share lives and try to beat the wave 10 boss. PvP: first to 8 kills, or the best score after 2:30. Private rooms use a 5-letter code. If your rival's connection drops, you win the duel within a few seconds. If yours drops, you get a message and can rejoin with the room code.</span></div>
         <div><strong>Score Board</strong><span>Live boards for today, this week and all time, plus everyone flying right now. While you fly, the chip under your hull bar shows your place today and who you're about to pass.</span></div>
@@ -959,7 +958,7 @@
     <div id="styleModal" class="key-modal style-modal" hidden role="dialog" aria-modal="true" aria-labelledby="styleTitle">
       <div class="key-card style-card">
         <h2 id="styleTitle">Your Style</h2>
-        <p class="key-info">Pick a trail and a kill effect. They work with any skin.</p>
+        <p class="key-info">Pick a trail and a kill effect. </p>
         <h3 class="style-h">Trail</h3>
         <div id="styleTrails" class="style-grid"></div>
         <h3 class="style-h">Kill effect</h3>
@@ -1029,9 +1028,9 @@
           </section>
           <section id="tuMore" class="tu-page" role="tabpanel" aria-labelledby="tuTabMore" hidden>
             <div class="tu-more">
-              <button id="storeRoyale" type="button"><svg class="ui-ic ic-crown" aria-hidden="true"><use href="#ic-crown"></use></svg><b>Royale Wheel</b><small>Spin with diamonds for royal skins, guns and a ship</small></button>
+              <button id="storeRoyale" type="button"><svg class="ui-ic ic-crown" aria-hidden="true"><use href="#ic-crown"></use></svg><b>Royale Wheel</b><small>Spin with diamonds for royal guns and drones</small></button>
               <button id="storeKeysBtn" type="button"><svg class="ui-ic ic-key" aria-hidden="true"><use href="#ic-key"></use></svg><b>Revive keys</b><small>1 key 5,000 coins · 3 keys 14,000 coins</small><span id="storeKeys" class="tu-own"></span></button>
-              <button id="storePassBtn" type="button"><svg class="ui-ic ic-star" aria-hidden="true"><use href="#ic-star"></use></svg><b>Star Pass</b><small id="storePassState">Every skin, gun and ship</small></button>
+              <button id="storePassBtn" type="button"><svg class="ui-ic ic-star" aria-hidden="true"><use href="#ic-star"></use></svg><b>Star Pass</b><small id="storePassState">Every gun and 15 abilities</small></button>
             </div>
           </section>
           <p id="adDiaNote" class="tu-note" hidden>Ads play in the Android app version of Rocket Guardian.</p>
@@ -1044,7 +1043,7 @@
     <div id="royaleModal" class="key-modal royale-modal" hidden role="dialog" aria-modal="true" aria-labelledby="royaleTitle">
       <div class="key-card royale-card">
         <h2 id="royaleTitle"><svg class="ui-ic ic-crown" aria-hidden="true"><use href="#ic-crown"></use></svg> Royale</h2>
-        <p class="key-info">Spin the wheel with diamonds to win royal skins, guns and ships. You can't get them anywhere else.</p>
+        <p class="key-info">Spin the wheel with diamonds to win royal guns and drones. You can't get them anywhere else.</p>
         <p id="royaleDia" class="royale-dia"><svg class="ui-ic ic-gem" aria-hidden="true"><use href="#ic-gem"></use></svg> 0</p>
         <p id="royalePity" class="royale-pity"></p>
         <canvas id="royaleWheel" class="royale-wheel" width="440" height="440" aria-hidden="true"></canvas>
@@ -1056,8 +1055,7 @@
         </div>
         <div id="royaleResults" class="royale-results" hidden></div>
         <p id="royaleMsg" class="key-msg"></p>
-        <h3 class="style-h">Legendary Rocket Collection</h3>
-        <p class="royale-note">Ten Legendary rockets, each with its own body, engine, idle animation, firing effect and trail. Win them on the wheel or trade tokens for them.</p>
+        
         <div id="royaleCollection" class="royale-collection"></div>
         <h3 class="style-h">Your recent spins</h3>
         <div id="royaleHistory" class="royale-history"></div>
@@ -1102,7 +1100,7 @@
     <div id="loginScreen" class="login-screen ls2" hidden role="dialog" aria-modal="true" aria-labelledby="loginBrand">
       <div class="ls2-bg" aria-hidden="true"></div>
       <div class="ls2-stars" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="ls2-hero" aria-hidden="true"><img src="evo/starvortex.webp" alt="" draggable="false"><i class="ls2-burn"></i></div>
+      <div class="ls2-hero" aria-hidden="true"><img src="ships/goldwing.webp" alt="" draggable="false"><i class="ls2-burn"></i></div>
       <div class="ls2-brand">
         <h2 id="loginBrand" class="ls2-logo"><img src="menu2/title.webp" alt="Rocket Guardian" draggable="false"></h2>
       </div>
@@ -1264,22 +1262,22 @@
   <script src="i18n.js?v=rc-2"></script>
   <script src="scoreboard-core.js?v=rc-3"></script>
   <script src="mission-core.js?v=rc-2"></script>
-  <script src="progression-core.js?v=rc-1"></script>
+  <script src="progression-core.js?v=rc-2"></script>
   <script src="armory-core.js?v=rc-1"></script>
   <script src="beat-core.js?v=rc-1"></script>
   <script src="arena-core.js?v=rc-1"></script>
   <script src="security-core.js?v=oc-31"></script>
-  <script src="economy-core.js?v=oc-34"></script>
+  <script src="economy-core.js?v=oc-35"></script>
   <script src="cloud-core.js?v=rc-1"></script>
   <script src="vendor/nacl.min.js?v=rc-1"></script>
   <script src="paradox-core.js?v=rc-1"></script>
   <script src="cyber-core.js?v=cx-1"></script>
   <script src="online-config.js?v=oc-34"></script>
   <script src="multiplayer-client.js?v=oc-37"></script>
-  <script src="game.js?v=oc-95"></script>
+  <script src="game.js?v=oc-98"></script>
   <script src="lobby-icons.js?v=oc-8"></script>
   <script src="lobby.js?v=oc-25"></script>
-  <script src="cyber.js?v=cx-1"></script>
+  <script src="cyber.js?v=cx-2"></script>
   <script src="extras-core.js?v=x-1"></script>
   <script src="extras.js?v=x-19"></script>
   <script src="menu4.js?v=m4-2"></script>

@@ -531,6 +531,19 @@
   function evoDef(id) {
     return EVO_SHIPS.find((e) => e.id === id || e.key === id) || null;
   }
+  // ONE SHIP: every pilot flies the golden Vanguard. All other ships (skins, EVO
+  // ships, ship classes, prizes) are out of the game. What an account owned is
+  // still in its save and wallet, untouched; it just isn't shown or flown.
+  Object.assign(SKINS[0], {
+    name: "Vanguard", rarity: "Legendary", sprite: "ships/goldwing.webp", engines: [[-24, 0, 0.9]],
+    body: "#c9a04a", body2: "#5c4a26", accent: "#ff9a3c", trail: "#7fd8ff", highlight: "#fff3cf", dark: "#1c150a",
+    desc: "The golden guardian. One ship, one legend."
+  });
+  SKINS[0].blueFire = true; // the blue-white jet from the video, not the orange fire
+  delete SKINS[0].sprite2;
+  SKINS.length = 1;
+  EVO_SHIPS.length = 0;
+
   const SHIPS = [
     { id: "balanced", name: "Balanced Ship", speed: 1, health: 1, damage: 1, fire: 1, price: 0, desc: "Steady speed, health, and damage." },
     { id: "fast", name: "Fast Ship", speed: 1.24, health: 0.86, damage: 0.92, fire: 1.12, price: 180, desc: "Quick movement and faster weapons." },
@@ -596,6 +609,7 @@
     { id: "mythicvoid", name: "Void Emperor", speed: 1.34, health: 1.22, damage: 1.45, fire: 1.28, price: null, royale: true, mythic: true, icon: "royal", color: "#c27bff", desc: "MYTHIC ship: wrapped in a swirling black hole with purple lightning. The hardest-hitting ship in the game. Levels up with diamonds (+3.5% to every stat per level, up to level 10)." },
     { id: "cosmicthrone", name: "Infinity Throne", speed: 1.32, health: 1.52, damage: 1.5, fire: 1.32, price: null, royale: true, cosmic: true, icon: "royal", color: "#fff0b0", desc: "COSMIC ship: a whole galaxy turns around it, with three planets in orbit. The strongest ship in the game. Levels up with diamonds (+3.5% to every stat per level, up to level 10)." }
   ];
+  SHIPS.length = 1;
   const WEAPONS = [
     { id: "laser", name: "Laser", price: 0, color: "#72ff9f", damage: 23, rate: 0.18, speed: 650, size: 5, range: 1, shots: 1, spread: 0, desc: "Reliable single shot." },
     { id: "plasma", name: "Plasma Cannon", price: 15000, basePrice: 180, color: "#b489ff", damage: 46, rate: 0.36, speed: 520, size: 9, range: 1, shots: 1, spread: 0, desc: "Large heavy plasma bolts." },
@@ -791,6 +805,12 @@
       goal: "Hold 4 waves, then beat the boss", rules: "The final battle for the whole galaxy.", mods: {hole: true, flares: true, enemySpeed: 1.12},
       theme: { name: "The Last Guardian", tagline: "Heart of the Galaxy", top: "#2a2046", mid: "#0e0a1e", deep: "#030208", neb: ["#ffffff", "#ffd56a", "#b489ff"], planet: ["#8a7ab4", "#ffffff"], hazard: "rift" } }
   ];
+  // rewards that used to be a ship pay coins instead
+  for (const def of [...CHALLENGES, ...CAMPAIGN]) {
+    if (!def.reward || !def.reward.skin) continue;
+    def.reward = { ...def.reward, coins: (def.reward.coins || 0) + 5000 };
+    delete def.reward.skin;
+  }
   const CAMPAIGN_ACTS = [
     { name: "Solar Frontier", color: "#5cc8ff" },
     { name: "Outer Rim", color: "#ffa53a" },
@@ -827,7 +847,7 @@
   const PASS_CHEST_COINS = 500;
   const PASS_COIN_BONUS = 0.5;
   const PASS_PERKS = [
-    { id: "all", name: "Unlock everything", text: "Every skin, gun and ship in the game, including the Mythic challenge skins.", icon: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/><path d="M12 15v2"/>' },
+    { id: "all", name: "Unlock everything", text: "Every gun in the game, except the Royale Wheel exclusives.", icon: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/><path d="M12 15v2"/>' },
     { id: "armory", name: "Star Armory", text: "100 extra guns with 10 new kinds of ammo, from cluster bomblets, acid and mines to trap bubbles and EMP rounds.", icon: '<path d="M3 14h11l3-3h4v4h-4l-3 3H6z"/><path d="M6 14v4M9 11V8h4"/><circle cx="19" cy="7" r="1.6"/>' },
     { id: "revive", name: "Second Chance", text: "Once per run, a destroyed ship comes back with half its hull.", icon: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 9v6M9 12h6"/>' },
     { id: "coins", name: "Coin Booster", text: "+50% coins from runs, challenges, missions and achievements.", icon: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 0 1 0 3.5h-3a1.8 1.8 0 0 0 0 3.5h4"/>' },
@@ -1726,6 +1746,7 @@
   }
 
   function renderMenuStats() {
+    refreshShipSales();
     const lv = levelInfo();
     renderSpinChip();
     // is today's free Royale spin waiting? (asked at most every 5 minutes)
@@ -10471,9 +10492,7 @@
     game.dance = danceAmount();
     drawSpace();
     drawZoneLife();
-    drawZoneHalo();
     if (game.mode === "play" || game.mode === "dying" || game.mode === "crash") xHook("drawBack", ctx);
-    drawThemeDecor();
     drawBeatArena();
     drawHazards();
     drawBlackHole();
@@ -10546,11 +10565,33 @@
   }
 
   function drawSpace() {
-    // Pure black space: the background is just black with the moving starfield, so
-    // the ships, guns and effects pop. (Skips every nebula/planet/zone layer.)
+    // The final background (from the gun showcase): pure black with tiny, dim
+    // stars drifting past. No nebulas, planets, haze or background ships.
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, W, H);
-    drawSpaceStars();
+    DEEP.cover = true;
+    DEEP.vig = true; // black needs no dark edges on top
+    if (!drawSpace.stars) {
+      drawSpace.stars = Array.from({ length: 95 }, (_, i) => {
+        const z = 0.25 + 0.75 * Math.pow(Math.random(), 1.6);
+        return { x: Math.random(), y: Math.random(), z, s: 0.55 + z * 0.75, a: 0.16 + z * 0.42, c: i % 9 === 0 ? "#ffd9a8" : i % 7 === 0 ? "#a8ccff" : "#dfe6f2" };
+      });
+    }
+    const off = (game.scroll || 0) * 0.35;
+    // short dashes at take-off (and when surging) that settle into tiny dots
+    if (game.mode === "play" && (game.altitude || 0) < (drawSpace.alt || 0) - 1) drawSpace.t0 = game.time || 0; // a new run
+    if (game.mode !== "play" && game.mode !== "pause" && game.mode !== "perk") drawSpace.t0 = game.time || 0;
+    drawSpace.alt = game.altitude || 0;
+    const rush = game.mode === "play" ? Math.max(clamp(2.4 - ((game.time || 0) - (drawSpace.t0 || 0)) * 0.7, 0, 1), game.surgeTime > 0 ? 0.8 : 0) : 0;
+    drawSpace.rush = (drawSpace.rush || 0) + (rush - (drawSpace.rush || 0)) * 0.1;
+    const dash = drawSpace.rush > 0.02 ? drawSpace.rush * 11 : 0;
+    for (const s of drawSpace.stars) {
+      const x = (((s.x * W - off * s.z) % W) + W) % W;
+      ctx.globalAlpha = s.a;
+      ctx.fillStyle = s.c;
+      ctx.fillRect(x - dash * s.z, s.y * H, s.s + dash * s.z, s.s);
+    }
+    ctx.globalAlpha = 1;
     return;
     // eslint-disable-next-line no-unreachable
     if (premiumWanted() && !zonesWanted()) {
@@ -10886,124 +10927,14 @@
   // background life: distant battles, a capital ship, comets, nebula lightning,
   // and the boss arena (darker sky + a giant silhouette far behind)
   function drawZoneLife() {
+    // only the clock the zone hazards use; the far ships, battles, comets and
+    // boss silhouettes are gone (the background is plain black)
     const t = game.time || 0;
     let dt = t - ZFX.lastT;
     ZFX.lastT = t;
     if (!(dt > 0) || dt > 0.1) dt = 0;
     ZFX.dt = dt;
-    const L = ZFX.life, lite = PERF.lite;
-    const bossOn = Boolean(game.boss && !game.boss.dead && game.mode === "play");
-    ZFX.arena += ((bossOn ? 1 : 0) - ZFX.arena) * Math.min(1, dt * 1.1);
-    if (ZFX.arena > 0.02) {
-      ctx.fillStyle = `rgba(14,0,10,${(0.4 * ZFX.arena).toFixed(3)})`;
-      ctx.fillRect(0, 0, W, H);
-      const key = ["mothership", "leviathan", "overlord"][(Math.max(1, game.wave) / 3 | 0) % 3];
-      const sil = fleetTinted(key, "brightness(0.17) saturate(0.35)");
-      if (sil) {
-        const h = H * 1.08, w = (h * sil.width) / sil.height;
-        const x = W * 0.76 + Math.sin(t * 0.13) * W * 0.012, y = H * 0.5 + Math.sin(t * 0.21) * H * 0.014;
-        ctx.globalAlpha = 0.62 * ZFX.arena;
-        ctx.drawImage(sil, x - w / 2, y - h / 2, w, h);
-        ctx.globalAlpha = 1;
-        if (!lite) {
-          ctx.globalCompositeOperation = "lighter";
-          const pul = 0.55 + 0.45 * Math.sin(t * 3.1);
-          glowAt(x - w * 0.18, y - h * 0.06, H * 0.035, "#ff3040", 0.7 * ZFX.arena * pul);
-          glowAt(x - w * 0.18, y + h * 0.06, H * 0.035, "#ff3040", 0.7 * ZFX.arena * pul);
-          glowAt(x + w * 0.3, y, H * 0.06, "#ff6a30", 0.35 * ZFX.arena);
-          ctx.globalCompositeOperation = "source-over";
-        }
-      }
-    }
-    if (lite || game.mode === "menu") return;
-    ctx.globalCompositeOperation = "lighter";
-    // distant battle: flashes and tracers in the far sky
-    L.battleNext -= dt;
-    if (!L.battle && L.battleNext <= 0) {
-      L.battle = { x: W * (0.25 + Math.random() * 0.6), y: Math.random() < 0.5 ? H * (0.07 + Math.random() * 0.14) : H * (0.8 + Math.random() * 0.12), t: 0, dur: 2.5 + Math.random() * 2 };
-      L.battleNext = 7 + Math.random() * 9;
-    }
-    if (L.battle) {
-      const b = L.battle;
-      b.t += dt;
-      if (Math.random() < dt * 16) L.flashes.push({ x: b.x + (Math.random() - 0.5) * 90, y: b.y + (Math.random() - 0.5) * 30, r: 4 + Math.random() * 9, c: Math.random() < 0.5 ? "#ffb060" : "#7fc8ff", life: 0.18 + Math.random() * 0.2, max: 0.3, tr: Math.random() < 0.6 });
-      if (b.t > b.dur) L.battle = null;
-    }
-    for (let k = L.flashes.length - 1; k >= 0; k -= 1) {
-      const f = L.flashes[k];
-      f.life -= dt;
-      if (f.life <= 0) { L.flashes.splice(k, 1); continue; }
-      const a = Math.min(1, f.life / 0.15) * 0.75;
-      glowAt(f.x, f.y, f.r, f.c, a);
-      if (f.tr) {
-        ctx.strokeStyle = f.c;
-        ctx.globalAlpha = a * 0.6;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(f.x, f.y);
-        ctx.lineTo(f.x - 26, f.y + (f.c === "#ffb060" ? 4 : -4));
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-    }
-    // comet
-    L.cometNext -= dt;
-    if (!L.comet && L.cometNext <= 0) {
-      L.comet = { x: W * (0.6 + Math.random() * 0.5), y: H * (0.02 + Math.random() * 0.18), vx: -W * (0.55 + Math.random() * 0.3), vy: H * (0.12 + Math.random() * 0.12), life: 1.8 };
-      L.cometNext = 11 + Math.random() * 10;
-    }
-    if (L.comet) {
-      const c = L.comet;
-      c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt;
-      const a = Math.min(1, c.life / 0.4);
-      const len = Math.hypot(c.vx, c.vy) * 0.22;
-      const nx = c.vx / Math.hypot(c.vx, c.vy), ny = c.vy / Math.hypot(c.vx, c.vy);
-      const g = ctx.createLinearGradient(c.x, c.y, c.x - nx * len, c.y - ny * len);
-      g.addColorStop(0, `rgba(230,245,255,${(0.9 * a).toFixed(3)})`);
-      g.addColorStop(1, "rgba(120,190,255,0)");
-      ctx.strokeStyle = g;
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(c.x, c.y);
-      ctx.lineTo(c.x - nx * len, c.y - ny * len);
-      ctx.stroke();
-      ctx.lineCap = "butt";
-      glowAt(c.x, c.y, 9, "#cfe8ff", a);
-      if (c.life <= 0 || c.x < -100) L.comet = null;
-    }
-    // nebula lightning (Blue Nebula and Alien Galaxy)
-    const zi = fxTheme().kind;
-    if (zi === 0 || zi === 3) {
-      L.boltNext -= dt;
-      if (!L.bolt && L.boltNext <= 0) { L.bolt = { x: W * (0.3 + Math.random() * 0.6), y: H * (0.1 + Math.random() * 0.3), life: 0.5 }; L.boltNext = 6 + Math.random() * 8; }
-      if (L.bolt) {
-        L.bolt.life -= dt;
-        const fl = L.bolt.life > 0.35 || (L.bolt.life > 0.12 && L.bolt.life < 0.22) ? 1 : 0.25;
-        glowAt(L.bolt.x, L.bolt.y, H * 0.22, zi === 0 ? "#9fd2ff" : "#d38cff", 0.22 * fl);
-        if (L.bolt.life <= 0) L.bolt = null;
-      }
-    }
-    ctx.globalCompositeOperation = "source-over";
-    // capital ship crossing the far sky
-    L.capNext -= dt;
-    if (!L.cap && L.capNext <= 0 && !bossOn) {
-      L.cap = { key: Math.random() < 0.5 ? "fortress" : "carrier", x: W + H * 0.2, y: H * (0.09 + Math.random() * 0.1), size: H * (0.13 + Math.random() * 0.05) };
-      L.capNext = 40 + Math.random() * 25;
-    }
-    if (L.cap) {
-      const c = L.cap;
-      c.x -= 24 * dt;
-      const im = fleetTinted(c.key, "brightness(0.42) saturate(0.45)");
-      if (im) {
-        const h = c.size, w = (h * im.width) / im.height;
-        ctx.globalAlpha = 0.75;
-        ctx.drawImage(im, c.x - w / 2, c.y - h / 2, w, h);
-        ctx.globalAlpha = 1;
-        if (Math.sin(t * 4) > 0.6) { ctx.globalCompositeOperation = "lighter"; glowAt(c.x + w * 0.3, c.y, 4, "#ff5050", 0.9); glowAt(c.x - w * 0.3, c.y, 3, "#7fd0ff", 0.9); ctx.globalCompositeOperation = "source-over"; }
-        if (c.x < -w) L.cap = null;
-      } else L.cap = null;
-    }
+    ZFX.arena = 0;
   }
   // the player's ship picks up the zone's light colour
   function drawZoneHalo() {
@@ -11028,7 +10959,7 @@
     if (game.mode !== "play" && game.mode !== "dying") return;
     const dt = ZFX.dt, t = game.time || 0, lite = PERF.lite;
     const set = zoneSet(fxTheme().props);
-    if (!lite && zoneQ() !== "l" && game.mode === "play") {
+    if (false) { // blurred rocks in front: off with the plain black background
       ZFX.fgNext -= dt;
       if (ZFX.fgNext <= 0 && set.ready.props) {
         const top = Math.random() < 0.5;
@@ -11178,10 +11109,7 @@
     if (ZFX.hzNext > 0) return;
     ZFX.hzNext = 24 + Math.random() * 10;
     const zi = fxTheme().kind;
-    if (zi === 0) {
-      ZFX.fog = { x: W * 1.02, w: W * 0.5, age: 0, bolt: 0 };
-      flashEvent("Ion storm - visibility dropping");
-    } else if (zi === 1) {
+    if (zi === 0 || zi === 1) { // (the blue fog wall is gone: the sky stays black)
       for (let k = 0; k < 3; k += 1) {
         const a = spawnAsteroid(W + 40 + k * 110, H * (0.22 + Math.random() * 0.56), 22, -(50 + Math.random() * 30), (Math.random() - 0.5) * 24);
         a.crystal = true;
@@ -12392,7 +12320,7 @@
     for (const [ex, ey, es] of engs) {
       for (let i = 0; i < n; i += 1) {
         const x = p.x + (ex - Math.random() * 26 * es) * ps, y = p.y + (ey + (Math.random() - 0.5) * 10 * es) * ps;
-        addParticle({ x, y, vx: -280 - Math.random() * 180, vy: (Math.random() - 0.5) * 80, life: 0.25 + Math.random() * 0.25, color: Math.random() < 0.6 ? "#ffb15c" : "#ff8a3a", size: (2.4 + Math.random() * 1.4) * es * ps, type: "ember", alpha: 3, drag: 0.6 });
+        addParticle({ x, y, vx: -280 - Math.random() * 180, vy: (Math.random() - 0.5) * 80, life: 0.25 + Math.random() * 0.25, color: skin.blueFire ? (Math.random() < 0.6 ? "#bfeaff" : "#6fc4ff") : Math.random() < 0.6 ? "#ffb15c" : "#ff8a3a", size: (2.4 + Math.random() * 1.4) * es * ps, type: "ember", alpha: 3, drag: 0.6 });
       }
     }
   }
@@ -13168,7 +13096,7 @@
     const boost = exhaustBoost || 1;
     const spriteOn = skin.sprite && shipSpriteReady(skin);
     const engList = spriteOn ? skin.engines || [[-42, 0, 1]] : kit ? m.engines.concat(kit.engines) : m.engines;
-    if (drawShip.player) {
+    if (drawShip.player && !skin.blueFire) {
       // ROCKET FIRE (as in the Nova Vista video): white-hot core, orange body
       // with a blue heart, a warm glow at the nozzle; sparks are spawned in drawPlayer.
       const F = rocketFlameSprite();
@@ -16777,6 +16705,7 @@
     } else if (e.kind === "asteroid") drawAsteroid(e);
     else if (e.mon) drawMonster(e, r, color, t);
     else if (e.spiderling) drawSpiderling(r, color, t);
+    else if (drawMnSkin(e, r, t)) { /* a monster picture */ }
     else if (e.kind === "hunter") drawHunter(r, color, t);
     else if (e.kind === "charger") drawCharger(e, r, color, t);
     else if (e.kind === "shielder") drawShielder(e, r, color, t);
@@ -18620,7 +18549,16 @@
   // How likely a fresh monster is one of the roster: a quarter at the start,
   // up to 60% by wave 12.
   function rosterPick() {
-    if (!monstersOn() || game.activeEvent === "invasion") return null;
+    if (!monstersOn()) return null;
+    if (mnReady()) {
+      // solo runs: only the twenty monsters, stronger ones join as the waves go up
+      const wv = game.wave || 1;
+      const pick = MN_CAST.filter((id) => MN_ART[id] && wv >= MONSTERS[id].wave);
+      let roll = Math.random() * pick.reduce((s, id) => s + MONSTERS[id].w, 0);
+      for (const id of pick) if ((roll -= MONSTERS[id].w) <= 0) return id;
+      return pick[0] || null;
+    }
+    if (game.activeEvent === "invasion") return null;
     if (Math.random() > clamp(0.4 + (game.wave || 1) * 0.03, 0.4, 0.68)) return null;
     const pool = Object.entries(MONSTERS).filter(([, m]) => m.w > 0 && (game.wave || 1) >= m.wave);
     let total = pool.reduce((s, [, m]) => s + m.w, 0);
@@ -18633,6 +18571,14 @@
   }
 
   function spawnMonster(id, x, y, opts = {}) {
+    // anything that still calls for an old enemy gets a monster of the same size and strength
+    if (!id.startsWith("mn_") && mnReady()) {
+      const old = MONSTERS[id], swap = mnStandIn(id + (opts.extra && opts.extra.gen ? opts.extra.gen : ""));
+      if (swap) {
+        opts = { ...opts, r: opts.r ?? old.r, hpScale: ((opts.hpScale ?? 1) * old.hp) / MONSTERS[swap].hp };
+        id = swap;
+      }
+    }
     const m = MONSTERS[id];
     const press = swarmPressure();
     const scale = opts.hpScale ?? 1;
@@ -18654,6 +18600,7 @@
     if (id === "ghost") e.vy = (Math.random() < 0.5 ? -1 : 1) * 70;
     Object.assign(e, opts.extra || {});
     if (isFleet(e)) fleetSpawn(e);
+    else if (isMn(e)) mnSpawn(e);
     game.enemies.push(e);
     return e;
   }
@@ -18664,6 +18611,7 @@
 
   // Movement and special moves; replaces the classic movement for roster monsters.
   function updateMonster(e, dt) {
+    if (updateMn(e, dt)) return;
     if (updateFleet(e, dt)) return;
     if (updateMonster2(e, dt)) return;
     const m = MONSTERS[e.mon];
@@ -18857,6 +18805,7 @@
   // Roster monsters' own guns. Returns true when it fired (or chose not to).
   function fireMonster(e) {
     {
+      if (isMn(e)) return true;
       const rf = fireFleet(e);
       if (rf !== null) return rf;
       const r2 = fireMonster2(e);
@@ -18938,6 +18887,11 @@
     updatePetGun(dt);
     updateFleetShots(dt);
     updateDrone(dt);
+    for (const s of game.enemyShots) {
+      if (!s.gy) continue;
+      s.vy += s.gy * dt; // lobbed rocks and slime
+      if (s.hops > 0 && s.y > H - 14 && s.vy > 0) { s.vy = -Math.abs(s.vy) * 0.82; s.hops -= 1; }
+    }
     for (const s of game.enemyShots) if (s.wavy) s.vy = s.wavy.vy + Math.cos((s.age || 0) * 7 + s.wavy.ph) * 150;
     // the Mecha Titan's missiles home in for a while, then fly straight
     for (const s of game.enemyShots) {
@@ -19036,6 +18990,7 @@
   }
 
   function drawMonster(e, r, color, t) {
+    if (drawMn(e, r, color, t)) return;
     if (drawFleet(e, r, color, t)) return;
     if (drawMonster2(e, r, color, t)) return;
     const look = Math.atan2(game.player.y - e.y, game.player.x - e.x);
@@ -20002,6 +19957,290 @@
   // BIG SHIPS: fleet ships are a quarter larger than the classic roster
   // (hit area included, so shots land where the ship looks to be)
   for (const [id, m] of Object.entries(MONSTERS)) if (id.startsWith("fl_")) m.r = Math.round(m.r * 1.25);
+  // ===========================================================================
+  // THE MONSTERS: twenty sculpted creatures replace the old enemy ships. Each
+  // has 12 idle + 12 attack pictures (monsters/mNN.webp, 6x4 cells of 192 px),
+  // its own way of moving and its own attack.
+  // ===========================================================================
+  Object.assign(MONSTERS, {
+    mn_gulper: { name: "Gulper", mn: 0, base: "drone", r: 28, hp: 1.2, speed: 95, wave: 1, w: 2, color: "#78dc3c", atk: "bite", move: "bob" },
+    mn_lantern: { name: "Deep Lantern", mn: 1, base: "drone", r: 28, hp: 1.4, speed: 95, wave: 3, w: 1.4, color: "#46f0ff", atk: "beam", move: "swim" },
+    mn_ray: { name: "Night Ray", mn: 2, base: "drone", r: 27, hp: 1.0, speed: 95, wave: 1, w: 1.8, color: "#ff50e6", atk: "pulse", move: "swoop" },
+    mn_centi: { name: "Centi Ripper", mn: 3, base: "drone", r: 27, hp: 1.1, speed: 95, wave: 2, w: 1.8, color: "#ff9628", atk: "dash", move: "snake" },
+    mn_hellskull: { name: "Hell Skull", mn: 4, base: "drone", r: 28, hp: 1.4, speed: 95, wave: 4, w: 1.4, color: "#ff821e", atk: "stream", move: "float" },
+    mn_golem: { name: "Magma Golem", mn: 5, base: "drone", r: 32, hp: 2.4, speed: 75, wave: 6, w: 1, color: "#ff6e1e", atk: "rocks", move: "stomp" },
+    mn_geode: { name: "Geode Maw", mn: 6, base: "drone", r: 28, hp: 1.5, speed: 75, wave: 4, w: 1.3, color: "#be5aff", atk: "shards", move: "spin" },
+    mn_spore: { name: "Spore King", mn: 7, base: "drone", r: 29, hp: 1.4, speed: 95, wave: 3, w: 1.4, color: "#96ff46", atk: "cloud", move: "hop" },
+    mn_reef: { name: "Reef Breaker", mn: 8, base: "drone", r: 28, hp: 1.6, speed: 75, wave: 3, w: 1.4, color: "#ff8c46", atk: "shock", move: "side" },
+    mn_stinger: { name: "Venom Stinger", mn: 9, base: "drone", r: 29, hp: 1.5, speed: 75, wave: 5, w: 1.3, color: "#8cff28", atk: "globs", move: "stomp" },
+    mn_yeti: { name: "Frost Yeti", mn: 10, base: "drone", r: 32, hp: 2.2, speed: 75, wave: 6, w: 1, color: "#82d7ff", atk: "ice", move: "stomp" },
+    mn_hydra: { name: "Hydra Trio", mn: 11, base: "drone", r: 32, hp: 2.3, speed: 75, wave: 7, w: 1, color: "#3ce6b4", atk: "triple", move: "float" },
+    mn_slime: { name: "Slime Lord", mn: 12, base: "drone", r: 29, hp: 1.4, speed: 95, wave: 2, w: 1.6, color: "#5aff6e", atk: "bounce", move: "hop" },
+    mn_bloom: { name: "Fang Bloom", mn: 13, base: "drone", r: 29, hp: 1.3, speed: 95, wave: 2, w: 1.5, color: "#ff4682", atk: "seeds", move: "bob" },
+    mn_puffer: { name: "Spike Puffer", mn: 14, base: "drone", r: 25, hp: 1.0, speed: 95, wave: 1, w: 2, color: "#ffb432", atk: "radial", move: "swim" },
+    mn_brain: { name: "Brain Lord", mn: 15, base: "drone", r: 30, hp: 1.8, speed: 75, wave: 7, w: 1, color: "#ff64dc", atk: "bolt", move: "float" },
+    mn_mantis: { name: "Iron Mantis", mn: 16, base: "drone", r: 30, hp: 1.6, speed: 75, wave: 5, w: 1.2, color: "#3cf0ff", atk: "slash", move: "swoop" },
+    mn_phantom: { name: "Lost Phantom", mn: 17, base: "drone", r: 29, hp: 1.4, speed: 95, wave: 5, w: 1.2, color: "#5ad2ff", atk: "souls", move: "blink" },
+    mn_drake: { name: "Storm Drake", mn: 18, base: "drone", r: 32, hp: 2.0, speed: 75, wave: 8, w: 1, color: "#6eaaff", atk: "storm", move: "swoop" },
+    mn_devourer: { name: "Dune Devourer", mn: 19, base: "drone", r: 34, hp: 2.6, speed: 75, wave: 8, w: 0.8, color: "#ffaa50", atk: "vortex", move: "rise" }
+  });
+  const MN_IDS = Object.keys(MONSTERS).filter((k) => k.startsWith("mn_"));
+  const MN_ART = {}; // id -> picture sheet, once it is decoded
+  const isMn = (e) => typeof e.mon === "string" && e.mon.startsWith("mn_");
+  // small phones keep a random ten per visit, to save memory
+  const MN_CAST = (() => {
+    const early = MN_IDS.filter((id) => MONSTERS[id].wave <= 2), late = MN_IDS.filter((id) => MONSTERS[id].wave > 2);
+    if (LOW_END) while (late.length > 5) late.splice(Math.floor(Math.random() * late.length), 1);
+    return [...early, ...late.sort((a, b) => MONSTERS[a].wave - MONSTERS[b].wave)];
+  })();
+  function mnLoad(i = 0) {
+    const id = MN_CAST[i];
+    if (!id) return;
+    const im = new Image();
+    const next = () => setTimeout(() => mnLoad(i + 1), 60);
+    im.onload = async () => {
+      // decoded away from the frame loop, so the first sight never stutters
+      try { MN_ART[id] = await createImageBitmap(im); } catch { MN_ART[id] = im; }
+      next();
+    };
+    im.onerror = next;
+    im.src = `monsters/m${String(MONSTERS[id].mn).padStart(2, "0")}.webp?v=1`;
+  }
+  setTimeout(() => mnLoad(0), 900);
+  const mnReady = () => MN_CAST.some((id) => MN_ART[id]);
+  // a stand-in for an old enemy: always the same monster for the same enemy
+  function mnStandIn(key) {
+    let h = 7;
+    for (let i = 0; i < key.length; i += 1) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+    for (let i = 0; i < MN_CAST.length; i += 1) {
+      const id = MN_CAST[(h + i) % MN_CAST.length];
+      if (MN_ART[id]) return id;
+    }
+    return null;
+  }
+  function mnSpawn(e) {
+    e.age = 0;
+    e.atkT = 1.1 + Math.random() * 1.3;
+    e.at = 0; // attack animation, 0..1
+    e.park = 0.6 + Math.random() * 0.26;
+    e.stay = Math.random() < 0.6; // the rest keep drifting towards you
+    e.y0 = e.y;
+    e.mph = Math.random() * 6;
+    e.shot = 99;
+    if (!game.mnSeen) game.mnSeen = new Set();
+    if (!game.mnSeen.has(e.mon) && !e.quiet) {
+      game.mnSeen.add(e.mon);
+      e.tagT = 2.6;
+    }
+  }
+  function mnShot(e, ang, sp, r, color, dmg, extra) {
+    game.enemyShots.push(Object.assign({ x: e.x - e.r * 0.8, y: e.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r, color, dmg: Math.round(dmg * monsterHit(e)) }, extra || {}));
+  }
+  // the moment the attack animation strikes
+  function mnStrike(e, m) {
+    const pl = game.player, from = game.enemyShots.length;
+    const a = Math.atan2(pl.y - e.y, pl.x - e.x), v = 235 * (1 + 0.25 * (e.pressure || 0)), c = m.color;
+    const fan = (n, gap, sp, r, col, dmg, extra) => { for (let i = 0; i < n; i += 1) mnShot(e, a + (i - (n - 1) / 2) * gap, sp, r, col, dmg, extra); };
+    const lob = (vx, vy, r, col, dmg, extra) => mnShot(e, 0, 0, r, col, dmg, Object.assign({ vx, vy, gy: 260 }, extra));
+    switch (m.atk) {
+      case "bite":
+      case "dash":
+        e.lunge = { t: 0, x: e.x, y: e.y, far: m.atk === "dash" ? 380 : 250, a: clamp(a, -9, 9) };
+        impact(3, 0);
+        break;
+      case "beam": case "storm": case "bolt":
+        e.beam = { warn: 0.55, on: m.atk === "bolt" ? 0.28 : 0.7 };
+        e.beamHit = false;
+        playSound("lock");
+        break;
+      case "pulse": for (const k of [0.75, 0.9, 1.05]) mnShot(e, a, v * k, 8, c, 12); break;
+      case "stream": e.jet = 5; e.jetT = 0; e.jetA = a; break;
+      case "triple": fan(3, 0.2, v, 6, "#9dff4a", 12); game.enemyShots[from + 1].color = "#ff8a3c"; game.enemyShots[from + 2].color = "#7fd8ff"; break;
+      case "rocks": for (const k of [150, 230, 310]) lob(-k, -190 - Math.random() * 60, 9, "#ff8a3c", 16); break;
+      case "globs": for (const k of [170, 260]) lob(-k, -170 - Math.random() * 50, 7, c, 8, { poison: 2, venom: 4 }); break;
+      case "bounce": for (const k of [150, 240]) lob(-k, -120, 9, c, 13, { hops: 3 }); break;
+      case "ice": fan(4, 0.13, v * 1.35, 5, "#c8f0ff", 12); break;
+      case "shards": fan(5, 0.2, v * 1.1, 4.5, c, 11); break;
+      case "seeds": fan(4, 0.26, v * 0.9, 5, c, 11); break;
+      case "cloud": for (let i = 0; i < 4; i += 1) mnShot(e, a + (Math.random() - 0.5) * 0.8, v * (0.4 + Math.random() * 0.25), 8, c, 7, { poison: 2, venom: 4 }); break;
+      case "shock": for (const o of [-1, 0, 1]) mnShot(e, Math.PI, v * 1.15, 7, c, 13, { y: e.y + o * 22 }); break;
+      case "radial": fleetRing(e, 8, v * 0.75, c, 4.5, 11); break;
+      case "slash": for (const o of [-0.16, 0.16]) mnShot(e, a + o, v * 1.45, 8, c, 14); break;
+      case "souls": for (const o of [-1, 1]) mnShot(e, Math.PI + o * 0.7, v * 0.6, 6, c, 12, { homing: 1.6 }); break;
+      case "vortex": e.pull = 1.3; playSound("lock"); break;
+    }
+    if (game.px && game.enemyShots.length > from) pxTagShots(from, e);
+  }
+  function updateMn(e, dt) {
+    if (!isMn(e)) return false;
+    const m = MONSTERS[e.mon], pl = game.player;
+    e.shot = 99; // these fire from their attack animation
+    e.age += dt;
+    if (e.tagT > 0) e.tagT -= dt;
+    const t = e.age + e.mph;
+    // a bite or charge: straight at you, then back out
+    if (e.lunge) {
+      const L = e.lunge;
+      L.t += dt / 0.75;
+      const k = Math.sin(Math.min(1, L.t) * Math.PI);
+      e.x = L.x + Math.cos(L.a) * L.far * k;
+      e.y = L.y + Math.sin(L.a) * L.far * k;
+      if (L.t >= 1) e.lunge = null;
+    } else if (!e.beam) {
+      const leave = e.age > 15;
+      const tx = Math.min(W * e.park, padEdgeX() - e.r - 24); // clear of the buttons
+      // keep some room between each other, so every monster can be seen
+      for (const o of game.enemies) {
+        if (o === e || o.dead || o.kind === "asteroid") continue;
+        const dx = e.x - o.x, dy = e.y - o.y, near = (e.r + o.r) * 1.25;
+        if (Math.abs(dx) > near || Math.abs(dy) > near) continue;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < near) { const k = ((near - d) / near) * 170 * dt; e.y += (dy >= 0 ? 1 : -1) * k; e.x += (dx / d) * k * 0.6; }
+      }
+      if (e.stay && !leave) monsterHold(e, tx, dt);
+      else e.x -= m.speed * (leave ? 2 : 1) * dt;
+      let dy = 0;
+      switch (m.move) {
+        case "swim": dy = Math.sin(t * 2.6) * 62; break;
+        case "swoop": dy = Math.sin(t * 1.7) * 95; break;
+        case "snake": dy = Math.sin(t * 4.4) * 120; break;
+        case "hop": dy = Math.sin(t * 5) * 130; break;
+        case "side": e.x += Math.sin(t * 3) * 55 * dt; dy = Math.sin(t * 1.5) * 35; break;
+        case "rise": case "stomp": dy = Math.sin(t * 1.4) * 30; break;
+        default: dy = Math.sin(t * 2.2) * 48;
+      }
+      e.y += dy * dt + clamp(pl.y - e.y, -1, 1) * (m.hp > 2 ? 14 : 26) * dt;
+      if (e.y < e.r + 6) e.y = e.r + 6;
+      if (e.y > H - e.r - 6) e.y = H - e.r - 6;
+    }
+    if (e.jet > 0 && (e.jetT -= dt) <= 0) {
+      e.jetT = 0.085;
+      e.jet -= 1;
+      mnShot(e, e.jetA + (Math.random() - 0.5) * 0.16, 285, 6, "#ff9a3c", 9);
+    }
+    if (e.beam) {
+      const B = e.beam;
+      if (B.warn > 0) { B.warn -= dt; if (B.warn <= 0) { playSound("flareFire"); impact(3, 0); } }
+      else {
+        B.on -= dt;
+        fleetBeamHit(e, m.atk === "storm" ? 20 : 13, Math.round(17 * monsterHit(e)));
+        if (B.on <= 0) e.beam = null;
+      }
+    }
+    if (e.pull > 0) {
+      e.pull -= dt;
+      const dx = e.x - pl.x, dy = e.y - pl.y, d = Math.max(60, Math.hypot(dx, dy));
+      if (pl.inv <= 0 && game.mode === "play") { pl.x += (dx / d) * 85 * dt; pl.y += (dy / d) * 85 * dt; }
+      if (e.pull <= 0) fleetRing(e, 8, 190, m.color, 5, 12);
+    }
+    if (e.at > 0) {
+      const was = e.at;
+      e.at += dt / 0.95;
+      if (was < 0.43 && e.at >= 0.43) mnStrike(e, m);
+      if (e.at >= 1) {
+        e.at = 0;
+        e.atkT = (2.3 + Math.random() * 1.4) / (1 + 0.35 * (e.pressure || 0));
+        if (m.move === "blink") { // gone, and back somewhere else
+          burst(e.x, e.y, m.color, 8);
+          e.y = 60 + Math.random() * (H - 120);
+          e.park = 0.58 + Math.random() * 0.28;
+          e.x = Math.max(e.x - 40, W * e.park);
+          e.fadeIn = 0.45;
+        }
+      }
+    } else if (!(e.jam > 0) && e.x < W - 20 && e.x > pl.x + 60 && !e.noFire && !e.lunge && !e.beam) {
+      e.atkT -= dt * (e.fireMul || 1) * (e.easeFire || 1);
+      if (e.atkT <= 0) e.at = 0.001;
+    }
+    if (e.fadeIn > 0) e.fadeIn -= dt;
+    return true;
+  }
+  function mnSprite(id, r, attack, t) {
+    const im = MN_ART[id];
+    if (!im) return false;
+    const f = attack > 0 ? 12 + Math.min(11, Math.floor(attack * 12)) : Math.floor((((t * 12) % 12) + 12) % 12);
+    const s = r * 4.3;
+    ctx.drawImage(im, (f % 6) * 192, Math.floor(f / 6) * 192, 192, 192, -s / 2, -s / 2, s, s);
+    return true;
+  }
+  function drawMn(e, r, color, t) {
+    if (!isMn(e)) return false;
+    const m = MONSTERS[e.mon];
+    ctx.save();
+    if (e.fadeIn > 0) ctx.globalAlpha *= clamp(1 - e.fadeIn / 0.45, 0.05, 1);
+    if (e.beam) {
+      const B = e.beam, len = e.x + 40, w = m.atk === "storm" ? 20 : 13;
+      ctx.globalCompositeOperation = "lighter";
+      if (B.warn > 0) {
+        ctx.fillStyle = rgba(color, 0.25 + 0.3 * Math.abs(Math.sin(t * 22)));
+        ctx.fillRect(-len, -1.5, len - r * 0.6, 3);
+        glowAt(-r * 0.7, 0, r * (1.1 - B.warn), color, 0.9);
+      } else if (m.atk === "beam") {
+        ctx.fillStyle = rgba(color, 0.28); ctx.fillRect(-len, -w * 1.5, len - r * 0.6, w * 3);
+        ctx.fillStyle = rgba(color, 0.65); ctx.fillRect(-len, -w * 0.8, len - r * 0.6, w * 1.6);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(-len, -w * 0.32, len - r * 0.6, w * 0.64);
+        glowAt(-r * 0.7, 0, r * 1.3, color, 1);
+      } else {
+        // lightning
+        for (const [lw, col] of [[9, rgba(color, 0.35)], [3.5, color], [1.4, "#ffffff"]]) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.6, 0);
+          for (let x = -r * 0.6 - 34, i = 1; x > -len; x -= 34, i += 1) ctx.lineTo(x, Math.sin(i * 12.9 + Math.floor(t * 24) * 7.7) * w * 0.9);
+          ctx.stroke();
+        }
+        glowAt(-r * 0.7, 0, r * 1.2, color, 1);
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+    if (e.pull > 0) {
+      ctx.strokeStyle = rgba(color, 0.5);
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i += 1) {
+        const k = 1 - ((t * 1.3 + i / 3) % 1);
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.7, 0, r * 0.8 + k * 120, (r * 0.8 + k * 120) * 0.8, 0, t * 5 + i, t * 5 + i + 4);
+        ctx.stroke();
+      }
+    }
+    ctx.save();
+    if (m.move === "swim" || m.move === "swoop" || m.move === "snake") ctx.rotate(Math.sin((e.age || 0) * 2.4 + (e.mph || 0)) * 0.12);
+    if (m.move === "hop" && !e.at) { const q = Math.sin(((e.age || 0) + (e.mph || 0)) * 5) * 0.06; ctx.scale(1 + q, 1 - q); }
+    if (m.atk === "radial" && e.at > 0) { const q = 1 + 0.28 * Math.sin(Math.min(1, e.at) * Math.PI); ctx.scale(q, q); }
+    if (!mnSprite(e.mon, r, e.at || 0, t)) orb(r, "#ffffff", color, "#0a0a14");
+    ctx.restore();
+    if (e.shieldHp > 0) mnShield(e, r);
+    if (e.tagT > 0) {
+      ctx.globalAlpha = clamp(e.tagT / 0.5, 0, 1);
+      ctx.font = "800 13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(0,0,0,0.8)";
+      const ty = e.y < r * 2.6 ? r * 2 : -r * 1.6;
+      ctx.strokeText(m.name.toUpperCase(), 0, ty);
+      ctx.fillStyle = color;
+      ctx.fillText(m.name.toUpperCase(), 0, ty);
+    }
+    ctx.restore();
+    return true;
+  }
+  function mnShield(e, r) {
+    ctx.strokeStyle = rgba("#63d7ff", 0.85 * clamp(e.shieldHp / 4, 0.35, 1));
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 9, Math.PI - 1.15, Math.PI + 1.15);
+    ctx.stroke();
+  }
+  // Challenges keep their fixed rules, so there the monsters only change the look.
+  function drawMnSkin(e, r, t) {
+    if (e.kind !== "drone" && e.kind !== "hunter" && e.kind !== "charger" && e.kind !== "shielder") return false;
+    const id = e.mnSkin && MN_ART[e.mnSkin] ? e.mnSkin : (e.mnSkin = mnStandIn(String(e.id || e.kind)));
+    if (!id || !mnSprite(id, Math.max(r, 17) * 1.15, 0, t)) return false;
+    if (e.kind === "shielder" && e.shieldHp > 0) mnShield(e, r);
+    return true;
+  }
+
   const FLEET_BOSSES = {
     mothership: { name: "DARK MOTHERSHIP", color: "#ff3c28", wave: 5, elite: "gunship", r: 64, hp: 1.6 },
     leviathan: { name: "VOID LEVIATHAN", color: "#be46ff", wave: 8, elite: "warden", r: 68, hp: 1.9 },
@@ -27796,6 +28035,7 @@
   }
 
   function cineEdges(r, color, alpha, depth) {
+    if (game.mode === "play") return; // the battle stays pure black to the edges
     // four thin gradient strips: cheap (no full-screen fill)
     const d = depth;
     const strips = [
@@ -28014,7 +28254,7 @@
       ctx.fillRect(r.x, r.y, r.w, r.h);
     }
     if (game.px) drawParadoxScreen(r, cx, cy, near, far);
-    if (game.fever && game.mode === "play") {
+    if (false && game.fever && game.mode === "play") { // coloured edges: off, the screen stays black
       const pulse = 0.55 + Math.sin(game.time * 12.6) * 0.25;
       const fg = ctx.createRadialGradient(cx, cy, near * 0.4, cx, cy, far * 0.75);
       fg.addColorStop(0, "rgba(0,0,0,0)");
@@ -33749,7 +33989,7 @@
     awardScore(4000, "enemy:treasure", `ftue-chest-${Math.round(game.time * 1000)}`);
     const coins = Math.max(1, Math.floor((game.score - before) / 120));
     const gun = ftGrantTrial(axNextTrial());
-    const legend = SKINS.filter((s) => s.rarity === "Legendary" && !ownsSkin(s.id) && s.price).sort((a, b) => a.price - b.price)[0];
+    const legend = SHIPS_ON_SALE && SKINS.filter((s) => s.rarity === "Legendary" && !ownsSkin(s.id) && s.price).sort((a, b) => a.price - b.price)[0];
     if (!ftChestEl) {
       ftChestEl = document.createElement("div");
       ftChestEl.className = "ft-chest";
@@ -41430,7 +41670,7 @@
   // code running in a small sandbox arena for guns and ships. Every card gets a
   // canvas thumbnail drawn with the same renderer.
   // ---------------------------------------------------------------------------
-  const shop = { tab: "skins", sel: { skins: null, weapons: null, ships: null }, gunGroup: "main" };
+  const shop = { tab: "weapons", sel: { skins: null, weapons: null, ships: null }, gunGroup: "main" };
   // The Guns tab is split into groups so it never lists all 121 guns at once:
   // the main guns, then one group of 10 for each Star Armory ammo.
   const GUN_GROUPS = [
@@ -41449,7 +41689,21 @@
 
   // Royale Wheel items are exclusive: the normal shop never lists them. Once
   // you've won one it shows in your Hangar so you can pick it.
+  // Ships are not sold anywhere: the Hangar lists only the ones you own, and
+  // the EVO screen opens only for pilots who already have an EVO ship.
+  const SHIPS_ON_SALE = false;
+  const ownsEvoShip = () => EVO_SHIPS.some((d) => esOwned(d.id));
+  function evoShopOpen() {
+    return SHIPS_ON_SALE || ownsEvoShip();
+  }
+  function refreshShipSales() {
+    document.body.classList.toggle("no-ship-sales", !SHIPS_ON_SALE);
+    document.body.classList.toggle("no-evo-shop", !evoShopOpen());
+  }
+
   function inShop(tab, item) {
+    if (!SHIPS_ON_SALE && item && tab === "skins") return ownsSkin(item.id);
+    if (!SHIPS_ON_SALE && item && tab === "ships") return ownsShip(item.id);
     if (!item || !item.royale) return true;
     return tab === "skins" ? ownsSkin(item.id) : tab === "weapons" ? ownsWeapon(item.id) : ownsShip(item.id);
   }
@@ -43743,7 +43997,7 @@
   const billing = { price: "", error: "", busy: false, pending: false, verifying: false, tokens: null };
   const passShow = { index: 0, timer: 4 };
   const PASS_SKINS = SKINS.filter((item) => item.pass && item.sprite);
-  const PASS_SHOWCASE = SKINS.filter((item) => item.sprite && item.id !== "starnexus" && (item.rarity === "Mythic" || item.rarity === "Legendary"));
+  const PASS_SHOWCASE = SKINS;
   const PASS_WEAPONS = WEAPONS.filter((item) => item.pass && !item.armory);
 
   // ===========================================================================
@@ -43920,7 +44174,7 @@
     setText(document.getElementById("storeNote"), note);
     document.getElementById("storeNote").hidden = !note;
     setText(document.getElementById("storeMsg"), royale.storeMsg || "");
-    setText(document.getElementById("storePassState"), hasPass() ? "Active" : "Every skin, gun and ship");
+    setText(document.getElementById("storePassState"), hasPass() ? "Active" : "Every gun and 15 abilities");
   }
 
   function closeRoyale() {
@@ -43941,7 +44195,7 @@
     if (!royale.spinning) drawRoyaleWheel();
     const grand = odds.find((p) => p.grand);
     const left = Math.max(1, royale.pity - royale.sinceGrand);
-    setText(document.getElementById("royalePity"), grand ? `Grand prize: Royal Emperor skin. Guaranteed within ${left} more spin${left === 1 ? "" : "s"}.` : "You own the grand prize! Spins now give the other prizes.");
+    setText(document.getElementById("royalePity"), grand ? `Grand prize: ${royalePrizeName(grand)}. Guaranteed within ${left} more spin${left === 1 ? "" : "s"}.` : "You own the grand prize! Spins now give the other prizes.");
     const order = ["mythic", "legendary", "epic", "rare", "common"];
     const sorted = [...odds].sort((x, y) => order.indexOf(prizeRarity(x)) - order.indexOf(prizeRarity(y)) || x.pct - y.pct);
     setHtmlIfChanged(document.getElementById("royaleOdds"), sorted.map((p) => `<div class="royale-prize r-${prizeRarity(p)}${p.grand ? " grand" : ""}${p.cosmic ? " cosmic" : p.mythic ? " mythic" : ""}" data-prize="${p.id}">${royalePrizeThumb(p)}<b>${escapeHtml(royalePrizeName(p))}</b><em class="rar">${RARITY_LOOK[prizeRarity(p)].name}</em><small>${p.pct < 1 ? p.pct.toFixed(2) : p.pct.toFixed(1)}%</small></div>`).join(""));
@@ -44416,6 +44670,7 @@
   // rocket to equip it. Collecting all ten sets off a celebration (once).
   function renderRoyaleCollection() {
     const el = document.getElementById("royaleCollection");
+    if (SKINS.length < 2) return; // the rockets are out of the game
     if (!el || !Econ || !Econ.ROCKET_COLLECTION) return;
     const ids = Econ.ROCKET_COLLECTION;
     const owned = ids.filter((id) => (save.ownedSkins || []).includes(id));
@@ -44482,11 +44737,12 @@
   }
 
   // Token Exchange: trade Royale Tokens for the exact exclusive item you want.
+  const GRAND_ITEM = (Econ && Econ.ROYALE.prizes.find((p) => p.grand) || {}).item;
   function exchangeList() {
     const out = [];
-    for (const id of Econ.ROYALE_SKINS) if (Econ.exchangePrice("skin", id) != null) out.push({ kind: "skin", item: id });
+    if (SHIPS_ON_SALE) for (const id of Econ.ROYALE_SKINS) if (Econ.exchangePrice("skin", id) != null) out.push({ kind: "skin", item: id });
     for (const id of Econ.ROYALE_WEAPONS) out.push({ kind: "weapon", item: id });
-    for (const id of Econ.ROYALE_SHIPS) out.push({ kind: "ship", item: id });
+    if (SHIPS_ON_SALE) for (const id of Econ.ROYALE_SHIPS) out.push({ kind: "ship", item: id });
     for (const id of Econ.ROYALE_DRONES || []) out.push({ kind: "drone", item: id });
     // Mythic prizes aren't sold for tokens: only a spin gives them
     return out.map((x) => ({ ...x, price: Econ.exchangePrice(x.kind, x.item) })).filter((x) => x.price != null);
@@ -44501,7 +44757,7 @@
     setHtmlIfChanged(el, exchangeList().sort((a, b) => a.price - b.price).map((x) => {
       const got = owns(x);
       const short = Math.max(0, x.price - have);
-      return `<div class="royale-prize xchg${got ? " got" : ""}${x.item === "royalemperor" ? " grand" : ""}">${royalePrizeThumb(x)}<b>${escapeHtml(royalePrizeName(x))}</b>
+      return `<div class="royale-prize xchg${got ? " got" : ""}${x.item === GRAND_ITEM ? " grand" : ""}">${royalePrizeThumb(x)}<b>${escapeHtml(royalePrizeName(x))}</b>
         ${got ? "<small>Owned</small>" : `<button type="button" class="xchg-btn" data-trade="${x.kind}:${x.item}" ${!can || short ? "disabled" : ""}>${uiIc("ticket")} ${x.price}</button>`}
       </div>`;
     }).join(""));
@@ -44773,7 +45029,7 @@
       }
       royale.msg = "";
       renderRoyale();
-      showReveal([{ kind, item, id: item, grand: item === "royalemperor" }]);
+      showReveal([{ kind, item, id: item, grand: item === GRAND_ITEM }]);
       renderMenuStats();
     });
   }
@@ -45019,7 +45275,7 @@
       royaleSpinShow(r.results, slicesBefore, () => {
         royale.busy = false;
         royale.results = r.results;
-        royale.msg = r.results.some((p) => p.grand) ? "GRAND PRIZE! The Royal Emperor is yours." : "";
+        royale.msg = r.results.some((p) => p.grand) ? `GRAND PRIZE! ${royalePrizeName(r.results.find((p) => p.grand))} is yours.` : "";
         renderRoyale();
         showReveal(r.results);
         playSound(r.results.some((p) => p.grand || p.kind === "skin" || p.kind === "weapon") ? "victory" : "chest");
@@ -45367,9 +45623,7 @@
       </article>`).join("");
     // Royale Wheel exclusives are not part of the Star Pass
     const counts = [
-      [visibleSkins().filter((s) => !s.royale).length, "skins"],
       [WEAPONS.filter((w) => !w.royale).length, "guns"],
-      [SHIPS.filter((s) => !s.royale).length, "ships"],
       [PASS_SKINS.length + PASS_WEAPONS.length + ARMORY.length, "exclusives"],
       [PASS_PERKS.length, "abilities"]
     ];
@@ -45599,7 +45853,7 @@
     const cleared = CHALLENGES.filter((def) => !def.daily && challengeRecord(def.id).done).length;
     const mythic = SKINS.filter((skin) => skin.unlock && save.ownedSkins.includes(skin.id)).length;
     const data = boardData();
-    ui.challengeStatus.textContent = `${cleared} / ${CHALLENGES.filter((def) => !def.daily).length} cleared · Mythic skins ${mythic} / 3 · Weekly reset ${Mission.timeLeft(save.missionSystem.weekly.expiresAt)} · Today's rank ${data.me?.today ? `#${data.me.today}` : "--"}`;
+    ui.challengeStatus.textContent = `${cleared} / ${CHALLENGES.filter((def) => !def.daily).length} cleared · Weekly reset ${Mission.timeLeft(save.missionSystem.weekly.expiresAt)} · Today's rank ${data.me?.today ? `#${data.me.today}` : "--"}`;
     const top = (data.today || []).slice(0, 5);
     ui.challengeList.innerHTML = `
       <div class="challenge-grid">${CHALLENGES.map(challengeCardHtml).join("")}</div>
@@ -48899,6 +49153,7 @@
     return `${esIcon("gem", "gem")}<b>${Math.floor(n || 0).toLocaleString("en-US")}</b>`;
   }
   function esList() {
+    if (!SHIPS_ON_SALE) return EVO_SHIPS.filter((d) => esOwned(d.id));
     if (ES.cat === "owned") return EVO_SHIPS.filter((d) => esOwned(d.id));
     if (ES.cat === "all") return EVO_SHIPS;
     return EVO_SHIPS.filter((d) => d.cats.includes(ES.cat));
@@ -48907,9 +49162,10 @@
     return shipSpriteImg(SKINS.find((s) => s.id === d.id));
   }
   function openEvoStore(id) {
+    if (!evoShopOpen()) { openShop("skins"); return; }
     esBind();
     const eq = evoDef(save.equippedSkin);
-    const pick = evoDef(id) || eq || EVO_SHIPS[0];
+    const pick = evoDef(id) || eq || esList()[0];
     ES.sel = pick.id;
     ES.stage = esOwned(pick.id) ? esFlyStage(pick.id) : 1;
     ES.s = ES.stage;
@@ -48999,7 +49255,8 @@
   function renderEvoCats() {
     const nav = document.getElementById("esCats");
     if (!nav) return;
-    nav.innerHTML = EVO_CATS.map((c) => {
+    if (!SHIPS_ON_SALE) ES.cat = "owned";
+    nav.innerHTML = EVO_CATS.filter((c) => SHIPS_ON_SALE || c.id === "owned").map((c) => {
       const n = c.id === "owned" ? EVO_SHIPS.filter((d) => esOwned(d.id)).length : c.id === "all" ? EVO_SHIPS.length : EVO_SHIPS.filter((d) => d.cats.includes(c.id)).length;
       return `<button class="es-cat${ES.cat === c.id ? " on" : ""}${c.id === "owned" ? " es-cat-own" : ""}" type="button" data-es-cat="${c.id}">${esIcon(c.icon)}<span><i class="es-l">${escapeHtml(c.name)}</i><i class="es-s">${escapeHtml(c.short || c.name)}</i></span><em>${n}</em></button>`;
     }).join("");
@@ -49092,6 +49349,7 @@
     const m = document.getElementById("esConfirm");
     if (!d || !m || ES.buying) return;
     const up = mode === "upgrade";
+    if (!up && !SHIPS_ON_SALE) return;
     if (up ? !esOwned(d.id) || esUnlocked(d.id) >= 3 : esOwned(d.id)) { renderEvoStore(); return; }
     ES.mode = mode;
     const to = up ? esUnlocked(d.id) + 1 : 1;
